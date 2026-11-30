@@ -9,7 +9,6 @@ namespace TheFairyHills.Gameplay
         [SerializeField] private SpriteRenderer staticVisual;
         [SerializeField] private Animator animator;
         [SerializeField] private SpriteRenderer[] parts;
-        [SerializeField] private float landingDuration = 0.30f;
 
         private static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
         private static readonly int Walk = Animator.StringToHash("Base Layer.Walk");
@@ -18,16 +17,20 @@ namespace TheFairyHills.Gameplay
         private static readonly int Apex = Animator.StringToHash("Base Layer.Apex");
         private static readonly int Fall = Animator.StringToHash("Base Layer.Fall");
         private static readonly int Land = Animator.StringToHash("Base Layer.Land");
+        private SpriteRenderer armRenderer;
+        private Sprite groundArm;
+        private Sprite jumpArm;
         private int currentState;
-        private bool wasGrounded;
-        private bool observedAirborne;
-        private float landingRemaining;
         private Vector3 authoredScale;
+        private Vector3 landingRenderOffset;
         private bool staticWasEnabled;
         private SpriteRenderer raisedVisual;
         private Sprite raisedSprite;
         private float raisedRemaining;
         private bool[] partVisibilityBeforeRaise;
+
+        public bool IsIdle => animator != null && !animator.IsInTransition(0) &&
+            animator.GetCurrentAnimatorStateInfo(0).fullPathHash == Idle;
 
         public bool TryShowRaisedCross(float duration)
         {
@@ -66,7 +69,11 @@ namespace TheFairyHills.Gameplay
             return true;
         }
 
-        private void EndRaisedCross()
+        // Forward tip of the cross on the authored 350 x 699 pose, measured from its bottom-left.
+        public Vector3 CrossPosition => raisedVisual.transform.TransformPoint(
+            (new Vector2(333f, 631f) - raisedSprite.pivot) / raisedSprite.pixelsPerUnit);
+
+        public void EndRaisedCross()
         {
             raisedRemaining = 0;
             if (raisedVisual != null) raisedVisual.enabled = false;
@@ -93,6 +100,15 @@ namespace TheFairyHills.Gameplay
         private void Awake()
         {
             authoredScale = transform.localScale;
+            jumpArm = Resources.Load<Sprite>("Niamh/JumpArm");
+            if (parts != null)
+                foreach (var part in parts)
+                    if (part != null && part.sprite != null && part.sprite.name == "arm")
+                    {
+                        armRenderer = part;
+                        groundArm = part.sprite;
+                        break;
+                    }
         }
 
         private void OnEnable()
@@ -104,9 +120,6 @@ namespace TheFairyHills.Gameplay
             }
             SetPartsVisible(true);
             currentState = 0;
-            wasGrounded = false;
-            observedAirborne = false;
-            landingRemaining = 0f;
         }
 
         private void Update()
@@ -122,38 +135,54 @@ namespace TheFairyHills.Gameplay
 
             Vector2 velocity = player.Body.linearVelocity;
             bool grounded = player.IsGrounded;
-            if (!grounded && velocity.y < -0.2f) observedAirborne = true;
-            if (grounded && !wasGrounded && observedAirborne)
-            {
-                landingRemaining = landingDuration;
-                observedAirborne = false;
-            }
-            wasGrounded = grounded;
-            landingRemaining = Mathf.Max(0f, landingRemaining - Time.deltaTime);
-
             float speed = Mathf.Abs(velocity.x);
             int next;
-            if (!grounded)
+            if (player.RecoveringFromLanding) next = Land;
+            else if (!grounded)
             {
-                // Jump or step-off always interrupts the landing; input is never locked.
-                landingRemaining = 0f;
-                next = velocity.y > 1.2f ? JumpUp : velocity.y < -1.2f ? Fall : Apex;
+                // Contact can cancel vertical velocity one physics step before the ground cast confirms landing.
+                // Stay in the descending pose through that step.
+                bool descending = velocity.y < -1.2f || currentState == Fall;
+                next = velocity.y > 1.2f ? JumpUp : descending ? Fall : Apex;
             }
-            else if (landingRemaining > 0f &&
-                     (speed < 0.1f || landingRemaining > landingDuration - 0.10f)) next = Land;
             else if (speed < 0.1f) next = Idle;
             else next = speed > (player.WalkSpeed + player.RunSpeed) * 0.5f ? Run : Walk;
 
             if (next != currentState)
             {
-                animator.CrossFadeInFixedTime(next, currentState == 0 ? 0f : 0.06f);
+                if (armRenderer != null && jumpArm != null) armRenderer.sprite = grounded && next != Land ? groundArm : jumpArm;
+                if (next == Land || next == Apex) animator.Play(next, 0, 0f);
+                else animator.CrossFadeInFixedTime(next, currentState == 0 ? 0f : 0.06f);
                 currentState = next;
             }
         }
 
+        private void LateUpdate()
+        {
+            ClearLandingRenderOffset();
+            if (currentState != Land || raisedRemaining > 0 || !player.RecoveringFromLanding) return;
+            // Rigidbody interpolation still shows the last airborne step on the contact frame.
+            Vector3 delta = player.Body.position - (Vector2)player.transform.position;
+            landingRenderOffset = transform.parent.InverseTransformVector(delta);
+            transform.localPosition += landingRenderOffset;
+            // Pin these five authored poses to the physics contact clock, including at low render rates.
+            float elapsed = Time.time - player.LastLandingTime;
+            animator.Play(Land, 0, Mathf.Clamp01(elapsed / PlayerController2D.LandingRecoverySeconds));
+            animator.Update(0f);
+        }
+
+        private void ClearLandingRenderOffset()
+        {
+            if (landingRenderOffset == Vector3.zero) return;
+            transform.localPosition -= landingRenderOffset;
+            landingRenderOffset = Vector3.zero;
+        }
+
         private void OnDisable()
         {
+            ClearLandingRenderOffset();
             EndRaisedCross();
+            if (armRenderer != null) armRenderer.sprite = groundArm;
             SetPartsVisible(false);
             if (staticVisual != null) staticVisual.enabled = staticWasEnabled;
         }

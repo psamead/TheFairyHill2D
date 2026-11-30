@@ -11,7 +11,7 @@ namespace TheFairyHills.Gameplay
         [SerializeField] private CapsuleCollider2D capsule;
         [SerializeField] private SpriteRenderer playerVisual;
         [SerializeField] private ChapterHUD hud;
-        [SerializeField] private float walkSpeed = 3.2f;
+        [SerializeField] private float walkSpeed = 2.40f;
         [SerializeField] private float runSpeed = 5.6f;
         [SerializeField] private float jumpVelocity = 12f;
         [SerializeField] private float risingGravity = 30f;
@@ -36,11 +36,28 @@ namespace TheFairyHills.Gameplay
         private Vector2 lastSafePosition;
         private PlayerInteractionTarget nearestTarget;
         private float ironPulsePoseRemaining;
+        private ThornWall storyWall;
+        private bool holdingStoryPose;
         private NiamhMotionV8Presentation motionPresentation;
+        private PhysicsMaterial2D movementMaterial;
 
+        private ChapterSceneLoader loader;
+        private readonly System.Collections.Generic.HashSet<Key> suppressedKeys = new System.Collections.Generic.HashSet<Key>();
+        private static readonly Key[] GameplayKeys = { Key.A, Key.D, Key.LeftArrow, Key.RightArrow, Key.LeftShift,
+            Key.RightShift, Key.Space, Key.E, Key.Q };
+        public bool StoryLocked => holdingStoryPose || ironPulsePoseRemaining > 0;
+        private float pickupLessonUntil;
         private bool hasIronCrossFallback;
         public bool HasIronCross => GameState.Instance != null ? GameState.Instance.HasIronCross : hasIronCrossFallback;
         public Rigidbody2D Body => body;
+        public bool StandingForEntry => IsGrounded && GroundCollider != null &&
+            body.linearVelocity.sqrMagnitude < 0.0001f &&
+            (motionPresentation == null || !motionPresentation.isActiveAndEnabled || motionPresentation.IsIdle);
+        public const float LandingRecoverySeconds = 0.20f;
+        public float LastLandingTime { get; private set; } = float.NegativeInfinity;
+        public bool RecoveringFromLanding => Time.time - LastLandingTime < LandingRecoverySeconds - 0.00001f;
+        private bool descendedSinceContact;
+
         public bool IsGrounded { get; private set; }
         public Collider2D GroundCollider { get; private set; }
         public Vector2 GroundPoint { get; private set; }
@@ -64,12 +81,28 @@ namespace TheFairyHills.Gameplay
             hud = sceneHud;
             leftBoundary = 0f;
             rightBoundary = sceneLength;
+            LastLandingTime = float.NegativeInfinity;
+            descendedSinceContact = false;
+            IsGrounded = false;
+            GroundCollider = null;
         }
 
         private void Awake()
         {
+            loader = FindFirstObjectByType<ChapterSceneLoader>();
+            motionPresentation = GetComponentInChildren<NiamhMotionV8Presentation>();
             if (body == null) body = GetComponent<Rigidbody2D>();
             if (capsule == null) capsule = GetComponent<CapsuleCollider2D>();
+            // Input sets horizontal speed directly. Friction on a wall should not cancel a jump or fall.
+            if (capsule.sharedMaterial == null && body.sharedMaterial == null)
+            {
+                movementMaterial = new PhysicsMaterial2D("Niamh Movement")
+                {
+                    friction = 0f,
+                    bounciness = 0f
+                };
+                capsule.sharedMaterial = movementMaterial;
+            }
             body.gravityScale = 0f;
             body.freezeRotation = true;
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
@@ -82,10 +115,29 @@ namespace TheFairyHills.Gameplay
 
         private void Update()
         {
-            if (OpeningSequencePlayer.BlocksGameplay)
+            var satchel = hud != null ? hud.Satchel : null;
+            var keyboard = Keyboard.current;
+            if (satchel != null && satchel.IsOpen)
             {
-                horizontalInput = 0; jumpBufferTimer = 0; jumpCutQueued = false;
+                if (satchel.TogglePressed || (keyboard != null && keyboard.escapeKey.wasPressedThisFrame))
+                    satchel.Close();
+                ClearInput();
+                SuppressHeldKeys(keyboard);
                 return;
+            }
+            if ((satchel != null && satchel.ConsumedClose) || ChapterPause.Active ||
+                (loader != null && loader.IsLoading) || OpeningSequencePlayer.BlocksGameplay)
+            {
+                ClearInput();
+                SuppressHeldKeys(keyboard);
+                return;
+            }
+            if (holdingStoryPose)
+            {
+                if (storyWall != null && storyWall.isActiveAndEnabled && storyWall.IsPresenting) return;
+                holdingStoryPose = false;
+                SuppressHeldKeys(keyboard);
+                if (motionPresentation != null) motionPresentation.EndRaisedCross();
             }
             if (ironPulsePoseRemaining > 0)
             {
@@ -94,18 +146,38 @@ namespace TheFairyHills.Gameplay
                 RefreshInteractionPrompt();
                 return;
             }
-            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && suppressedKeys.Count > 0)
+                foreach (var key in GameplayKeys)
+                    if (!keyboard[key].isPressed && !keyboard[key].wasReleasedThisFrame) suppressedKeys.Remove(key);
+            if (satchel != null && satchel.TogglePressed && satchel.CanOpenInventory(this))
+            {
+                // Give an actionable world interaction or thorn encounter first use of this frame.
+                RefreshInteractionPrompt();
+                var wall = keyboard != null && keyboard.qKey.wasPressedThisFrame ? FindPulseTarget() : null;
+                if (wall != null)
+                    ReleaseIronPulse(wall);
+                else if (keyboard != null && keyboard.eKey.wasPressedThisFrame && nearestTarget != null)
+                    Interact();
+                else
+                {
+                    ClearInput();
+                    hud.SetPrompt(string.Empty);
+                    pickupLessonUntil = 0;
+                    satchel.Open();
+                }
+                return;
+            }
             if (keyboard == null)
             {
                 horizontalInput = 0f;
                 return;
             }
 
-            bool left = keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed;
-            bool right = keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed;
+            bool left = Held(keyboard, Key.A) || Held(keyboard, Key.LeftArrow);
+            bool right = Held(keyboard, Key.D) || Held(keyboard, Key.RightArrow);
             horizontalInput = (right ? 1f : 0f) - (left ? 1f : 0f);
-            running = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
-            if (playerVisual != null && horizontalInput != 0f)
+            running = horizontalInput != 0f && !Held(keyboard, Key.LeftShift) && !Held(keyboard, Key.RightShift);
+            if (playerVisual != null && horizontalInput != 0f && !RecoveringFromLanding)
                 playerVisual.flipX = horizontalInput < 0f;
 
             if (keyboard.spaceKey.wasPressedThisFrame)
@@ -113,12 +185,12 @@ namespace TheFairyHills.Gameplay
             else
                 jumpBufferTimer = Mathf.Max(0f, jumpBufferTimer - Time.deltaTime);
 
-            if (keyboard.spaceKey.wasReleasedThisFrame)
+            if (keyboard.spaceKey.wasReleasedThisFrame && !suppressedKeys.Contains(Key.Space))
                 jumpCutQueued = true;
 
             if (keyboard.eKey.wasPressedThisFrame)
                 Interact();
-            if (keyboard.qKey.wasPressedThisFrame)
+            if (keyboard.qKey.wasPressedThisFrame && GameState.Instance != null && GameState.Instance.LearnedIronPulse)
                 ReleaseIronPulse();
 
             RefreshInteractionPrompt();
@@ -130,9 +202,27 @@ namespace TheFairyHills.Gameplay
             }
         }
 
+        private void SuppressHeldKeys(Keyboard keyboard)
+        {
+            if (keyboard == null) return;
+            foreach (var key in GameplayKeys)
+                if (keyboard[key].isPressed) suppressedKeys.Add(key);
+        }
+
+        private bool Held(Keyboard keyboard, Key key) => keyboard[key].isPressed && !suppressedKeys.Contains(key);
+
+        private void ClearInput()
+        {
+            horizontalInput = 0;
+            running = false;
+            jumpBufferTimer = 0;
+            jumpCutQueued = false;
+        }
+
         private void FixedUpdate()
         {
-            if (OpeningSequencePlayer.BlocksGameplay) { body.linearVelocity = Vector2.zero; return; }
+            if (holdingStoryPose || (loader != null && loader.IsLoading)) { body.linearVelocity = Vector2.zero; return; }
+            if (OpeningSequencePlayer.BlocksGameplay) ClearInput();
             bool grounded = CheckGrounded();
             if (grounded)
                 coyoteTimer = coyoteDuration;
@@ -141,10 +231,12 @@ namespace TheFairyHills.Gameplay
 
             Vector2 velocity = body.linearVelocity;
             float speed = running ? runSpeed : walkSpeed;
-            velocity.x = horizontalInput * speed;
+            velocity.x = RecoveringFromLanding && grounded ? 0f : horizontalInput * speed;
 
             if (jumpBufferTimer > 0f && (grounded || coyoteTimer > 0f))
             {
+                LastLandingTime = float.NegativeInfinity;
+                velocity.x = horizontalInput * speed;
                 velocity.y = jumpVelocity;
                 jumpBufferTimer = 0f;
                 coyoteTimer = 0f;
@@ -164,6 +256,8 @@ namespace TheFairyHills.Gameplay
                 velocity.y = Mathf.Max(-22f, velocity.y - gravity * Time.fixedDeltaTime);
             }
 
+            if (!grounded && velocity.y < -0.2f) descendedSinceContact = true;
+
             float halfWidth = capsule.bounds.extents.x;
             if ((body.position.x <= leftBoundary + halfWidth && velocity.x < 0f) ||
                 (body.position.x >= rightBoundary - halfWidth && velocity.x > 0f))
@@ -175,12 +269,35 @@ namespace TheFairyHills.Gameplay
                 lastSafePosition = body.position;
         }
 
+        private void OnCollisionEnter2D(Collision2D collision) => RegisterLanding(collision);
+        private void OnCollisionStay2D(Collision2D collision) => RegisterLanding(collision);
+
+        private void RegisterLanding(Collision2D collision)
+        {
+            if (!descendedSinceContact) return;
+            for (int i = 0; i < collision.contactCount; i++)
+            {
+                if (collision.GetContact(i).normal.y <= 0.5f) continue;
+                LastLandingTime = Time.fixedTime;
+                descendedSinceContact = false;
+                body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                break;
+            }
+        }
+
         private void OnDisable()
         {
+            holdingStoryPose = false;
+            storyWall = null;
             ironPulsePoseRemaining = 0;
             horizontalInput = 0;
             jumpBufferTimer = 0;
             jumpCutQueued = false;
+        }
+
+        private void OnDestroy()
+        {
+            if (movementMaterial != null) Destroy(movementMaterial);
         }
 
         private bool CheckGrounded()
@@ -221,7 +338,10 @@ namespace TheFairyHills.Gameplay
                 }
             }
 
-            hud.SetPrompt(nearestTarget != null ? nearestTarget.Prompt : string.Empty);
+            string prompt = nearestTarget != null ? nearestTarget.Prompt : string.Empty;
+            var state = GameState.Instance;
+            hud.SetControlHints(state != null && state.HasIronCross, state != null && state.LearnedIronPulse);
+            hud.SetPrompt(prompt);
         }
 
         private void Interact()
@@ -231,7 +351,7 @@ namespace TheFairyHills.Gameplay
                 nearestTarget.Interact(this);
         }
 
-        private void ReleaseIronPulse()
+        private void ReleaseIronPulse(ThornWall nearestWall = null)
         {
             if (ironPulsePoseRemaining > 0) return;
             if (!HasIronCross)
@@ -240,27 +360,29 @@ namespace TheFairyHills.Gameplay
                 return;
             }
 
-            int count = Physics2D.OverlapCircle(transform.position + Vector3.up,
-                ironPulseRadius, overlapFilter, overlapBuffer);
-            ThornWall nearestWall = null;
-            float nearestDistance = float.MaxValue;
-            for (int i = 0; i < count; i++)
-            {
-                if (overlapBuffer[i] == null) continue;
-                ThornWall wall = overlapBuffer[i].GetComponentInParent<ThornWall>();
-                if (wall == null || wall.IsDispersed) continue;
-                float distance = (wall.transform.position - transform.position).sqrMagnitude;
-                if (distance < nearestDistance)
-                {
-                    nearestDistance = distance;
-                    nearestWall = wall;
-                }
-            }
-
+            if (nearestWall == null) nearestWall = FindPulseTarget();
             if (nearestWall != null)
             {
-                if (playerVisual != null) playerVisual.flipX = nearestWall.transform.position.x < transform.position.x;
+                // Builder wall pivots can be offset from the visible, blocking wall.
+                Collider2D wallCollider = nearestWall.GetComponent<Collider2D>();
+                float wallX = wallCollider != null ? wallCollider.bounds.center.x : nearestWall.transform.position.x;
+                if (playerVisual != null) playerVisual.flipX = wallX < transform.position.x;
                 if (motionPresentation == null) motionPresentation = GetComponentInChildren<NiamhMotionV8Presentation>();
+                if (nearestWall.FirstForestEncounter)
+                {
+                    storyWall = nearestWall;
+                    holdingStoryPose = true;
+                    if (hud != null) hud.SetPrompt(string.Empty);
+                    horizontalInput = 0;
+                    running = false;
+                    jumpBufferTimer = 0;
+                    jumpCutQueued = false;
+                    body.linearVelocity = Vector2.zero;
+                    bool posed = motionPresentation != null && motionPresentation.TryShowRaisedCross(float.PositiveInfinity);
+                    Vector3 origin = posed ? motionPresentation.CrossPosition : transform.position + Vector3.up * 1.8f;
+                    storyWall.Illuminate(origin);
+                    return;
+                }
                 if (motionPresentation != null && motionPresentation.TryShowRaisedCross(ThornWall.BanishPresentationSeconds))
                 {
                     ironPulsePoseRemaining = ThornWall.BanishPresentationSeconds;
@@ -272,13 +394,51 @@ namespace TheFairyHills.Gameplay
                 hud.ShowMessage("The IronPulse needs a controlled thorn wall nearby.", 2f);
         }
 
+        private ThornWall FindPulseTarget()
+        {
+            int count = Physics2D.OverlapCircle(transform.position + Vector3.up,
+                ironPulseRadius, overlapFilter, overlapBuffer);
+            ThornWall nearestWall = null;
+            float nearestDistance = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                if (overlapBuffer[i] == null) continue;
+                ThornWall wall = overlapBuffer[i].GetComponentInParent<ThornWall>();
+                if (wall == null || wall.IsDispersed) continue;
+                if (wall.FirstForestEncounter && (GameState.Instance == null || !GameState.Instance.LearnedIronPulse)) continue;
+                float distance = (wall.transform.position - transform.position).sqrMagnitude;
+                if (distance < nearestDistance)
+                {
+                    nearestDistance = distance;
+                    nearestWall = wall;
+                }
+            }
+
+            return nearestWall;
+        }
+
+        public void TeachIronPulse()
+        {
+            var state = GameState.Instance;
+            if (state == null || !state.HasIronCross || state.LearnedIronPulse || state.ForestWallCleared ||
+                Time.time < pickupLessonUntil || hud == null || hud.Satchel == null ||
+                !hud.Satchel.CanOpenInventory(this)) return;
+            state.LearnIronPulse();
+            hud.SetControlHints(true, true);
+            hud.ShowMessage("Press Q to release Iron Pulse.", 4f);
+        }
+
         public void CollectIronCross()
         {
             if (HasIronCross) return;
             hasIronCrossFallback = true;
             if (GameState.Instance != null) GameState.Instance.CollectIronCross();
+            pickupLessonUntil = Time.time + 4f;
             if (hud != null)
-                hud.ShowMessage("Iron Cross acquired. Press Q near the thorn wall to release IronPulse.", 4f);
+            {
+                hud.SetControlHints(true, false);
+                hud.ShowMessage("Iron Cross found. Press G to open your satchel.", 4f);
+            }
         }
 
         public void ShowMessage(string message, float seconds = 2f)

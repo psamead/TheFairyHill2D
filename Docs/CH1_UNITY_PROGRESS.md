@@ -246,3 +246,13 @@ Implemented from `TechnicalArt/CH1_UNITY_REVISION_v2.md` and `CommandForAgentToI
 - Actual Editor observations with identified injected keyboard input: 0.40 s walk dirt steps, 0.25 s run stone steps, grass/hay steps, one jump/light landing, staged heavy landing, limited hay brush. Pause and disable stopped motion sources. Forest's five mappings and one listener confirmed; opening handoff started with zero movement cues.
 - Full mix defaults, material ranges, staging boundaries, compiler correction and owner listening still pending: `Docs/Niamh_Surface_Audio_Unity_Handoff.md` (versioned task alias also provided). Counter/playback evidence does not prove audible quality. Existing BGM/gate/pickup/thorn systems retained.
 - Commits: opening `673bbcc`, audio `a668374`, plan `36361b9`. Final Editor stopped, timeScale 1, only clean MainMenu open. Task-start Village/Forest/AGENTS/font bytes preserved; generated font-cache changes restored from task backups. Four pre-existing dirty files remain excluded. See opening handoff for final publication.
+
+## Village tall stone wall collider — 2026-11-30
+
+The owner narrowed and lowered the top of the `StoneWall_Tall_1.8u` box in `Ch1_S1_Village`. The saved BoxCollider2D has local offset `(2.0096788, 0.84369564)` and size `(2.8335285, 1.6873913)`. Its bottom sits at ground level. The open Editor showed world bounds of approximately X `17.3929–20.2264` and Y `0–1.6874`.
+
+The [active village layout](../Assets/_Project/Data/Layouts/S1_Village_layout_v3.json) now supplies these four values to the [Chapter 1 scene builder](../Assets/Editor/Chapter1/Chapter1SceneBuilder.cs) for future rebuilds. They supersede the October 30 tall-wall measurements above. Verification covered the saved scene, live Edit Mode collider and builder input. Jump clearance with this adjustment is unverified.
+
+## 2026-11-30 walk speed and rotating white cross
+
+The [Play Mode review](Walk_240_Rotating_White_Cross_Review.md) records the 2.40 walk, tall-wall landing and edge check, and synchronized impact glint. Owner review is pending.

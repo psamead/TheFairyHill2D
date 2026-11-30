@@ -952,7 +952,7 @@ namespace TheFairyHills.Editor
             scaler.matchWidthOrHeight = 0.5f;
 
             TMP_Text controls = CreateHudText("Controls", canvasObject.transform, font,
-                "A / D or ← / → move     Shift run     Space jump     E interact     Q IronPulse", 24f,
+                ChapterHUD.BaseControls, 24f,
                 TextAlignmentOptions.Center);
             controls.color = new Color(0.95f, 0.89f, 0.73f, 0.92f);
             Vector2 controlsSize = controls.GetPreferredValues(controls.text);
@@ -1107,12 +1107,32 @@ namespace TheFairyHills.Editor
                 banishSource.playOnAwake = false;
                 banishSource.spatialBlend = 0f;
                 banishSource.volume = 0.7f;
-                root.AddComponent<ThornWall>().Configure(renderer, barrier, smoke, glow, redLight,
+                var wall = root.AddComponent<ThornWall>();
+                wall.FirstForestEncounter = layoutId == "S1b_ForestPath";
+                if (wall.FirstForestEncounter)
+                {
+                    wall.SetFirstStrikeBeamMaterial(AssetDatabase.LoadAssetAtPath<Material>(
+                        "Assets/_Project/Art/FX/M_FirstIronPulse.mat"));
+                    AddIronPulseLesson(barrier);
+                }
+                wall.Configure(renderer, barrier, smoke, glow, redLight,
                     flashLight, sparks, glowSmoke,
                     lightFx != null && lightFx.thornwall != null ? lightFx.thornwall.intensity : 1.2f,
                     AssetDatabase.LoadAssetAtPath<Material>(ThornBurnMaterialPath), banishSource,
                     AssetDatabase.LoadAssetAtPath<AudioClip>(ThornBanishPath));
             }
+        }
+
+        internal static void AddIronPulseLesson(BoxCollider2D barrier)
+        {
+            var zone = new GameObject("Iron Pulse teaching area");
+            zone.transform.SetParent(barrier.transform, false);
+            var lowerLeft = barrier.offset - barrier.size * 0.5f;
+            var trigger = zone.AddComponent<BoxCollider2D>();
+            trigger.isTrigger = true;
+            trigger.size = new Vector2(1.3f, 5.2f);
+            trigger.offset = lowerLeft + new Vector2(0.15f, trigger.size.y * 0.5f);
+            zone.AddComponent<IronPulseLesson>();
         }
 
         private static string EnglishSceneName(string label)

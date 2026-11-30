@@ -1,10 +1,8 @@
-using System.Collections;
 using TheFairyHills.Gameplay;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace TheFairyHills.UI
@@ -28,7 +26,7 @@ namespace TheFairyHills.UI
         [SerializeField] private GameObject settingsPanel;
         [SerializeField] private TMP_Text statusLabel;
         [SerializeField] private string firstGameplaySceneName = "Ch1_S1_Village";
-        [SerializeField] private string openingSceneName = "Opening_Chapter1";
+        [SerializeField] private string openingSceneName = "ch1_S0_prologue";
         private bool startingGame;
         private MainMenuOption focusedOption;
         private MainMenuOption lastMenuOption;
@@ -83,7 +81,7 @@ namespace TheFairyHills.UI
 
         private void Update()
         {
-            if (settingsOpen || Keyboard.current == null)
+            if (startingGame || settingsOpen || Keyboard.current == null)
                 return;
 
             if (Keyboard.current.wKey.wasPressedThisFrame || Keyboard.current.upArrowKey.wasPressedThisFrame)
@@ -173,26 +171,10 @@ namespace TheFairyHills.UI
                 return;
             }
 
-            // Enter the level first. Its LevelBootstrap adds Core_Persistent and
-            // attaches the already-loaded level, so this route also matches standalone
-            // level testing and cannot lose a menu-owned transition coroutine.
             startingGame = true;
-            StartCoroutine(EnterNewGame());
-        }
-
-        private IEnumerator EnterNewGame()
-        {
-            AudioSource[] sources = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
-            float[] volumes = new float[sources.Length];
-            for (int i = 0; i < sources.Length; i++) volumes[i] = sources[i].volume;
-            for (float t = 0; t < 0.4f; t += Time.unscaledDeltaTime)
-            {
-                for (int i = 0; i < sources.Length; i++)
-                    if (sources[i] != null && sources[i].loop) sources[i].volume = volumes[i] * (1 - t / 0.4f);
-                yield return null;
-            }
-            SceneManager.LoadScene(!string.IsNullOrEmpty(openingSceneName) && Application.CanStreamedLevelBeLoaded(openingSceneName)
-                ? openingSceneName : firstGameplaySceneName, LoadSceneMode.Single);
+            string prologue = !string.IsNullOrEmpty(openingSceneName) &&
+                Application.CanStreamedLevelBeLoaded(openingSceneName) ? openingSceneName : null;
+            MenuEntryFade.Begin(prologue, firstGameplaySceneName);
         }
 
         private void MoveSelection(int direction)

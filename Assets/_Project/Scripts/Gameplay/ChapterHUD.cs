@@ -7,6 +7,9 @@ namespace TheFairyHills.Gameplay
     /// <summary>Minimal keyboard hints, interaction prompt, and short gameplay messages.</summary>
     public sealed class ChapterHUD : MonoBehaviour
     {
+        public const string BaseControls = "A / D or ← / → run     Shift walk     Space jump     E Interact";
+        private TMP_Text controls;
+        private int controlStage = -1;
         private const float FramePadding = 12f;
 
         [SerializeField] private TMP_Text promptText;
@@ -17,12 +20,16 @@ namespace TheFairyHills.Gameplay
         private string lastRawPrompt;
         private bool promptFormatted;
 
+        public RelicSatchel Satchel { get; private set; }
+
         private void Awake()
         {
+            Satchel = gameObject.AddComponent<RelicSatchel>();
             foreach (TMP_Text label in GetComponentsInChildren<TMP_Text>(true))
                 if (label.gameObject.name == "Controls")
                 {
-                    label.text = KeyHintUnderlines.Format(label.text, true);
+                    controls = label;
+                    SetControlHints(false, false);
                     KeyHintUnderlines.Attach(label);
                 }
             KeyHintUnderlines.Attach(promptText);
@@ -39,6 +46,18 @@ namespace TheFairyHills.Gameplay
             KeyHintUnderlines.Attach(messageText);
             if (promptPanel != null) promptPanel.SetActive(false);
             if (messagePanel != null) messagePanel.SetActive(false);
+        }
+
+        public void SetControlHints(bool satchel, bool ironPulse)
+        {
+            int stage = satchel ? (ironPulse ? 2 : 1) : 0;
+            if (controls == null || stage == controlStage) return;
+            controlStage = stage;
+            string line = BaseControls;
+            if (satchel) line += "     G Satchel";
+            if (ironPulse && satchel) line += "     Q Iron Pulse";
+            controls.text = KeyHintUnderlines.Format(line, true);
+            FitPanelToText(controls, controls.transform.parent.gameObject);
         }
 
         public void SetPrompt(string prompt)

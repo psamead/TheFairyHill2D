@@ -67,12 +67,12 @@
       "w": 10.79,
       "h": 9.0,
       "base": 0,
-      "label": "受控荆棘墙 9u（红光；碰撞只取中间实心）",
+      "label": "受控荆棘墙 9u（红光；碰撞覆盖整面外沿）",
       "kind": "thorn",
       "sprite": "props/F_prop_thornwall_v3.png",
       "solid": true,
-      "collider_x": 52.2,
-      "collider_w": 6.6,
+      "collider_x": 49.2,
+      "collider_w": 10.79,
       "glow": "props/F_prop_thornwall_v3_glow.png"
     }
   ],
@@ -82,9 +82,9 @@
       "x": 48.5,
       "y": 0,
       "type": "pickup_low",
-      "label": "家传铁十字（夸张放大约 1.2u；远处只显示闪光星星，走近 2.5u 内才显现）",
+      "label": "家传铁十字（夸张放大约 1.2u；远处只显示闪光星星，走近 4.0u 内才显现）",
       "sprite": "props/F_prop_cross_v2.png",
-      "reveal_radius": 2.5,
+      "reveal_radius": 4.0,
       "hint_fx": "FX/FX_sparkle_star.png",
       "sorting_order": -2,
       "hint_trigger_x": 44.6

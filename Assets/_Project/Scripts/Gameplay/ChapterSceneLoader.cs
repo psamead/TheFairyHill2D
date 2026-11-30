@@ -16,6 +16,21 @@ namespace TheFairyHills.Gameplay
         [SerializeField] private Light2D playerLight;
         private Scene currentLevel;
         private bool loading;
+        private LevelBootstrap activeBootstrap;
+        public bool IsLoading => loading;
+        public bool FreeExploration => !loading && activeBootstrap != null && activeBootstrap.IsReady &&
+            activeBootstrap.gameObject.scene == SceneManager.GetActiveScene() &&
+            (currentLevel.name == "Ch1_S1_Village" || currentLevel.name == "Ch1_S1b_ForestPath");
+
+        public bool ReadyToReveal(LevelBootstrap level) => FreeExploration && activeBootstrap == level &&
+            player != null && player.StandingForEntry && player.GroundCollider.gameObject.scene == currentLevel &&
+            cameraFollow != null && cameraFollow.HasFramedTarget;
+
+        private void BeginTransition()
+        {
+            loading = true;
+            if (hud != null && hud.Satchel != null) hud.Satchel.Close();
+        }
         private float playerLightFadeStart;
         private bool fadingPlayerLight;
         private const float PlayerLightIntensity = 1.2f;
@@ -74,7 +89,7 @@ namespace TheFairyHills.Gameplay
 
         private IEnumerator ReturnToMenuRoutine()
         {
-            loading = true;
+            BeginTransition();
             EventSystem coreEvents = FindFirstObjectByType<EventSystem>();
             AudioListener coreListener = Camera.main != null ? Camera.main.GetComponent<AudioListener>() : null;
             if (coreEvents != null) coreEvents.enabled = false;
@@ -100,7 +115,7 @@ namespace TheFairyHills.Gameplay
 
         private IEnumerator LoadLevelRoutine(string sceneName, string spawnId)
         {
-            loading = true;
+            BeginTransition();
             AsyncOperation load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
             while (load != null && !load.isDone) yield return null;
             Scene next = SceneManager.GetSceneByName(sceneName);
@@ -129,6 +144,7 @@ namespace TheFairyHills.Gameplay
 
         private void ApplyLevel(Scene level, string spawnId)
         {
+            activeBootstrap = FindInScene<LevelBootstrap>(level);
             LevelInfo info = FindInScene<LevelInfo>(level);
             ApplyLevelLighting(info);
             SpawnPoint[] spawns = FindAllInScene<SpawnPoint>(level);

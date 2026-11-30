@@ -32,7 +32,6 @@ namespace TheFairyHills.EditorTools
             public Pivots pivots;
             public Durations clips;
             public Jump jump_pose;
-            public Landing landing;
         }
         [Serializable] private sealed class Pivots { public float[] head, arm, hip, knee; }
         [Serializable] private sealed class Durations { public float idle, walk, run, jump; }
@@ -42,14 +41,10 @@ namespace TheFairyHills.EditorTools
             public float descent_head_down_degrees, descent_arm_backward_degrees;
             public float descent_near_leg_forward_degrees, descent_far_leg_forward_degrees;
         }
-        [Serializable] private sealed class Landing
-        {
-            public float duration_seconds, body_and_hair_down_px, head_and_arm_down_px, hair_left_px, arm_right_px;
-        }
         private struct Pose
         {
             public float nearLeg, farLeg, nearBoot, farBoot, arm, head, lean;
-            public float upperY, bodyY, headY, hairX, armX;
+            public float upperY, upperLean, compression;
         }
 
         [MenuItem("Tools/The Fairy Hills/Niamh v8/1 Build Trial Assets")]
@@ -168,7 +163,6 @@ namespace TheFairyHills.EditorTools
             var presentation = root.AddComponent<NiamhMotionV8Presentation>();
             var serialized = new SerializedObject(presentation);
             serialized.FindProperty("animator").objectReferenceValue = animator;
-            serialized.FindProperty("landingDuration").floatValue = spec.landing.duration_seconds;
             SpriteRenderer[] renderers = root.GetComponentsInChildren<SpriteRenderer>();
             var array = serialized.FindProperty("parts"); array.arraySize = renderers.Length;
             for (int i = 0; i < renderers.Length; i++) array.GetArrayElementAtIndex(i).objectReferenceValue = renderers[i];
@@ -198,10 +192,10 @@ namespace TheFairyHills.EditorTools
                 case "Idle": return spec.clips.idle;
                 case "Walk": return spec.clips.walk;
                 case "Run": return spec.clips.run;
-                case "JumpUp": return 0.25f;
+                case "JumpUp": return 0.38f;
                 case "Apex": return 0.12f;
                 case "Fall": return 0.32f;
-                default: return spec.landing.duration_seconds;
+                default: return PlayerController2D.LandingRecoverySeconds;
             }
         }
 
@@ -224,29 +218,42 @@ namespace TheFairyHills.EditorTools
                     p.arm = -p.nearLeg * 0.55f; p.lean = run ? -7 : -2;
                     p.head = 1.5f * Mathf.Sin(phase + 0.4f);
                     break;
-                case "JumpUp": case "Apex":
-                    p.farLeg = -spec.jump_pose.far_leg_backward_degrees;
-                    p.nearLeg = -spec.jump_pose.near_leg_backward_degrees;
-                    p.nearBoot = -16; p.farBoot = -12;
-                    p.arm = spec.jump_pose.arm_forward_degrees;
-                    p.head = spec.jump_pose.head_up_degrees; p.lean = -4;
-                    if (state == "Apex") { p.nearLeg *= 0.55f; p.farLeg *= 0.55f; p.arm *= 0.5f; p.head = 0; }
+                case "JumpUp":
+                    float takeoff = Mathf.SmoothStep(0, 1, Mathf.Clamp01(u * 1.75f));
+                    float straighten = Mathf.SmoothStep(0, 1, Mathf.Clamp01((u - 0.40f) / 0.48f));
+                    p.lean = 9f * (takeoff - straighten);
+                    p.arm = Mathf.Lerp(-39f, -60f, takeoff);
+                    p.nearLeg = -spec.jump_pose.near_leg_backward_degrees * takeoff * (1f - 0.45f * straighten);
+                    p.farLeg = -spec.jump_pose.far_leg_backward_degrees * takeoff * (1f - 0.45f * straighten);
+                    p.nearBoot = -16f * takeoff;
+                    p.farBoot = -12f * takeoff;
+                    p.head = -p.lean * 0.45f;
+                    break;
+                case "Apex":
+                    p.lean = 0f;
+                    p.arm = -60f;
+                    p.nearLeg = Mathf.Lerp(-spec.jump_pose.near_leg_backward_degrees * 0.55f, -6f, u);
+                    p.farLeg = Mathf.Lerp(-spec.jump_pose.far_leg_backward_degrees * 0.55f, -10f, u);
+                    p.nearBoot = Mathf.Lerp(-16f, -6f, u);
+                    p.farBoot = Mathf.Lerp(-12f, -6f, u);
                     break;
                 case "Fall":
-                    // Retimed from the offline two-second study to the real ~0.73-second jump.
-                    float swing = Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(u)), 2);
-                    p.nearLeg = spec.jump_pose.descent_near_leg_forward_degrees * swing;
-                    p.farLeg = spec.jump_pose.descent_far_leg_forward_degrees * swing;
-                    p.arm = -spec.jump_pose.descent_arm_backward_degrees * swing;
-                    p.head = -spec.jump_pose.descent_head_down_degrees; p.lean = -4 * swing;
+                    float reach = Mathf.SmoothStep(0, 1, Mathf.Clamp01(u * 1.25f));
+                    p.lean = -8f * reach;
+                    p.nearLeg = Mathf.Lerp(-6f, 54f, reach);
+                    p.farLeg = Mathf.Lerp(-10f, 35f, reach);
+                    p.nearBoot = Mathf.Lerp(-6f, -32f, reach);
+                    p.farBoot = Mathf.Lerp(-6f, -16f, reach);
+                    p.arm = Mathf.SmoothStep(-60f, 34f, Mathf.Clamp01(u * 1.8f));
+                    p.head = 6f * reach;
                     break;
                 case "Land":
-                    float settle = Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(u)), 2);
-                    p.bodyY = -spec.landing.body_and_hair_down_px * settle / 100f;
-                    p.headY = -spec.landing.head_and_arm_down_px * settle / 100f;
-                    p.hairX = -spec.landing.hair_left_px * settle / 100f;
-                    p.armX = spec.landing.arm_right_px * settle / 100f;
-                    p.head = -6 * (1 - Mathf.SmoothStep(0, 1, u)) - 2 * settle;
+                    // Both boot pivots remain in their neutral stance. The upper parts pivot around the hip.
+                    p.upperLean = t <= 0.05f ? Mathf.SmoothStep(-7f, -5f, t / 0.05f)
+                        : t <= 0.10f ? Mathf.SmoothStep(-5f, -2f, (t - 0.05f) / 0.05f)
+                        : Mathf.SmoothStep(-2f, 0f, (t - 0.10f) / 0.05f);
+                    p.compression = 0.02f * Mathf.SmoothStep(0f, 1f, 1f - Mathf.Abs(t - 0.05f) / 0.05f);
+                    p.arm = 30f * (1f - Mathf.SmoothStep(0f, 1f, t / 0.15f));
                     break;
             }
             return p;
@@ -263,21 +270,17 @@ namespace TheFairyHills.EditorTools
             for (int i = 0; i <= frames; i++)
             {
                 float t = Duration(state) * i / frames; Pose p = Evaluate(state, t);
-                float floor = state == "Walk" || state == "Run" ? FloorCorrection(p) : 0;
+                float floor = state == "Walk" || state == "Run" || state == "Land" ? FloorCorrection(p) : 0;
                 Key(curves, "Motion", "m_LocalPosition.y", t, hip.y + floor);
                 Key(curves, "Motion", "localEulerAnglesRaw.z", t, p.lean);
                 Key(curves, "Motion/NearLeg", "localEulerAnglesRaw.z", t, p.nearLeg);
                 Key(curves, "Motion/FarLeg_Derived", "localEulerAnglesRaw.z", t, p.farLeg);
                 Key(curves, "Motion/NearLeg/Boot", "localEulerAnglesRaw.z", t, p.nearBoot);
                 Key(curves, "Motion/FarLeg_Derived/Boot", "localEulerAnglesRaw.z", t, p.farBoot);
-                Key(curves, "Motion/Arm", "localEulerAnglesRaw.z", t, p.arm);
-                Key(curves, "Motion/Head", "localEulerAnglesRaw.z", t, p.head);
-                Key(curves, "Motion/Body", "m_LocalPosition.y", t, p.upperY + p.bodyY);
-                Key(curves, "Motion/HairBack", "m_LocalPosition.y", t, p.upperY + p.bodyY);
-                Key(curves, "Motion/HairBack", "m_LocalPosition.x", t, p.hairX);
-                Key(curves, "Motion/Arm", "m_LocalPosition.y", t, shoulder.y - hip.y + p.upperY + p.headY);
-                Key(curves, "Motion/Arm", "m_LocalPosition.x", t, shoulder.x - hip.x + p.armX);
-                Key(curves, "Motion/Head", "m_LocalPosition.y", t, head.y - hip.y + p.upperY + p.headY);
+                KeyUpperPart(curves, "Motion/Body", t, p, Vector2.zero, 0f);
+                KeyUpperPart(curves, "Motion/HairBack", t, p, Vector2.zero, 0f);
+                KeyUpperPart(curves, "Motion/Head", t, p, head - hip, p.head);
+                KeyUpperPart(curves, "Motion/Arm", t, p, shoulder - hip, p.arm);
             }
             foreach (var item in curves)
             {
@@ -295,6 +298,18 @@ namespace TheFairyHills.EditorTools
             AnimationUtility.SetAnimationClipSettings(clip, settings);
             EditorUtility.SetDirty(clip);
             return clip;
+        }
+
+        private static void KeyUpperPart(Dictionary<string, List<Keyframe>> curves, string path, float t,
+            Pose pose, Vector2 offset, float partRotation)
+        {
+            float height = 1f - pose.compression;
+            offset.y *= height;
+            offset = Rotate(offset, pose.upperLean);
+            Key(curves, path, "m_LocalPosition.x", t, offset.x);
+            Key(curves, path, "m_LocalPosition.y", t, offset.y + pose.upperY);
+            Key(curves, path, "m_LocalScale.y", t, height);
+            Key(curves, path, "localEulerAnglesRaw.z", t, pose.upperLean + partRotation);
         }
 
         private static void Key(Dictionary<string, List<Keyframe>> curves, string path, string property, float t, float value)

@@ -46,10 +46,10 @@
       "base": 0,
       "label": "StoneWall_Tall_1.8u",
       "sprite": "props/S1_prop_wall_tall.png",
-      "collider_offset_x": 2.0378294,
-      "collider_offset_y": 0.9,
-      "collider_size_x": 3.1901226,
-      "collider_size_y": 1.8
+      "collider_offset_x": 2.0096788,
+      "collider_offset_y": 0.84369564,
+      "collider_size_x": 2.8335285,
+      "collider_size_y": 1.6873913
     }
   ],
   "pits": [],

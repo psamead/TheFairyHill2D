@@ -71,3 +71,7 @@ Surface audio v1 is now imported/integrated/compiled with actual Editor cue obse
 这轮包括守灯人式铺满故事画与叠加字幕、按键字母下划线、Q 对受控红墙时直接举高十字架并恢复。采用 B，无胸前中间停留；保留原墙体效果，不新增大光束。完成后写 `Docs/Opening_Immersive_Cross_Raise_Unity_Handoff.md` 和同目录 `Unity_Trial/result.json`。用户要求做完后设计端汇总文档再 git push；网络端本地提交自己的任务文件，暂不 push。保护原场景/字体/AGENTS 修改。文件交接已完成不等于 Codex 已启动。
 
 **2026-11-18 休息期间推送授权：** 负责人明确可以传大文件，当前源码、美术、PSD及全部保留GIF发展记录先提交推送；本轮Editor/Play Mode仍待网络电脑执行，回报后再同步运行结论。任务单仍只在共享设计目录。
+
+## 2026-11-30 walk speed and rotating white cross
+
+The [Play Mode review](../Walk_240_Rotating_White_Cross_Review.md) records the 2.40 walk, tall-wall landing and edge check, and synchronized impact glint. Owner review is pending.

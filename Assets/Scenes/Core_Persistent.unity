@@ -542,8 +542,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "A / D or \u2190 / \u2192 move     Shift run     Space jump     E interact    
-    Q IronPulse"
+  m_text: "A / D or \u2190 / \u2192 run     Shift walk     Space jump     E Interact"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2f8670f51dfe55a4d8a3b0a7264201ac, type: 2}
   m_sharedMaterial: {fileID: -830077839424093905, guid: 2f8670f51dfe55a4d8a3b0a7264201ac, type: 2}
@@ -1556,7 +1555,7 @@ MonoBehaviour:
   capsule: {fileID: 1180013428}
   playerVisual: {fileID: 905279672}
   hud: {fileID: 97508830}
-  walkSpeed: 3.2
+  walkSpeed: 2.4
   runSpeed: 5.6
   jumpVelocity: 12
   risingGravity: 30

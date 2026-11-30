@@ -10,8 +10,11 @@ namespace TheFairyHills.Gameplay
         [SerializeField] private float sceneLength;
         [SerializeField] private float groundCameraY = 2.7f;
 
+        public bool HasFramedTarget { get; private set; }
+
         public void Configure(Transform followTarget, Camera camera, float length)
         {
+            HasFramedTarget = false;
             target = followTarget;
             sceneCamera = camera;
             sceneLength = length;
@@ -26,6 +29,7 @@ namespace TheFairyHills.Gameplay
             float halfWidth = sceneCamera.orthographicSize * sceneCamera.aspect;
             float x = Mathf.Clamp(target.position.x, halfWidth, Mathf.Max(halfWidth, sceneLength - halfWidth));
             transform.position = new Vector3(x, groundCameraY, transform.position.z);
+            HasFramedTarget = true;
         }
     }
 }

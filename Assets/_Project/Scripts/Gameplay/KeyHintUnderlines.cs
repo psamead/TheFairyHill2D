@@ -10,9 +10,10 @@ namespace TheFairyHills.Gameplay
     public sealed class KeyHintUnderlines : MonoBehaviour
     {
         private TMP_Text text;
+        private bool redraw;
         private readonly List<UnityEngine.UI.Image> lines = new List<UnityEngine.UI.Image>();
-        private static readonly Regex Keys = new Regex(@"(?<![A-Za-z0-9_])(Space|Shift|Enter|Esc|E|Q|T)(?![A-Za-z0-9_])");
-        private static readonly Regex ControlKeys = new Regex(@"(?<![A-Za-z0-9_])(Space|Shift|Enter|Esc|A|D|E|Q|T|\u2190|\u2192)(?![A-Za-z0-9_])");
+        private static readonly Regex Keys = new Regex(@"(?<![A-Za-z0-9_])(Space|Shift|Enter|Esc|E|G|Q|T)(?![A-Za-z0-9_])");
+        private static readonly Regex ControlKeys = new Regex(@"(?<![A-Za-z0-9_])(Space|Shift|Enter|Esc|A|D|E|G|Q|T|\u2190|\u2192)(?![A-Za-z0-9_])");
 
         public static string Format(string value, bool includeMovementKeys = false)
         {
@@ -30,14 +31,27 @@ namespace TheFairyHills.Gameplay
         private void OnEnable()
         {
             text = GetComponent<TMP_Text>();
-            text.OnPreRenderText += Draw;
+            text.OnPreRenderText += RequestDraw;
+            redraw = true;
             text.SetVerticesDirty();
         }
 
         private void OnDisable()
         {
-            if (text != null) text.OnPreRenderText -= Draw;
+            if (text != null) text.OnPreRenderText -= RequestDraw;
             foreach (var line in lines) if (line != null) line.enabled = false;
+        }
+
+        // TMP may notify us during a Canvas rebuild. Only mark dirty there;
+        // create and update child graphics in LateUpdate, outside that rebuild.
+        private void RequestDraw(TMP_TextInfo info) => redraw = true;
+
+        private void LateUpdate()
+        {
+            if (text == null || (!redraw && !text.havePropertiesChanged)) return;
+            text.ForceMeshUpdate();
+            Draw(text.textInfo);
+            redraw = false;
         }
 
         private void Draw(TMP_TextInfo info)

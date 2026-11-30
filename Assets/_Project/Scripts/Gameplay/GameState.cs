@@ -7,6 +7,10 @@ namespace TheFairyHills.Gameplay
     {
         public static GameState Instance { get; private set; }
         public bool HasIronCross { get; private set; }
+        public bool LearnedIronPulse { get; private set; }
+        public void LearnIronPulse() => LearnedIronPulse = true;
+        public bool ForestWallCleared { get; private set; }
+        public void ClearForestWall() => ForestWallCleared = true;
         public int ShamrockCount { get; private set; }
 
         private void Awake()

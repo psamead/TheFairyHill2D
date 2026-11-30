@@ -21,7 +21,8 @@ namespace TheFairyHills.Gameplay
         public Camera storyCamera;
         public AudioListener storyListener;
         public EventSystem storyEvents;
-        public static bool BlocksGameplay { get; private set; }
+        public static bool BlocksGameplay => sequenceBlocksGameplay || MenuEntryFade.BlocksGameplay;
+        private static bool sequenceBlocksGameplay;
         public int CurrentIndex { get; private set; }
         public bool IsChapterCard { get; private set; }
         public bool IsLoading { get; private set; }
@@ -31,24 +32,41 @@ namespace TheFairyHills.Gameplay
         private bool transitioning;
         private ChapterHUD hiddenHud;
         [SerializeField] private bool storybookLayout = true;
-        private UnityEngine.UI.Image captionShade;
-        private Texture2D shadeTexture;
-        private Sprite shadeSprite;
+        private UnityEngine.UI.Image previousPicture;
+        private AudioSource spareMusic;
+        private Coroutine musicBlend;
+        private double pageStart;
+        private bool useAudioClock;
+        private bool waitingForOpening;
+        private bool awaitingKeyRelease = true;
+        private bool skipAfterDissolve;
+        private bool fadingMusicIn;
+        private const string NavigationHint = "ANY KEY — NEXT · ESC — SKIP";
+
+        private static readonly Color StoryCaptionColor = new Color32(239, 227, 194, 255);
+
+        private double TimelineTime => useAudioClock ? AudioSettings.dspTime : Time.unscaledTimeAsDouble;
+        private bool textSwitched;
+        private float previousDim;
         private Material captionMaterial;
-        private TMP_Text navigationHint;
         private Vector2 lastStoryScreenSize;
         private Sprite lastStorySprite;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetSession() => BlocksGameplay = false;
+        private static void ResetSession() => sequenceBlocksGameplay = false;
 
         private void Awake()
         {
-            BlocksGameplay = true;
+            sequenceBlocksGameplay = true;
             if (storybookLayout) ApplyStorybookLayout();
             blackFade.alpha = 1;
-            nextButton.onClick.AddListener(RequestAdvance);
-            skipButton.onClick.AddListener(RequestSkip);
+            nextButton.gameObject.SetActive(false);
+            skipButton.gameObject.SetActive(false);
+            previousPicture = Instantiate(picture, picture.transform.parent);
+            previousPicture.name = "Outgoing Story Picture";
+            previousPicture.transform.SetSiblingIndex(picture.transform.GetSiblingIndex() + 1);
+            previousPicture.raycastTarget = false;
+            previousPicture.enabled = false;
         }
 
         private void Start()
@@ -59,101 +77,219 @@ namespace TheFairyHills.Gameplay
                 ReturnToMenu();
                 return;
             }
-            if (music != null && data.music != null)
+            useAudioClock = music != null && data.music != null && AudioSettings.outputSampleRate > 0;
+            double start = TimelineTime;
+            if (useAudioClock)
             {
-                music.clip = data.music; music.loop = true; music.volume = 0; music.Play();
+                music.clip = data.music;
+                music.loop = false;
+                music.volume = 0;
+                fadingMusicIn = true;
+                // Give the mixer room to queue the clip and reveal the picture at the same DSP time.
+                start += 0.15;
+                music.PlayScheduled(start);
+                waitingForOpening = true;
             }
-            StartCoroutine(ShowPage(0, true));
+            SetPage(0, start, true);
         }
+
+        private float Duration => IsChapterCard ? data.chapterDuration : data.frames[CurrentIndex].duration;
 
         private void Update()
         {
-            if (IsLoading || transitioning || Time.timeScale <= 0 || Time.unscaledTime < acceptAfter) return;
-            Keyboard k = Keyboard.current;
-            if (k != null && k.escapeKey.wasPressedThisFrame) RequestSkip();
-            else if (k != null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame)) RequestAdvance();
-            else
+            if (IsLoading || Time.timeScale <= 0) return;
+            double now = TimelineTime;
+            if (waitingForOpening)
             {
-                PageElapsed += Time.unscaledDeltaTime;
-                float duration = IsChapterCard ? data.chapterDuration : data.frames[CurrentIndex].duration;
-                if (PageElapsed >= duration) RequestAdvance();
+                if (now < pageStart) return;
+                waitingForOpening = false;
             }
+            PageElapsed = (float)(now - pageStart);
+            if (CurrentIndex == 0)
+                blackFade.alpha = 1 - FadeProgress(PageElapsed, data.fadeDuration);
+            if (fadingMusicIn)
+            {
+                float gain = Mathf.Clamp01(PageElapsed / 1.5f);
+                music.volume = data.musicVolume * gain;
+                fadingMusicIn = gain < 1;
+            }
+            while (PageElapsed >= Mathf.Max(0.01f, Duration))
+            {
+                if (IsChapterCard)
+                {
+                    StartCoroutine(Complete());
+                    return;
+                }
+                // Carry frame-time overshoot into the next shot, including the dissolve.
+                SetPage(CurrentIndex + 1, pageStart + Mathf.Max(0.01f, Duration), false);
+                PageElapsed = (float)(now - pageStart);
+            }
+            DrawTransition();
+            if (skipAfterDissolve && !transitioning)
+            {
+                skipAfterDissolve = false;
+                RequestSkip();
+                return;
+            }
+            Keyboard k = Keyboard.current;
+            if (CurrentIndex == 0 && blackFade.alpha > 0) return;
+            if (awaitingKeyRelease)
+            {
+                awaitingKeyRelease = NavigationHeld();
+                return;
+            }
+            if (k == null || IsChapterCard) return;
+            if (k.escapeKey.wasPressedThisFrame) RequestSkip();
+            else
+                foreach (var key in k.allKeys)
+                    if (key.wasPressedThisFrame) { RequestAdvance(); break; }
         }
 
-        public void RequestAdvance()
+        public void RequestAdvance() => RequestPage(CurrentIndex + 1);
+        public void RequestSkip() => RequestPage(data.frames.Length);
+
+        private void RequestPage(int target)
         {
-            if (!CanAccept()) return;
-            if (IsChapterCard) StartCoroutine(Complete());
-            else StartCoroutine(ShowPage(CurrentIndex + 1, false));
+            if (IsLoading || IsChapterCard || waitingForOpening || (CurrentIndex == 0 && blackFade.alpha > 0) ||
+                Time.timeScale <= 0) return;
+            if (transitioning)
+            {
+                // Finish the current image and score blend before fading them into the cover.
+                if (target >= data.frames.Length) skipAfterDissolve = true;
+                return;
+            }
+            if (target < data.frames.Length && Time.unscaledTime < acceptAfter) return;
+            if (musicBlend != null)
+            {
+                StopCoroutine(musicBlend);
+                if (spareMusic != null) spareMusic.Stop();
+                musicBlend = null;
+            }
+            fadingMusicIn = false;
+            SetPage(target, TimelineTime, false);
+            if (music != null && data.music != null)
+                musicBlend = StartCoroutine(BlendToScorePosition(target));
         }
 
-        public void RequestSkip()
+        private IEnumerator BlendToScorePosition(int target)
         {
-            if (!CanAccept()) return;
-            // Every skip sees the same chapter card and destination; no alternate game state.
-            if (IsChapterCard) StartCoroutine(Complete());
-            else StartCoroutine(ShowPage(data.frames.Length, false));
+            const float seconds = 0.18f;
+            AudioSource outgoing = music;
+            AudioSource incoming = null;
+            if (target < data.frames.Length)
+            {
+                if (spareMusic == null)
+                {
+                    spareMusic = gameObject.AddComponent<AudioSource>();
+                    spareMusic.playOnAwake = false;
+                    spareMusic.spatialBlend = 0;
+                    spareMusic.loop = false;
+                    spareMusic.outputAudioMixerGroup = music.outputAudioMixerGroup;
+                }
+                incoming = spareMusic;
+                spareMusic = outgoing;
+                music = incoming;
+                float offset = 0;
+                for (int i = 0; i < target; i++) offset += data.frames[i].duration;
+                incoming.clip = data.music;
+                incoming.volume = 0;
+                incoming.timeSamples = Mathf.Clamp(Mathf.RoundToInt(offset * data.music.frequency), 0, data.music.samples - 1);
+                incoming.Play();
+            }
+            float startVolume = outgoing.volume;
+            double start = Time.unscaledTimeAsDouble;
+            float blend;
+            do
+            {
+                blend = Mathf.Clamp01((float)(Time.unscaledTimeAsDouble - start) / seconds);
+                outgoing.volume = startVolume * (1 - blend);
+                if (incoming != null) incoming.volume = data.musicVolume * blend;
+                yield return null;
+            } while (blend < 1);
+            outgoing.Stop();
+            musicBlend = null;
         }
 
-        private bool CanAccept() => !transitioning && !IsLoading && Time.timeScale > 0 && Time.unscaledTime >= acceptAfter;
-
-        private IEnumerator ShowPage(int index, bool first)
+        private void SetPage(int index, double start, bool first)
         {
-            transitioning = true;
-            SetButtons(false);
-            // Same picture across three beats: fade the text, keep the image stable.
-            if (!first) yield return FadeCaption(1, 0, data.fadeDuration * 0.5f);
+            previousPicture.sprite = picture.sprite;
+            previousPicture.enabled = !first;
+            previousDim = chapterDim.color.a;
             CurrentIndex = index;
             IsChapterCard = index >= data.frames.Length;
-            PageElapsed = 0;
+            pageStart = start;
+            PageElapsed = Mathf.Max(0, (float)(TimelineTime - start));
+            acceptAfter = Time.unscaledTime + 0.2f;
             picture.sprite = IsChapterCard ? data.chapterImage : data.frames[index].image;
             picture.preserveAspect = true;
-            caption.text = IsChapterCard ? "" : data.frames[index].caption;
-            pageLabel.text = IsChapterCard ? "" : (index + 1) + " / " + data.frames.Length;
+            if (storybookLayout) FitStoryPicture();
+            textSwitched = first;
+            transitioning = !first;
+            if (first) ApplyPageText();
+            DrawTransition();
+        }
+
+        internal static float FadeProgress(float elapsed, float duration) =>
+            duration > 0 ? Mathf.Clamp01(elapsed / duration) : 1;
+
+        private void DrawTransition()
+        {
+            if (!transitioning) return;
+            float progress = data.fadeDuration > 0 ? Mathf.Clamp01(PageElapsed / data.fadeDuration) : 1;
+            // Draw the old opaque frame over the new opaque frame for a constant-brightness dissolve.
+            if (IsChapterCard)
+            {
+                // Cut the underlying artwork at black, between the two halves of the fade.
+                previousPicture.enabled = progress < 0.5f;
+                previousPicture.color = Color.white;
+                chapterDim.color = new Color(0, 0, 0, progress < 0.5f ? previousDim : 0.64f);
+                blackFade.alpha = 1 - Mathf.Abs(2 * progress - 1);
+            }
+            else
+            {
+                previousPicture.color = new Color(1, 1, 1, 1 - progress);
+                chapterDim.color = new Color(0, 0, 0, Mathf.Lerp(previousDim, 0, progress));
+            }
+            if (progress >= 0.5f && !textSwitched)
+            {
+                ApplyPageText();
+                textSwitched = true;
+            }
+            captionGroup.alpha = Mathf.Abs(2 * progress - 1);
+            if (progress >= 1)
+            {
+                previousPicture.enabled = false;
+                transitioning = false;
+            }
+        }
+
+        private void ApplyPageText()
+        {
+            pageLabel.text = IsChapterCard ? "" : NavigationHint;
             chapterNumber.text = IsChapterCard ? data.chapterNumber : "";
             chapterTitle.text = IsChapterCard ? data.chapterTitle : "";
-            chapterDim.color = new Color(0, 0, 0, IsChapterCard ? 0.64f : 0);
-            skipButton.gameObject.SetActive(!IsChapterCard);
-            if (storybookLayout)
-            {
-                if (captionShade != null) captionShade.gameObject.SetActive(!IsChapterCard);
-                if (navigationHint != null) navigationHint.gameObject.SetActive(!IsChapterCard);
-                if (!IsChapterCard)
-                {
-                    var frame = data.frames[index];
-                    Vector2 min = frame.captionAnchorMin, max = frame.captionAnchorMax;
-                    if (max.x <= min.x || max.y <= min.y)
-                    { min = new Vector2(0.12f, 0.12f); max = new Vector2(0.88f, 0.28f); }
-                    SetRect(caption.rectTransform, min, max);
-                }
-                FitStoryPicture();
-            }
-            if (first)
-            {
-                for (float t = 0; t < data.fadeDuration; t += Time.unscaledDeltaTime)
-                {
-                    float u = t / data.fadeDuration;
-                    blackFade.alpha = 1 - u; captionGroup.alpha = u;
-                    if (music != null) music.volume = data.musicVolume * u;
-                    yield return null;
-                }
-                blackFade.alpha = 0;
-                if (music != null) music.volume = data.musicVolume;
-            }
-            else yield return FadeCaption(0, 1, data.fadeDuration * 0.5f);
+            caption.text = IsChapterCard ? "" : data.frames[CurrentIndex].caption;
             captionGroup.alpha = 1;
-            PageElapsed = 0;
-            acceptAfter = Time.unscaledTime + 0.2f;
-            transitioning = false;
-            SetButtons(true);
-            // Keyboard is handled once here; disable uGUI navigation/submit on these buttons.
-            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+            if (IsChapterCard || !storybookLayout) return;
+            var frame = data.frames[CurrentIndex];
+            Vector2 min = frame.captionAnchorMin, max = frame.captionAnchorMax;
+            if (max.x <= min.x || max.y <= min.y)
+            {
+                min = new Vector2(0.1f, 0.07f);
+                max = new Vector2(0.90f, 0.24f);
+            }
+            SetRect(caption.rectTransform, min, max);
+            caption.enableAutoSizing = frame.captionFontSize <= 0f;
+            caption.fontSize = caption.enableAutoSizing ? caption.fontSizeMax : frame.captionFontSize;
+            caption.color = frame.darkInk ? new Color(0.12f, 0.15f, 0.16f) : StoryCaptionColor;
+            if (frame.darkInk) captionMaterial.DisableKeyword("UNDERLAY_ON");
+            else captionMaterial.EnableKeyword("UNDERLAY_ON");
+            caption.SetMaterialDirty();
         }
 
         private IEnumerator Complete()
         {
             IsLoading = true; transitioning = true; CompletionCount++;
-            SetButtons(false);
             float initialVolume = music != null ? music.volume : 0;
             for (float t = 0; t < data.fadeDuration; t += Time.unscaledDeltaTime)
             {
@@ -164,69 +300,95 @@ namespace TheFairyHills.Gameplay
             }
             blackFade.alpha = 1;
             if (music != null) music.Stop();
+            // Reveal the village through the black overlay, clearing the opaque story artwork behind it.
+            foreach (Transform layer in blackFade.transform.parent)
+                if (layer != blackFade.transform) layer.gameObject.SetActive(false);
             DontDestroyOnLoad(gameObject);
-            // Only the overlay remains active during Core/level setup; Core supplies the listener/events.
+            // Keep rendering the black frame until the Core camera takes over.
             if (storyEvents != null) storyEvents.enabled = false;
-            if (storyListener != null) storyListener.enabled = false;
-            if (storyCamera != null) storyCamera.enabled = false;
+            SceneManager.sceneLoaded += OnHandoffSceneLoaded;
             AsyncOperation load = SceneManager.LoadSceneAsync(data.nextScene, LoadSceneMode.Single);
             while (load != null && !load.isDone) yield return null;
-            PlayerController2D player = null;
+            LevelBootstrap level = null;
             float readyDeadline = Time.realtimeSinceStartup + 15;
-            while (player == null || Camera.main == null || FindFirstObjectByType<ChapterSceneLoader>() == null)
+            while (level == null || !level.ReadyToReveal || Camera.main == null)
             {
                 if (Time.realtimeSinceStartup > readyDeadline)
                 { Debug.LogError("Opening: Core did not become ready; returning to menu.", this); ReturnToMenu(); yield break; }
-                player = FindFirstObjectByType<PlayerController2D>();
+                level = FindFirstObjectByType<LevelBootstrap>();
                 yield return null;
             }
+            ReleaseStoryOutput();
             hiddenHud = FindFirstObjectByType<ChapterHUD>();
             if (hiddenHud != null) hiddenHud.gameObject.SetActive(false);
-            // Let LevelBootstrap/ChapterSceneLoader finish spawn, light and camera configuration.
-            yield return null; yield return null;
-            AudioSource levelMusic = null;
-            foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
-                foreach (AudioSource source in root.GetComponentsInChildren<AudioSource>())
-                    if (source.gameObject.name == "Level Music") levelMusic = source;
-            float targetVolume = levelMusic != null ? levelMusic.volume : 0;
-            if (levelMusic != null) levelMusic.volume = 0;
+            level.StartMusic(data.fadeDuration);
             for (float t = 0; t < data.fadeDuration; t += Time.unscaledDeltaTime)
             {
-                float u = t / data.fadeDuration; blackFade.alpha = 1 - u;
-                if (levelMusic != null) levelMusic.volume = targetVolume * u;
+                blackFade.alpha = 1 - FadeProgress(t, data.fadeDuration);
                 yield return null;
             }
-            if (levelMusic != null) levelMusic.volume = targetVolume;
             // Wait for the advancing press to be released, including held/repeated keys.
             while (NavigationHeld()) yield return null;
             yield return null;
-            BlocksGameplay = false;
+            sequenceBlocksGameplay = false;
             if (hiddenHud != null) hiddenHud.gameObject.SetActive(true);
             blackFade.alpha = 0;
             Destroy(gameObject);
         }
 
-        private static bool NavigationHeld()
+        private void OnHandoffSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            Camera incoming = Camera.main;
+            if (incoming == null || incoming == storyCamera || incoming.gameObject.scene != scene)
+                return;
+
+            AudioListener listener = incoming.GetComponent<AudioListener>();
+            if (listener != null && listener.isActiveAndEnabled) ReleaseStoryOutput();
+        }
+
+        private void ReleaseStoryOutput()
+        {
+            SceneManager.sceneLoaded -= OnHandoffSceneLoaded;
+            if (storyCamera != null) storyCamera.enabled = false;
+            if (storyListener != null) storyListener.enabled = false;
+        }
+
+        internal static bool NavigationHeld()
         {
             Keyboard k = Keyboard.current;
-            return (k != null && (k.spaceKey.isPressed || k.enterKey.isPressed || k.numpadEnterKey.isPressed ||
-                k.escapeKey.isPressed || k.eKey.isPressed || k.qKey.isPressed)) ||
+            return (k != null && k.anyKey.isPressed) ||
                 (Mouse.current != null && Mouse.current.leftButton.isPressed);
         }
 
-        private IEnumerator FadeCaption(float from, float to, float duration)
-        {
-            for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
-            { captionGroup.alpha = Mathf.Lerp(from, to, t / duration); yield return null; }
-            captionGroup.alpha = to;
-        }
-
-        private void SetButtons(bool value)
-        { nextButton.interactable = value; skipButton.interactable = value; }
-
         public void ReturnToMenu()
         {
-            StopAllCoroutines(); BlocksGameplay = false;
+            if (music != null && music.isPlaying && !IsLoading)
+            {
+                IsLoading = true;
+                if (musicBlend != null) StopCoroutine(musicBlend);
+                StartCoroutine(FadeToMenu());
+                return;
+            }
+            LoadMenu();
+        }
+
+        private IEnumerator FadeToMenu()
+        {
+            float mainVolume = music.volume;
+            float spareVolume = spareMusic != null ? spareMusic.volume : 0;
+            for (float t = 0; t < 0.18f; t += Time.unscaledDeltaTime)
+            {
+                float level = 1 - t / 0.18f;
+                music.volume = mainVolume * level;
+                if (spareMusic != null) spareMusic.volume = spareVolume * level;
+                yield return null;
+            }
+            LoadMenu();
+        }
+
+        private void LoadMenu()
+        {
+            StopAllCoroutines(); sequenceBlocksGameplay = false;
             if (hiddenHud != null) hiddenHud.gameObject.SetActive(true);
             SceneManager.LoadScene("MainMenu", LoadSceneMode.Single);
             Destroy(gameObject);
@@ -234,19 +396,19 @@ namespace TheFairyHills.Gameplay
 
         private void OnDestroy()
         {
+            SceneManager.sceneLoaded -= OnHandoffSceneLoaded;
             if (captionMaterial != null) Destroy(captionMaterial);
-            if (shadeSprite != null) Destroy(shadeSprite);
-            if (shadeTexture != null) Destroy(shadeTexture);
-            BlocksGameplay = false;
+            sequenceBlocksGameplay = false;
             if (hiddenHud != null) hiddenHud.gameObject.SetActive(true);
         }
 
         private void OnDisable()
         {
-            BlocksGameplay = false;
+            sequenceBlocksGameplay = false;
             if (hiddenHud != null) hiddenHud.gameObject.SetActive(true);
             if (blackFade != null) blackFade.alpha = 0;
             if (music != null) music.Stop();
+            if (spareMusic != null) spareMusic.Stop();
         }
 
         private static void SetRect(RectTransform rect, Vector2 min, Vector2 max)
@@ -262,50 +424,28 @@ namespace TheFairyHills.Gameplay
             picture.raycastTarget = false;
             Transform divider = captionGroup.transform.Find("Caption Divider");
             if (divider != null) divider.gameObject.SetActive(false);
-            pageLabel.gameObject.SetActive(false);
+            pageLabel.gameObject.SetActive(true);
+            SetRect(pageLabel.rectTransform, new Vector2(0.60f, 0.026f), new Vector2(0.972f, 0.073f));
+            pageLabel.alignment = TextAlignmentOptions.BottomRight;
+            pageLabel.fontSize = 20;
+            pageLabel.color = new Color32(239, 227, 194, 223);
+            pageLabel.textWrappingMode = TextWrappingModes.NoWrap;
             caption.fontSize = 36;
-            caption.color = new Color(1f, 0.97f, 0.88f);
-            caption.alignment = TextAlignmentOptions.Center;
+            caption.color = StoryCaptionColor;
+            caption.alignment = TextAlignmentOptions.TopLeft;
+            caption.textWrappingMode = TextWrappingModes.Normal;
             caption.enableAutoSizing = true;
-            caption.fontSizeMin = 28; caption.fontSizeMax = 36;
+            caption.fontSizeMin = 32;
+            caption.fontSizeMax = 36;
             captionMaterial = new Material(caption.fontSharedMaterial) { name = "Opening Caption Readability" };
             captionMaterial.EnableKeyword("UNDERLAY_ON");
             captionMaterial.SetColor("_UnderlayColor", new Color(0.02f, 0.04f, 0.06f, 0.9f));
-            captionMaterial.SetFloat("_UnderlayOffsetY", -0.5f);
-            captionMaterial.SetFloat("_UnderlaySoftness", 0.65f);
+            // Keep the warm caption legible when it sits on similarly light sky.
+            captionMaterial.SetFloat("_UnderlayOffsetY", -0.35f);
+            captionMaterial.SetFloat("_UnderlayDilate", 0.45f);
+            captionMaterial.SetFloat("_UnderlaySoftness", 0.24f);
             caption.fontSharedMaterial = captionMaterial;
-
-            shadeTexture = new Texture2D(1, 64, TextureFormat.RGBA32, false) { name = "Opening Soft Caption Shade" };
-            shadeTexture.wrapMode = TextureWrapMode.Clamp;
-            for (int y = 0; y < 64; y++)
-                shadeTexture.SetPixel(0, y, new Color(0, 0, 0, 0.68f * Mathf.Pow(1f - y / 63f, 1.5f)));
-            shadeTexture.Apply();
-            shadeSprite = Sprite.Create(shadeTexture, new Rect(0, 0, 1, 64), new Vector2(0.5f, 0.5f));
-            var shadeObject = new GameObject("Soft Caption Shade", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-            shadeObject.transform.SetParent(picture.transform.parent, false);
-            shadeObject.transform.SetSiblingIndex(picture.transform.GetSiblingIndex() + 1);
-            captionShade = shadeObject.GetComponent<UnityEngine.UI.Image>();
-            captionShade.sprite = shadeSprite; captionShade.raycastTarget = false;
-            SetRect(captionShade.rectTransform, Vector2.zero, new Vector2(1f, 0.36f));
-
-            SetRect(nextButton.GetComponent<RectTransform>(), new Vector2(0.80f, 0.92f), new Vector2(0.89f, 0.985f));
-            SetRect(skipButton.GetComponent<RectTransform>(), new Vector2(0.90f, 0.92f), new Vector2(0.985f, 0.985f));
-            foreach (var button in new[] { nextButton, skipButton })
-            {
-                var background = button.GetComponent<UnityEngine.UI.Image>();
-                if (background != null) background.color = new Color(0.02f, 0.04f, 0.04f, 0.18f);
-                TMP_Text label = button.GetComponentInChildren<TMP_Text>();
-                if (label != null) { label.fontSize = 24; label.fontSharedMaterial = captionMaterial; }
-            }
-            var hintObject = new GameObject("Story Navigation Hint", typeof(RectTransform), typeof(TextMeshProUGUI));
-            hintObject.transform.SetParent(captionGroup.transform, false);
-            navigationHint = hintObject.GetComponent<TextMeshProUGUI>();
-            navigationHint.font = caption.font; navigationHint.fontSharedMaterial = captionMaterial;
-            navigationHint.text = KeyHintUnderlines.Format("Space / Enter   Next     Esc   Skip");
-            navigationHint.fontSize = 24; navigationHint.color = new Color(1f, 0.97f, 0.88f, 0.95f);
-            navigationHint.alignment = TextAlignmentOptions.Right; navigationHint.raycastTarget = false;
-            SetRect(navigationHint.rectTransform, new Vector2(0.52f, 0.025f), new Vector2(0.97f, 0.065f));
-            KeyHintUnderlines.Attach(navigationHint);
+            pageLabel.fontSharedMaterial = captionMaterial;
         }
 
         private void LateUpdate()
@@ -327,6 +467,15 @@ namespace TheFairyHills.Gameplay
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = Vector2.zero;
             rect.sizeDelta = new Vector2(width, width / aspect);
+            if (previousPicture != null && previousPicture.enabled && previousPicture.sprite != null)
+            {
+                var outgoing = previousPicture.rectTransform;
+                float oldAspect = previousPicture.sprite.rect.width / previousPicture.sprite.rect.height;
+                float oldWidth = Mathf.Max(parent.rect.width, parent.rect.height * oldAspect);
+                outgoing.anchorMin = outgoing.anchorMax = outgoing.pivot = rect.pivot;
+                outgoing.anchoredPosition = Vector2.zero;
+                outgoing.sizeDelta = new Vector2(oldWidth, oldWidth / oldAspect);
+            }
         }
     }
 }

@@ -7,6 +7,11 @@ namespace TheFairyHills.Gameplay
     /// <summary>Lets a chapter scene opened by itself in the Editor load its shared Core scene.</summary>
     public sealed class LevelBootstrap : MonoBehaviour
     {
+        public bool IsReady { get; private set; }
+        private ChapterSceneLoader loader;
+        public bool ReadyToReveal => IsReady && loader != null && loader.ReadyToReveal(this);
+        private bool startedMusic;
+
         private IEnumerator Start()
         {
             Scene level = gameObject.scene;
@@ -28,11 +33,35 @@ namespace TheFairyHills.Gameplay
             }
 
             if (!core.isLoaded || !EnableCoreAudioListener(core)) yield break;
-            ChapterSceneLoader loader = FindFirstObjectByType<ChapterSceneLoader>();
+            loader = FindFirstObjectByType<ChapterSceneLoader>();
             if (loadedCoreHere && loader != null) loader.AttachCurrentLevel(level);
 
-            AudioSource levelMusic = FindLevelMusic(level);
-            if (levelMusic != null && !levelMusic.isPlaying) levelMusic.Play();
+            // Allow the loader to apply the camera, lighting and spawn before an entry reveal.
+            yield return null;
+            yield return null;
+            IsReady = true;
+            if (!OpeningSequencePlayer.BlocksGameplay) StartMusic(1f);
+        }
+
+        public void StartMusic(float fadeDuration)
+        {
+            if (!IsReady || startedMusic) return;
+            startedMusic = true;
+            AudioSource music = FindLevelMusic(gameObject.scene);
+            if (music != null) StartCoroutine(FadeInMusic(music, fadeDuration));
+        }
+
+        private static IEnumerator FadeInMusic(AudioSource music, float duration)
+        {
+            float targetVolume = music.volume;
+            music.volume = 0;
+            music.Play();
+            for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
+            {
+                music.volume = targetVolume * OpeningSequencePlayer.FadeProgress(t, duration);
+                yield return null;
+            }
+            music.volume = targetVolume;
         }
 
         private bool EnableCoreAudioListener(Scene core)

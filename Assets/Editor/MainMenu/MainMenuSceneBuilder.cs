@@ -330,23 +330,23 @@ namespace TheFairyHills.Editor
             frame.sprite = frameSprite;
             frame.type = Image.Type.Tiled;
             frame.fillCenter = false;
-            frame.pixelsPerUnitMultiplier = 3.5f;
+            frame.pixelsPerUnitMultiplier = 5.6f;
             frame.raycastTarget = false;
             frameObject.transform.SetAsLastSibling();
 
             TMP_Text title = CreateText("Title", card.transform, font, "SETTINGS", 54f, selected,
                 TextAlignmentOptions.Center);
-            SetCenter(title.rectTransform, new Vector2(0f, -58f), new Vector2(760f, 90f));
+            SetCenter(title.rectTransform, new Vector2(0f, 140f), new Vector2(760f, 90f));
 
             TMP_Text message = CreateText("Placeholder", card.transform, font,
                 "Settings will be available in a later build.", 30f, normal, TextAlignmentOptions.Center);
-            SetCenter(message.rectTransform, new Vector2(0f, 38f), new Vector2(760f, 70f));
+            SetCenter(message.rectTransform, new Vector2(0f, 0f), new Vector2(760f, 70f));
 
             MainMenuOption back = CreateMenuOption("Back", card.transform, font,
                 0f, 0f, 280f, 68f, true, true, controller, normal, normal);
             backButton = back.Button;
             RectTransform backRect = backButton.GetComponent<RectTransform>();
-            SetCenter(backRect, new Vector2(0f, 150f), new Vector2(280f, 68f));
+            SetCenter(backRect, new Vector2(0f, -140f), new Vector2(280f, 68f));
             TMP_Text backLabel = backButton.GetComponentInChildren<TMP_Text>();
             backLabel.alignment = TextAlignmentOptions.Center;
             RectTransform backLabelRect = backLabel.rectTransform;
@@ -359,6 +359,7 @@ namespace TheFairyHills.Editor
             backNavigation.mode = Navigation.Mode.None;
             backButton.navigation = backNavigation;
             backOption = back;
+            overlay.SetActive(false);
             return overlay;
         }
 

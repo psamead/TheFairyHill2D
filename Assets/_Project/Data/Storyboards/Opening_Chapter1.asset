@@ -13,23 +13,50 @@ MonoBehaviour:
   m_Name: Opening_Chapter1
   m_EditorClassIdentifier: Assembly-CSharp::TheFairyHills.Gameplay.OpeningSequenceData
   frames:
+  - id: BG01
+    image: {fileID: 21300000, guid: 1fe12810bd7a433f8c0b7ebcf891a064, type: 3}
+    caption: "At dusk in a little\nIrish village, the elders\ntold stories of the hills."
+    duration: 4.6
+    captionAnchorMin: {x: 0.713, y: 0.320}
+    captionAnchorMax: {x: 0.942, y: 0.466}
+    darkInk: 0
+    captionFontSize: 33.8
+  - id: BG02
+    image: {fileID: 21300000, guid: 262c20d6979643088722a38be22e2d8e, type: 3}
+    caption: "A thin veil hid the Fair Folk. “Never\ntake their food,” the elders warned."
+    duration: 4.6
+    captionAnchorMin: {x: 0.132, y: 0.270}
+    captionAnchorMax: {x: 0.446, y: 0.373}
+    darkInk: 0
+    captionFontSize: 36
   - id: OP01
-    image: {fileID: 21300000, guid: 74dcb46cd7b538146a362e7a71ca571e, type: 3}
-    caption: At dusk, the hills were still a place to play.
-    duration: 6
+    image: {fileID: 21300000, guid: 0bdc91be3518428c9e95ee9167356a62, type: 3}
+    caption: "Niamh and Oisín had played here\nfor as long as either could remember."
+    duration: 5.6
+    captionAnchorMin: {x: 0.655, y: 0.063}
+    captionAnchorMax: {x: 0.965, y: 0.188}
+    darkInk: 0
   - id: OP02
-    image: {fileID: 21300000, guid: 74dcb46cd7b538146a362e7a71ca571e, type: 3}
-    caption: "Then Ois\xEDn heard something Niamh could not."
-    duration: 7
+    image: {fileID: 21300000, guid: 9af0b8b084ce468ab582645bdd5d5517, type: 3}
+    caption: "That evening, Oisín stopped.\nA whisper rose from the old\nmound. Only she could hear it."
+    duration: 6.6
+    captionAnchorMin: {x: 0.665, y: 0.310}
+    captionAnchorMax: {x: 0.931, y: 0.459}
+    darkInk: 0
+    captionFontSize: 36
   - id: OP03
-    image: {fileID: 21300000, guid: 74dcb46cd7b538146a362e7a71ca571e, type: 3}
-    caption: "Ois\xEDn ran towards the trees. Niamh followed."
-    duration: 6
+    image: {fileID: 21300000, guid: adc59805f403431da135289488e3bb16, type: 3}
+    caption: "Oisín ran towards the trees.\n“Wait for me!” Niamh\ncalled, and raced after her."
+    duration: 9.2
+    captionAnchorMin: {x: 0.697, y: 0.301}
+    captionAnchorMax: {x: 0.941, y: 0.450}
+    darkInk: 0
+    captionFontSize: 36
   chapterImage: {fileID: 21300000, guid: 74dcb46cd7b538146a362e7a71ca571e, type: 3}
   chapterNumber: CHAPTER I
-  chapterTitle: THE THRESHOLD
-  chapterDuration: 2
-  fadeDuration: 0.4
+  chapterTitle: ASTRAY
+  chapterDuration: 3.5
+  fadeDuration: 1
   nextScene: Ch1_S1_Village
-  music: {fileID: 8300000, guid: e3bd2c8718f80f844b00aca870b9c7e5, type: 3}
-  musicVolume: 0.3
+  music: {fileID: 8300000, guid: 4de7835a686c41c590146fbe217f790c, type: 3}
+  musicVolume: 0.85
