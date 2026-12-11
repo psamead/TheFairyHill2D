@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bda1408d00b54142933d19d2e6d9c91, type: 3}
+  m_Name: S2_TombApproach_v8
+  m_EditorClassIdentifier: Assembly-CSharp::TheFairyHills.Gameplay.OpeningSequenceData
+  levelEntry: 0
+  beforeLevelChange: 1
+  frames:
+  - id: 01_ForestEdge
+    image: {fileID: 21300000, guid: 46428c473d16eeb4097d4079e3d89ca2, type: 3}
+    caption: Niamh followed the path out of the woods.
+    duration: 3.6
+    darkInk: 0
+    goldEdge: 0
+    alignRight: 0
+    captionAnchorMin: {x: 0.21510416, y: 0.5101852}
+    captionAnchorMax: {x: 0.7671875, y: 0.59166664}
+    captionFontSize: 30
+    navigationTint: {r: 0, g: 0, b: 0, a: 0}
+    pulse:
+      star: {fileID: 0}
+      arc: {fileID: 0}
+      ring: {fileID: 0}
+      center: {x: 0, y: 0}
+      brushWidth: 0
+      startDelay: 0
+  - id: 02_TombDoor
+    image: {fileID: 21300000, guid: 98fc18988be5b6c408b70b9d99633f8f, type: 3}
+    caption: A cold light shone beneath the hill.
+    duration: 4.2
+    darkInk: 0
+    goldEdge: 0
+    alignRight: 0
+    captionAnchorMin: {x: 0.090625, y: 0.12222222}
+    captionAnchorMax: {x: 0.64270836, y: 0.20370370}
+    captionFontSize: 36
+    navigationTint: {r: 0, g: 0, b: 0, a: 0}
+    pulse:
+      star: {fileID: 0}
+      arc: {fileID: 0}
+      ring: {fileID: 0}
+      center: {x: 0, y: 0}
+      brushWidth: 0
+      startDelay: 0
+  captionFont: {fileID: 11400000, guid: 2ecbd0cbc05e9234690750cfda8e6038, type: 2}
+  chapterImage: {fileID: 0}
+  chapterNumber: 
+  chapterTitle: 
+  chapterDuration: 0
+  fadeDuration: 0.4
+  nextScene: Ch2_S2_TombEntrance
+  music: {fileID: 0}
+  musicVolume: 0.85

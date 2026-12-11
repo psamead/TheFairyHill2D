@@ -11,7 +11,7 @@ namespace TheFairyHills.Gameplay
         [SerializeField] private CapsuleCollider2D capsule;
         [SerializeField] private SpriteRenderer playerVisual;
         [SerializeField] private ChapterHUD hud;
-        [SerializeField] private float walkSpeed = 2.40f;
+        [SerializeField] private float walkSpeed = 2.30f;
         [SerializeField] private float runSpeed = 5.6f;
         [SerializeField] private float jumpVelocity = 12f;
         [SerializeField] private float risingGravity = 30f;
@@ -32,6 +32,7 @@ namespace TheFairyHills.Gameplay
         private float coyoteTimer;
         private float jumpBufferTimer;
         private bool running;
+        private WalkableContour2D groundContour;
         private bool jumpCutQueued;
         private Vector2 lastSafePosition;
         private PlayerInteractionTarget nearestTarget;
@@ -55,7 +56,17 @@ namespace TheFairyHills.Gameplay
             (motionPresentation == null || !motionPresentation.isActiveAndEnabled || motionPresentation.IsIdle);
         public const float LandingRecoverySeconds = 0.20f;
         public float LastLandingTime { get; private set; } = float.NegativeInfinity;
-        public bool RecoveringFromLanding => Time.time - LastLandingTime < LandingRecoverySeconds - 0.00001f;
+        private bool runTakeoff;
+        private float lastAirSpeed;
+        private bool sampledAirInput;
+        private bool plantedLanding;
+        public bool ReleasedLanding { get; private set; }
+        public float LandingStartX { get; private set; }
+        public float ReleasedDistance { get; private set; }
+        public float ReleasedDuration { get; private set; }
+        private float releaseDirection;
+        public bool InRunLanding { get; private set; }
+        public bool RecoveringFromLanding => plantedLanding && Time.time - LastLandingTime < LandingRecoverySeconds - 0.00001f;
         private bool descendedSinceContact;
 
         public bool IsGrounded { get; private set; }
@@ -83,6 +94,7 @@ namespace TheFairyHills.Gameplay
             rightBoundary = sceneLength;
             LastLandingTime = float.NegativeInfinity;
             descendedSinceContact = false;
+            ReleasedLanding = runTakeoff = InRunLanding = sampledAirInput = false;
             IsGrounded = false;
             GroundCollider = null;
         }
@@ -213,6 +225,7 @@ namespace TheFairyHills.Gameplay
 
         private void ClearInput()
         {
+            ReleasedLanding = runTakeoff = InRunLanding = false;
             horizontalInput = 0;
             running = false;
             jumpBufferTimer = 0;
@@ -230,13 +243,45 @@ namespace TheFairyHills.Gameplay
                 coyoteTimer = Mathf.Max(0f, coyoteTimer - Time.fixedDeltaTime);
 
             Vector2 velocity = body.linearVelocity;
+            // Read the preceding physics result before replacing horizontal velocity.
+            if (sampledAirInput && runTakeoff) lastAirSpeed = velocity.x;
             float speed = running ? runSpeed : walkSpeed;
+            if (!grounded) InRunLanding = false;
             velocity.x = RecoveringFromLanding && grounded ? 0f : horizontalInput * speed;
+
+            if (runTakeoff && horizontalInput == 0f)
+                velocity.x = Mathf.MoveTowards(body.linearVelocity.x, 0f, 9f * Time.fixedDeltaTime);
+
+            if (ReleasedLanding)
+            {
+                float time = Time.fixedTime - LastLandingTime;
+                if (!grounded || horizontalInput != 0f || time >= ReleasedDuration)
+                    ReleasedLanding = false;
+                else
+                {
+                    // Integrate the eased stop over this physics step. Its terminal acceleration is zero.
+                    float before = Mathf.Clamp01(1f - (time - Time.fixedDeltaTime) / ReleasedDuration);
+                    float after = Mathf.Clamp01(1f - time / ReleasedDuration);
+                    velocity.x = releaseDirection * ReleasedDistance *
+                        (before * before * before - after * after * after) / Time.fixedDeltaTime;
+                }
+            }
+            if (InRunLanding)
+            {
+                float target = velocity.x;
+                velocity.x = Mathf.MoveTowards(body.linearVelocity.x, target,
+                    (target == 0f ? 6f : 5f) * Time.fixedDeltaTime);
+                InRunLanding = velocity.x != target;
+            }
 
             if (jumpBufferTimer > 0f && (grounded || coyoteTimer > 0f))
             {
                 LastLandingTime = float.NegativeInfinity;
                 velocity.x = horizontalInput * speed;
+                ReleasedLanding = false;
+                runTakeoff = running;
+                lastAirSpeed = horizontalInput * speed;
+                InRunLanding = false;
                 velocity.y = jumpVelocity;
                 jumpBufferTimer = 0f;
                 coyoteTimer = 0f;
@@ -248,7 +293,9 @@ namespace TheFairyHills.Gameplay
                 velocity.y *= 0.5f;
             jumpCutQueued = false;
 
-            if (grounded && velocity.y <= 0f)
+            if (grounded && groundContour != null)
+                velocity.y = groundContour.VerticalSpeed(capsule, velocity.x, Time.fixedDeltaTime);
+            else if (grounded && velocity.y <= 0f)
                 velocity.y = 0f;
             else if (!grounded)
             {
@@ -256,6 +303,7 @@ namespace TheFairyHills.Gameplay
                 velocity.y = Mathf.Max(-22f, velocity.y - gravity * Time.fixedDeltaTime);
             }
 
+            sampledAirInput = !grounded && horizontalInput != 0f;
             if (!grounded && velocity.y < -0.2f) descendedSinceContact = true;
 
             float halfWidth = capsule.bounds.extents.x;
@@ -265,7 +313,7 @@ namespace TheFairyHills.Gameplay
 
             body.linearVelocity = velocity;
             IsGrounded = grounded;
-            if (grounded && body.position.y > -0.15f)
+            if (grounded && (groundContour != null || body.position.y > -0.15f))
                 lastSafePosition = body.position;
         }
 
@@ -280,13 +328,28 @@ namespace TheFairyHills.Gameplay
                 if (collision.GetContact(i).normal.y <= 0.5f) continue;
                 LastLandingTime = Time.fixedTime;
                 descendedSinceContact = false;
-                body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                ReleasedLanding = runTakeoff && horizontalInput == 0f;
+                InRunLanding = runTakeoff && !ReleasedLanding;
+                plantedLanding = !runTakeoff;
+                runTakeoff = false;
+                float entrySpeed = InRunLanding ? lastAirSpeed * 0.86f : 0f;
+                if (ReleasedLanding)
+                {
+                    float residual = body.linearVelocity.x;
+                    entrySpeed = Mathf.Abs(residual) < 0.55f ? 0f : residual;
+                    releaseDirection = Mathf.Sign(entrySpeed);
+                    LandingStartX = body.position.x;
+                    ReleasedDuration = 0.36f + 0.12f * Mathf.Abs(entrySpeed);
+                    ReleasedDistance = Mathf.Abs(entrySpeed) * ReleasedDuration / 3f;
+                }
+                body.linearVelocity = new Vector2(entrySpeed, body.linearVelocity.y);
                 break;
             }
         }
 
         private void OnDisable()
         {
+            ReleasedLanding = runTakeoff = InRunLanding = false;
             holdingStoryPose = false;
             storyWall = null;
             ironPulsePoseRemaining = 0;
@@ -302,16 +365,24 @@ namespace TheFairyHills.Gameplay
 
         private bool CheckGrounded()
         {
+            var previous = GroundCollider;
+            // Only the continuous road that supported the last tick gets the extra downhill reach.
+            float reach = groundCastDistance;
+            if (IsGrounded && groundContour != null)
+                reach += Mathf.Abs(body.linearVelocity.x) * Time.fixedDeltaTime;
             GroundCollider = null;
             if (capsule == null) return false;
-            int count = capsule.Cast(Vector2.down, groundFilter, groundHitBuffer, groundCastDistance);
+            int count = capsule.Cast(Vector2.down, groundFilter, groundHitBuffer, reach);
             float nearest = float.PositiveInfinity;
             for (int i = 0; i < count; i++)
             {
                 RaycastHit2D hit = groundHitBuffer[i];
-                if (hit.collider != null && hit.normal.y > 0.5f && hit.distance < nearest)
+                if (hit.collider != null && hit.normal.y > 0.5f && hit.distance < nearest &&
+                    (hit.distance <= groundCastDistance || hit.collider == previous))
                 { GroundCollider = hit.collider; GroundPoint = hit.point; nearest = hit.distance; }
             }
+            if (GroundCollider != previous || GroundCollider == null)
+                groundContour = GroundCollider != null ? GroundCollider.GetComponent<WalkableContour2D>() : null;
             return GroundCollider != null;
         }
 
@@ -356,7 +427,7 @@ namespace TheFairyHills.Gameplay
             if (ironPulsePoseRemaining > 0) return;
             if (!HasIronCross)
             {
-                if (hud != null) hud.ShowMessage("The iron cross is still missing.", 2f);
+                if (hud != null) hud.ShowInteractionFeedback("The iron cross is still missing.");
                 return;
             }
 
@@ -371,6 +442,7 @@ namespace TheFairyHills.Gameplay
                 if (nearestWall.FirstForestEncounter)
                 {
                     storyWall = nearestWall;
+                    ReleasedLanding = runTakeoff = InRunLanding = false;
                     holdingStoryPose = true;
                     if (hud != null) hud.SetPrompt(string.Empty);
                     horizontalInput = 0;
@@ -378,9 +450,7 @@ namespace TheFairyHills.Gameplay
                     jumpBufferTimer = 0;
                     jumpCutQueued = false;
                     body.linearVelocity = Vector2.zero;
-                    bool posed = motionPresentation != null && motionPresentation.TryShowRaisedCross(float.PositiveInfinity);
-                    Vector3 origin = posed ? motionPresentation.CrossPosition : transform.position + Vector3.up * 1.8f;
-                    storyWall.Illuminate(origin);
+                    storyWall.Illuminate(motionPresentation, transform.position + Vector3.up * 1.8f);
                     return;
                 }
                 if (motionPresentation != null && motionPresentation.TryShowRaisedCross(ThornWall.BanishPresentationSeconds))
@@ -391,7 +461,7 @@ namespace TheFairyHills.Gameplay
                 nearestWall.Disperse();
             }
             else if (hud != null)
-                hud.ShowMessage("The IronPulse needs a controlled thorn wall nearby.", 2f);
+                hud.ShowInteractionFeedback("The IronPulse needs a controlled thorn wall nearby.");
         }
 
         private ThornWall FindPulseTarget()

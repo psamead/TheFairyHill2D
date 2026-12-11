@@ -9,7 +9,7 @@ namespace TheFairyHills.Gameplay
     {
         private InputAction toggle;
         private GameObject page;
-        private Button close;
+        private SatchelPages pages;
         private GameObject previousFocus;
         private ChapterSceneLoader loader;
         private CanvasGroup[] hudGroups;
@@ -81,8 +81,8 @@ namespace TheFairyHills.Gameplay
                         hudGroups[i] = child.gameObject.AddComponent<CanvasGroup>();
                 }
                 page = Instantiate(prefab, transform, false);
-                close = page.GetComponentInChildren<Button>(true);
-                close.onClick.AddListener(Close);
+                pages = page.GetComponent<SatchelPages>();
+                pages.CloseButton.onClick.AddListener(Close);
             }
             previousFocus = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
             for (int i = 0; i < hudGroups.Length; i++)
@@ -93,13 +93,15 @@ namespace TheFairyHills.Gameplay
                 }
             ChapterPause.Acquire(this);
             page.SetActive(true);
-            close.Select();
+            pages.Refresh();
+            pages.CloseButton.Select();
         }
 
         public void Close()
         {
             if (!IsOpen) return;
-            bool restore = close != null && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == close.gameObject;
+            GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            bool restore = selected != null && selected.transform.IsChildOf(page.transform);
             page.SetActive(false);
             for (int i = 0; i < hudGroups.Length; i++)
                 if (hudGroups[i] != null) hudGroups[i].alpha = hudAlpha[i];

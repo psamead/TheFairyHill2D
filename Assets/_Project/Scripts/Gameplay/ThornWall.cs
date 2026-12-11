@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Rendering.Universal;
 
 namespace TheFairyHills.Gameplay
@@ -30,6 +31,8 @@ namespace TheFairyHills.Gameplay
         [SerializeField] private bool firstForestEncounter;
         public bool FirstForestEncounter { get => firstForestEncounter; set => firstForestEncounter = value; }
         public bool IsPresenting { get; private set; }
+        private OpeningSequencePlayer firstStrikeStory;
+        private Coroutine firstStrikeRoutine;
         private Sprite beamSprite;
         private Texture2D beamTexture;
         private MaterialPropertyBlock glowProperties;
@@ -101,11 +104,39 @@ namespace TheFairyHills.Gameplay
 
         public void SetFirstStrikeBeamMaterial(Material material) => firstStrikeBeamMaterial = material;
 
-        public void Illuminate(Vector3 origin)
+        public void Illuminate(NiamhMotionV8Presentation rig, Vector3 fallbackOrigin)
         {
             if (IsDispersed || IsPresenting) return;
             IsPresenting = true;
-            StartCoroutine(FirstStrike(origin));
+            firstStrikeRoutine = StartCoroutine(PlayFirstStrike(rig, fallbackOrigin));
+        }
+
+        private const string MemoryScene = "Ch1_S1b_IronPulseMemory";
+
+        private IEnumerator PlayFirstStrike(NiamhMotionV8Presentation rig, Vector3 fallbackOrigin)
+        {
+            if (firstForestEncounter && Application.CanStreamedLevelBeLoaded(MemoryScene))
+            {
+                var load = SceneManager.LoadSceneAsync(MemoryScene, LoadSceneMode.Additive);
+                load.completed += _ =>
+                {
+                    var scene = SceneManager.GetSceneByName(MemoryScene);
+                    if (!scene.isLoaded) return;
+                    if (!this || !isActiveAndEnabled)
+                        SceneManager.UnloadSceneAsync(scene);
+                };
+                yield return load;
+                var memory = SceneManager.GetSceneByName(MemoryScene);
+                foreach (var root in memory.GetRootGameObjects())
+                {
+                    firstStrikeStory = root.GetComponentInChildren<OpeningSequencePlayer>();
+                    if (firstStrikeStory != null) break;
+                }
+                while (firstStrikeStory != null) yield return null;
+            }
+            Vector3 origin = rig != null && rig.TryShowRaisedCross(float.PositiveInfinity)
+                ? rig.CrossPosition : fallbackOrigin;
+            yield return FirstStrike(origin);
         }
 
         private static readonly int PulseAgeId = Shader.PropertyToID("_PulseAge");
@@ -291,6 +322,16 @@ namespace TheFairyHills.Gameplay
             var shape = system.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(area.x, area.y, 0.1f);
+        }
+
+        private void OnDisable()
+        {
+            if (firstStrikeRoutine == null) return;
+            StopCoroutine(firstStrikeRoutine);
+            if (firstStrikeStory != null && firstStrikeStory.gameObject.scene.isLoaded)
+                SceneManager.UnloadSceneAsync(firstStrikeStory.gameObject.scene);
+            firstStrikeStory = null;
+            IsPresenting = false;
         }
 
         private void OnDestroy()

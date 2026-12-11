@@ -1,0 +1,56 @@
+{
+  "vergeSprite": "09_verge_r05",
+  "cameraHeight": 3.6,
+  "spawn": {
+    "x": 4.8,
+    "y": -0.176
+  },
+  "leftBoundary": -0.25,
+  "stone": {
+    "x": 23.65,
+    "y": 2.28
+  },
+  "tracks": {
+    "x": 27.2,
+    "y": 2.3
+  },
+  "threshold": {
+    "x": 31.35,
+    "y": 2.7
+  },
+  "musicVolume": 0.3,
+  "clueVolume": 0.46,
+  "shamrocks": [
+    { "id": "ShamrockLight_05", "x": 7.9, "y": 0.734 },
+    { "id": "ShamrockLight_01", "x": 10.8, "y": 0.734 },
+    { "id": "ShamrockLight_02", "x": 14.4, "y": 1.373 },
+    { "id": "ShamrockLight_03", "x": 17.4, "y": 2.156 },
+    { "id": "ShamrockLight_04", "x": 20.9, "y": 2.300 }
+  ],
+  "floor": [
+    {
+      "x": -1,
+      "y": -0.266
+    },
+    {
+      "x": 11.95,
+      "y": -0.266
+    },
+    {
+      "x": 17.95,
+      "y": 1.3
+    },
+    {
+      "x": 39,
+      "y": 1.3
+    }
+  ],
+  "hintAnchor": {
+    "x": 0.5,
+    "y": 0.2
+  },
+  "observationAnchor": {
+    "x": 0.5,
+    "y": 0.6
+  }
+}

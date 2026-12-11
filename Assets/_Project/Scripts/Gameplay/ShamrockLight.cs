@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace TheFairyHills.Gameplay
 {
-    /// <summary>A floating, self-emissive Chapter 1 collectible with a brief fly-in pickup.</summary>
+    /// <summary>A floating, self-emissive collectible with a brief fly-in pickup.</summary>
     [RequireComponent(typeof(CircleCollider2D))]
     public sealed class ShamrockLight : MonoBehaviour
     {
@@ -19,10 +19,14 @@ namespace TheFairyHills.Gameplay
         private MaterialPropertyBlock glowProperties;
         private Vector3 basePosition;
         private float phase;
+        [SerializeField] private string pickupId;
+        private (string scene, string point) key;
+        private GameState pickupOwner;
         private bool collecting;
 
         public void Configure(SpriteRenderer iconRenderer, SpriteRenderer glowRenderer, ParticleSystem burst)
         {
+            pickupId = gameObject.name;
             icon = iconRenderer;
             glow = glowRenderer;
             collectBurst = burst;
@@ -36,10 +40,18 @@ namespace TheFairyHills.Gameplay
             if (trigger == null) trigger = GetComponent<CircleCollider2D>();
             iconProperties = new MaterialPropertyBlock();
             glowProperties = new MaterialPropertyBlock();
+            // Older saved Chapter I scenes already use the builder's stable ShamrockLight_XX names.
+            key = (gameObject.scene.path, string.IsNullOrEmpty(pickupId) ? gameObject.name : pickupId);
             basePosition = transform.position;
             phase = Random.Range(0f, Mathf.PI * 2f);
             ApplyColor(icon, iconProperties, Color.white);
             ApplyGlowAlpha(0.725f);
+        }
+
+        private void Start()
+        {
+            if (!collecting && GameState.Instance != null && GameState.Instance.HasClaimedShamrock(key))
+                gameObject.SetActive(false);
         }
 
         private void Update()
@@ -49,7 +61,7 @@ namespace TheFairyHills.Gameplay
             float cycle = Time.time * Mathf.PI + phase;
             transform.position = basePosition + Vector3.up * (Mathf.Sin(cycle) * 0.08f);
             transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(cycle) * 8f);
-            ApplyGlowAlpha(0.725f + Mathf.Sin(cycle) * 0.125f);
+            ApplyGlowAlpha(GlowAlpha(cycle));
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -64,6 +76,12 @@ namespace TheFairyHills.Gameplay
                 return;
             }
 
+            if (!GameState.Instance.TryClaimShamrock(key))
+            {
+                gameObject.SetActive(false);
+                return;
+            }
+            pickupOwner = GameState.Instance;
             collecting = true;
             if (trigger != null) trigger.enabled = false;
             StartCoroutine(FlyToPlayer(player));
@@ -88,7 +106,7 @@ namespace TheFairyHills.Gameplay
             Vector3 burstPosition = player != null
                 ? player.transform.TransformPoint(new Vector3(0f, 1.2f, 0f))
                 : transform.position;
-            GameState.Instance.CollectShamrock();
+            FinishPickup();
 
             if (collectBurst != null)
             {
@@ -101,6 +119,18 @@ namespace TheFairyHills.Gameplay
 
             Destroy(gameObject);
         }
+
+        // An unload during the short fly-in must still deliver the claimed point to its adventure.
+        private void OnDestroy() => FinishPickup();
+
+        private void FinishPickup()
+        {
+            if (pickupOwner == null) return;
+            pickupOwner.FinishShamrockPickup(key);
+            pickupOwner = null;
+        }
+
+        internal static float GlowAlpha(float cycle) => 0.725f + Mathf.Sin(cycle) * 0.125f;
 
         private void ApplyGlowAlpha(float alpha)
         {

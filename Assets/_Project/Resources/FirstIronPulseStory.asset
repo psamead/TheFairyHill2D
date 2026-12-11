@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bda1408d00b54142933d19d2e6d9c91, type: 3}
+  m_Name: FirstIronPulseStory
+  m_EditorClassIdentifier: Assembly-CSharp::TheFairyHills.Gameplay.OpeningSequenceData
+  frames:
+  - id: FP01
+    image: {fileID: 21300000, guid: 262ba7813a3746a0badd046c2befec90, type: 3}
+    caption: "<align=center><color=#5A392B>The iron cross was\na family heirloom. Niamh\nhad asked Ois\u00EDn to keep it safe."
+    duration: 4.5
+    darkInk: 1
+    goldEdge: 1
+    navigationTint: {r: 0.937255, g: 0.890196, b: 0.760784, a: 0.874510}
+    captionAnchorMin: {x: 0.33, y: 0.46}
+    captionAnchorMax: {x: 0.67, y: 0.632}
+    captionFontSize: 28
+  - id: FP02
+    image: {fileID: 21300000, guid: 03e59023d9d94451ad805c26f04e55b1, type: 3}
+    caption: "The cord Ois\u00EDn had woven was torn.\nShe had come this way."
+    duration: 4
+    darkInk: 0
+    captionAnchorMin: {x: 0.56, y: 0.55}
+    captionAnchorMax: {x: 0.95, y: 0.7}
+    captionFontSize: 36
+  - id: FP03
+    image: {fileID: 21300000, guid: f35d955caf1a4cfba4ea6d63f974fe06, type: 3}
+    caption: "<align=center><color=#655642>The iron cross began to glow."
+    duration: 4.2
+    darkInk: 1
+    goldEdge: 1
+    navigationTint: {r: 0.945098, g: 0.756863, b: 0.635294, a: 1}
+    captionAnchorMin: {x: 0.29, y: 0.085}
+    captionAnchorMax: {x: 0.64, y: 0.155}
+    captionFontSize: 36
+    pulse:
+      star: {fileID: 21300000, guid: 87bc3d6c79c84dbb90fef050b392b7c6, type: 3}
+      arc: {fileID: 21300000, guid: 2e1eac35bd604a198cb8b2ed451cf858, type: 3}
+      ring: {fileID: 21300000, guid: d077236253b3484e9d0e86ad6af1c6db, type: 3}
+      center: {x: 0.504464286, y: 0.505514706}
+      brushWidth: 320
+      startDelay: 1.5
+  - id: FP04
+    image: {fileID: 21300000, guid: e6cc58ed450f47ec98ec9ea8f54f134f, type: 3}
+    caption: "In its light,<pos=46%>the thorn fell away."
+    duration: 4.2
+    darkInk: 1
+    goldEdge: 1
+    navigationTint: {r: 0.937255, g: 0.890196, b: 0.760784, a: 0.874510}
+    captionAnchorMin: {x: 0.362, y: 0.535}
+    captionAnchorMax: {x: 0.812, y: 0.635}
+    captionFontSize: 34
+    pulse:
+      star: {fileID: 21300000, guid: a85bba835d59409fbe5f83c6297d4926, type: 3}
+      arc: {fileID: 21300000, guid: 62859bc6481e41c6be1e1e522fe5abf1, type: 3}
+      ring: {fileID: 21300000, guid: d077236253b3484e9d0e86ad6af1c6db, type: 3}
+      center: {x: 0.517857143, y: 0.504901961}
+      brushWidth: 280
+      startDelay: 1.5
+  captionFont: {fileID: 11400000, guid: 2ecbd0cbc05e9234690750cfda8e6038, type: 2}
+  chapterImage: {fileID: 0}
+  chapterNumber: ""
+  chapterTitle: ""
+  chapterDuration: 0
+  fadeDuration: 0.32
+  nextScene: ""
+  music: {fileID: 0}
+  musicVolume: 0

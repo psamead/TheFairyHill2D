@@ -45,6 +45,9 @@ Shader "The Fairy Hills/First Iron Pulse"
                 if (_PulseHalo > 0.5)
                 {
                     float2 offset = 2 * input.uv - 1;
+                    float age = max(0, _PulseAge);
+                    if (_PulseHalo > 1.5)
+                        offset /= lerp(0.62, 1.0, smoothstep(0.20, 0.92, age));
                     float r2 = dot(offset, offset);
                     float hot = exp2(-110 * r2);
                     float warm = exp2(-14 * r2);
@@ -53,22 +56,46 @@ Shader "The Fairy Hills/First Iron Pulse"
                     float rays = 0;
                     if (_PulseHalo > 1.5)
                     {
-                        // Two perpendicular tapered strokes produce four tips rotating around the fixed hit.
-                        float age = max(0, _PulseAge);
+                        // One contact center and clock, with white rays between the gold tips.
                         float sn, cs;
                         sincos(age * 1.65 + 0.18, sn, cs);
-                        float2 p = abs(float2(cs * offset.x - sn * offset.y, sn * offset.x + cs * offset.y));
-                        float along = max(p.x, p.y);
-                        float across = min(p.x, p.y);
+                        float2 p = float2(cs * offset.x - sn * offset.y, sn * offset.x + cs * offset.y);
+                        float2 goldAxes = abs(p);
+                        float along = max(goldAxes.x, goldAxes.y);
+                        float across = min(goldAxes.x, goldAxes.y);
                         float glint = 0.5 + 0.5 * cos(age * 9.5);
-                        float extent = 0.62 + 0.30 * max(glint, exp2(-age * 12));
+                        float extent = 0.72 + 0.14 * glint;
                         float taper = saturate(1 - along / extent);
-                        float stroke = 0.004 + 0.04 * taper;
-                        float filtered = max(stroke, 0.5 * fwidth(across));
-                        rays = taper * (stroke / filtered) * exp2(-across / filtered) * (0.55 + glint);
-                        float whiteCore = taper * (1 - smoothstep(0.0, max(0.013, fwidth(across)), across));
-                        rays += whiteCore;
-                        tint = lerp(tint, float3(1, 1, 1), saturate(whiteCore + rays));
+                        float pixel = max(length(ddx(offset)), length(ddy(offset)));
+                        float stroke = 0.004 + 0.07 * taper;
+                        float filtered = max(stroke, 0.5 * pixel);
+                        rays = taper * (stroke / filtered) * exp2(-across / filtered) * (0.85 + glint);
+                        float goldTip = (1 - smoothstep(stroke - 0.5 * pixel, stroke + 0.5 * pixel, across))
+                                      * (1 - smoothstep(0.75 * extent, extent, along));
+                        rays = max(rays, 0.90 * goldTip);
+
+                        float2 whiteAxes = abs(float2(p.x + p.y, p.x - p.y)) * 0.70710678;
+                        float reach = max(whiteAxes.x, whiteAxes.y);
+                        float lateral = min(whiteAxes.x, whiteAxes.y);
+                        // Pulse the white rays inside the shared, growing contact halo.
+                        const float pulsePeriod = 0.80;
+                        float pulse = 0.5 + 0.5 * cos(age * (6.2831853 / pulsePeriod));
+                        float whiteLength = lerp(0.48, 0.98, pulse);
+                        float remaining = saturate(1 - reach / whiteLength);
+                        float width = 0.065 * remaining;
+                        // Pixel coverage of both edges lets a subpixel tip narrow to zero.
+                        float spine = saturate((width - lateral) / pixel + 0.5)
+                                    - saturate((-width - lateral) / pixel + 0.5);
+                        float rimWidth = width + 1.4 * pixel * remaining;
+                        float rim = saturate((rimWidth - lateral) / pixel + 0.5)
+                                  - saturate((-rimWidth - lateral) / pixel + 0.5);
+                        rim *= smoothstep(0.13, 0.34, reach);
+                        float3 gold = lerp(tint, float3(1, 0.83, 0.44), saturate(rays * 2));
+                        float3 base = lerp(gold, float3(1, 0.99, 0.88), hot) * input.color.rgb;
+                        float3 ink = lerp(base, float3(0.62, 0.46, 0.25), 0.70 * rim);
+                        float alpha = saturate(hot + 0.55 * warm + 0.28 * haze + rays);
+                        return half4(lerp(ink, float3(1, 1, 1), spine),
+                                     max(alpha, max(0.72 * rim, spine)) * input.color.a);
                     }
                     return half4(lerp(tint, float3(1, 0.99, 0.88), hot),
                                  saturate(hot + 0.55 * warm + 0.28 * haze + rays)) * input.color;
@@ -97,7 +124,10 @@ Shader "The Fairy Hills/First Iron Pulse"
                 // radius brings even the widest orbits back to the common endpoints.
                 float totalLight = 0;
                 float3 strandLight = 0;
+                // At the contact cap the radius collapses. Keep its derivative
+                // from widening filament coverage across the end of the sprite.
                 float aa = max(0.015, fwidth(y));
+                if (x > 0.99) aa = min(aa, 0.25);
                 [unroll] for (int lane = 0; lane < 12; lane++)
                 {
                     float seed = frac(lane * 0.618034 + 0.17);

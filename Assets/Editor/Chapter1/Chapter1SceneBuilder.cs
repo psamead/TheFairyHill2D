@@ -408,13 +408,18 @@ namespace TheFairyHills.Editor
 
         private static AudioSource CreateLevelMusic(bool forest)
         {
+            return CreateLevelMusic(forest ? ForestMusicPath : VillageMusicPath, 0.5f);
+        }
+
+        internal static AudioSource CreateLevelMusic(string clipPath, float volume)
+        {
             GameObject musicObject = new GameObject("Level Music");
             AudioSource source = musicObject.AddComponent<AudioSource>();
-            source.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(forest ? ForestMusicPath : VillageMusicPath);
+            source.clip = AssetDatabase.LoadAssetAtPath<AudioClip>(clipPath);
             if (source.clip == null) throw new InvalidOperationException("Chapter level music clip is missing.");
             source.playOnAwake = false;
             source.loop = true;
-            source.volume = 0.5f;
+            source.volume = volume;
             source.spatialBlend = 0f;
             source.dopplerLevel = 0f;
             return source;
@@ -760,7 +765,7 @@ namespace TheFairyHills.Editor
             LevelInfo info = new GameObject("LevelInfo").AddComponent<LevelInfo>();
             Color ambientColor = forest ? new Color32(104, 120, 160, 255) : Color.white;
             info.Configure(forest ? "Ch1_S1b_ForestPath" : "Ch1_S1_Village", layout.length,
-                forest ? "MainMenu" : "Ch1_S1b_ForestPath", ambientColor, forest ? 0.28f : 1f, forest);
+                forest ? TombEntranceSequence.SceneName : "Ch1_S1b_ForestPath", ambientColor, forest ? 0.28f : 1f, forest);
             AudioSource levelMusic = CreateLevelMusic(forest);
             new GameObject("LevelBootstrap").AddComponent<LevelBootstrap>();
             float startX = forest ? 3.5f : 3.5f;
@@ -979,7 +984,7 @@ namespace TheFairyHills.Editor
             message.color = new Color(0.98f, 0.86f, 0.58f, 1f);
 
             ChapterHUD hud = canvasObject.AddComponent<ChapterHUD>();
-            hud.Configure(prompt, message, promptPanel, messagePanel);
+            hud.Configure(prompt, message, promptPanel, messagePanel, LoadSprite(ShamrockIconPath), LoadSprite(ShamrockGlowPath));
             return hud;
         }
 
@@ -1354,9 +1359,10 @@ namespace TheFairyHills.Editor
             }
             BoxCollider2D trigger = exit.AddComponent<BoxCollider2D>();
             trigger.isTrigger = true;
-            trigger.size = forest ? new Vector2(2f, 2.4f) : new Vector2(1.4f, 2.4f);
+            trigger.size = forest ? new Vector2(0.2f, 14f) : new Vector2(1.4f, 2.4f);
             ChapterSceneExit sceneExit = exit.AddComponent<ChapterSceneExit>();
-            sceneExit.Configure(forest ? string.Empty : "Ch1_S1b_ForestPath", forest, forest, "Spawn_FromVillage");
+            sceneExit.Configure(forest ? TombEntranceSequence.SceneName : "Ch1_S1b_ForestPath", false, false,
+                forest ? "Spawn_FromForest" : "Spawn_FromVillage");
         }
 
         private static void CreateShamrockCollectibles(Chapter1LayoutData layout)
@@ -1366,18 +1372,19 @@ namespace TheFairyHills.Editor
             {
                 if (coordinate == null || coordinate.Length < 2) continue;
                 count++;
-                CreateShamrockCollectible(count, coordinate[0], coordinate[1]);
+                CreateShamrockCollectible($"ShamrockLight_{count:00}", coordinate[0], coordinate[1]);
             }
             if (count == 0)
                 Debug.LogWarning($"Layout '{layout.id}' contains no shamrock collectible coordinates.");
         }
 
-        private static void CreateShamrockCollectible(int index, float x, float y)
+        internal static void CreateShamrockCollectible(string id, float x, float y, Transform parent = null)
         {
             Sprite icon = LoadSprite(ShamrockIconPath);
             Sprite glow = LoadSprite(ShamrockGlowPath);
             Sprite softDot = LoadSprite("Assets/_Project/Art/FX/FX_soft_dot.png");
-            GameObject root = new GameObject($"ShamrockLight_{index:00}");
+            GameObject root = new GameObject(id);
+            root.transform.SetParent(parent, false);
             root.transform.position = new Vector3(x, y, -0.1f);
 
             GameObject glowObject = new GameObject("Additive Glow");

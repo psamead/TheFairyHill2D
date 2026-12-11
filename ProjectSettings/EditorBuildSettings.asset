@@ -20,6 +20,21 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ch1_S0_prologue.unity
     guid: 388a9b04529654c409b1439c11dfd56a
+  - enabled: 1
+    path: Assets/Scenes/Ch1_S1b_ForestEntryStory.unity
+    guid: a59600627d26aee45bbc75430d0d95a8
+  - enabled: 1
+    path: Assets/Scenes/Ch1_S1b_IronPulseMemory.unity
+    guid: 01c3fc3904dfdfe43834f1292d701fe6
+  - enabled: 1
+    path: Assets/Scenes/Ch2_S2_TombEntrance.unity
+    guid: 831312fff42e2874f9063710eea00323
+  - enabled: 1
+    path: Assets/Scenes/Ch2_S2_TombApproachStory.unity
+    guid: 6150c5be2c36d0c4f845acc9f88878d9
+  - enabled: 1
+    path: Assets/Scenes/Ch2_S3_ThresholdStory.unity
+    guid: 942836b45109423478f54eec20109083
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

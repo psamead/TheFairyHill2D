@@ -11,6 +11,7 @@ namespace TheFairyHills.Gameplay
         private ChapterSceneLoader loader;
         public bool ReadyToReveal => IsReady && loader != null && loader.ReadyToReveal(this);
         private bool startedMusic;
+        private Coroutine musicFade;
 
         private IEnumerator Start()
         {
@@ -48,7 +49,7 @@ namespace TheFairyHills.Gameplay
             if (!IsReady || startedMusic) return;
             startedMusic = true;
             AudioSource music = FindLevelMusic(gameObject.scene);
-            if (music != null) StartCoroutine(FadeInMusic(music, fadeDuration));
+            if (music != null) musicFade = StartCoroutine(FadeInMusic(music, fadeDuration));
         }
 
         private static IEnumerator FadeInMusic(AudioSource music, float duration)
@@ -62,6 +63,26 @@ namespace TheFairyHills.Gameplay
                 yield return null;
             }
             music.volume = targetVolume;
+        }
+
+        public void StopMusic(float duration)
+        {
+            var music = FindLevelMusic(gameObject.scene);
+            if (music == null || !music.isPlaying) return;
+            if (musicFade != null) StopCoroutine(musicFade);
+            musicFade = StartCoroutine(FadeOutMusic(music, duration));
+        }
+
+        private static IEnumerator FadeOutMusic(AudioSource music, float duration)
+        {
+            float start = music.volume;
+            for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
+            {
+                music.volume = start * (1f - Mathf.SmoothStep(0f, 1f, t / duration));
+                yield return null;
+            }
+            music.Stop();
+            music.volume = 0f;
         }
 
         private bool EnableCoreAudioListener(Scene core)

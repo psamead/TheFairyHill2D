@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TheFairyHills.Gameplay
 {
@@ -16,9 +17,18 @@ namespace TheFairyHills.Gameplay
         [SerializeField] private TMP_Text messageText;
         [SerializeField] private GameObject promptPanel;
         [SerializeField] private GameObject messagePanel;
+        [SerializeField] private Sprite shamrockIcon;
+        [SerializeField] private Sprite shamrockHalo;
+        private GameObject shamrockCounter;
+        private Image counterGlow;
+        private TMP_Text shamrockLabel;
+        private ChapterSceneLoader loader;
+        private int displayedShamrocks = -1;
         private Coroutine messageRoutine;
         private string lastRawPrompt;
         private bool promptFormatted;
+        private bool villageHints;
+        private Vector2 originalMessageAnchorMin, originalMessageAnchorMax, originalMessagePosition;
 
         public RelicSatchel Satchel { get; private set; }
 
@@ -34,10 +44,75 @@ namespace TheFairyHills.Gameplay
                 }
             KeyHintUnderlines.Attach(promptText);
             KeyHintUnderlines.Attach(messageText);
+            loader = FindFirstObjectByType<ChapterSceneLoader>();
+            CreateShamrockCounter();
         }
 
-        public void Configure(TMP_Text prompt, TMP_Text message, GameObject promptFrame = null, GameObject messageFrame = null)
+        private void CreateShamrockCounter()
         {
+            shamrockCounter = new GameObject("Shamrock Counter", typeof(RectTransform));
+            shamrockCounter.SetActive(false);
+            var root = (RectTransform)shamrockCounter.transform;
+            root.SetParent(transform, false);
+            root.anchorMin = root.anchorMax = new Vector2(0.035f, 0.69f);
+            root.pivot = new Vector2(0f, 0.5f);
+            root.anchoredPosition = Vector2.zero;
+            root.sizeDelta = new Vector2(64f, 64f);
+
+            counterGlow = AddCounterImage(root, "Glow", shamrockHalo, 150f);
+            AddCounterImage(root, "Clover", shamrockIcon, 64f);
+
+            var label = new GameObject("Collected", typeof(RectTransform), typeof(TextMeshProUGUI));
+            shamrockLabel = label.GetComponent<TextMeshProUGUI>();
+            var rect = shamrockLabel.rectTransform;
+            rect.SetParent(root, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.5f);
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = new Vector2(35f, 0f);
+            rect.sizeDelta = new Vector2(205f, 64f);
+            shamrockLabel.font = controls.font;
+            shamrockLabel.fontSize = 46f;
+            shamrockLabel.color = new Color32(255, 240, 201, 255);
+            shamrockLabel.outlineColor = new Color32(55, 42, 28, 255);
+            shamrockLabel.outlineWidth = 0.22f;
+            shamrockLabel.alignment = TextAlignmentOptions.MidlineLeft;
+            shamrockLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            shamrockLabel.raycastTarget = false;
+        }
+
+        private static Image AddCounterImage(RectTransform root, string layerName, Sprite sprite, float size)
+        {
+            var layer = new GameObject(layerName, typeof(RectTransform), typeof(Image));
+            var image = layer.GetComponent<Image>();
+            image.rectTransform.SetParent(root, false);
+            image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            image.rectTransform.anchoredPosition = Vector2.zero;
+            image.rectTransform.sizeDelta = new Vector2(size, size);
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private void LateUpdate()
+        {
+            var state = GameState.Instance;
+            bool visible = state != null && loader != null && (loader.FreeExploration || loader.FadingForest) &&
+                !OpeningSequencePlayer.BlocksGameplay && !ChapterPause.Active;
+            if (shamrockCounter.activeSelf != visible) shamrockCounter.SetActive(visible);
+            if (!visible) return;
+            counterGlow.canvasRenderer.SetAlpha(ShamrockLight.GlowAlpha(Time.time * Mathf.PI));
+            if (displayedShamrocks != state.ShamrockCount)
+            {
+                displayedShamrocks = state.ShamrockCount;
+                shamrockLabel.text = displayedShamrocks.ToString();
+            }
+        }
+
+        public void Configure(TMP_Text prompt, TMP_Text message, GameObject promptFrame = null, GameObject messageFrame = null, Sprite counterIcon = null, Sprite counterHalo = null)
+        {
+            shamrockIcon = counterIcon;
+            shamrockHalo = counterHalo;
             promptText = prompt;
             messageText = message;
             promptPanel = promptFrame;
@@ -60,8 +135,36 @@ namespace TheFairyHills.Gameplay
             FitPanelToText(controls, controls.transform.parent.gameObject);
         }
 
+        public TMP_Text CreateLevelPrompt(Transform parent, string frameName, Vector2 anchor)
+        {
+            // Use the live Core frame, including hand-tuned font, sliced border and corner art.
+            var frame = Instantiate(promptPanel, parent, false);
+            frame.name = frameName;
+            var rect = (RectTransform)frame.transform;
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            var label = frame.GetComponentInChildren<TMP_Text>(true);
+            label.text = string.Empty;
+            frame.SetActive(false);
+            return label;
+        }
+
+        public static void SetLevelPrompt(TMP_Text label, string line)
+        {
+            GameObject frame = label.transform.parent.gameObject;
+            bool show = !string.IsNullOrEmpty(line);
+            if (show)
+            {
+                label.text = line;
+                FitPanelToText(label, frame);
+            }
+            frame.SetActive(show);
+        }
+
         public void SetPrompt(string prompt)
         {
+            if (TombEntranceSequence.ShowLocationPrompt(prompt)) prompt = string.Empty;
             if (promptText != null && (lastRawPrompt != prompt || !promptFormatted))
             {
                 lastRawPrompt = prompt;
@@ -69,14 +172,49 @@ namespace TheFairyHills.Gameplay
                 promptText.text = KeyHintUnderlines.Format(prompt);
                 FitPanelToText(promptText, promptPanel);
             }
-            if (promptPanel != null && promptPanel.activeSelf != !string.IsNullOrEmpty(prompt))
-                promptPanel.SetActive(!string.IsNullOrEmpty(prompt));
+            bool show = !string.IsNullOrEmpty(prompt) && !(villageHints && messageRoutine != null);
+            if (promptPanel != null && promptPanel.activeSelf != show)
+                promptPanel.SetActive(show);
+        }
+
+        internal void SetVillageHintLayout(bool enabledForLevel)
+        {
+            if (villageHints == enabledForLevel || promptPanel == null || messagePanel == null) return;
+            villageHints = enabledForLevel;
+            var message = (RectTransform)messagePanel.transform;
+            if (villageHints)
+            {
+                originalMessageAnchorMin = message.anchorMin;
+                originalMessageAnchorMax = message.anchorMax;
+                originalMessagePosition = message.anchoredPosition;
+                var prompt = (RectTransform)promptPanel.transform;
+                message.anchorMin = prompt.anchorMin;
+                message.anchorMax = prompt.anchorMax;
+                message.anchoredPosition = prompt.anchoredPosition;
+            }
+            else
+            {
+                message.anchorMin = originalMessageAnchorMin;
+                message.anchorMax = originalMessageAnchorMax;
+                message.anchoredPosition = originalMessagePosition;
+            }
+
+            if (messageRoutine != null) StopCoroutine(messageRoutine);
+            ClearMessage();
+            promptPanel.SetActive(false);
+        }
+
+        public void ShowInteractionFeedback(string message)
+        {
+            if (!TombEntranceSequence.TryShowInteractionFeedback(message, 1f))
+                ShowMessage(message);
         }
 
         public void ShowMessage(string message, float seconds = 2f)
         {
             if (messageText == null) return;
             if (messageRoutine != null) StopCoroutine(messageRoutine);
+            if (villageHints) promptPanel.SetActive(false);
             messageText.text = KeyHintUnderlines.Format(message);
             FitPanelToText(messageText, messagePanel);
             if (messagePanel != null) messagePanel.SetActive(true);
@@ -98,6 +236,12 @@ namespace TheFairyHills.Gameplay
         private IEnumerator ClearMessageAfter(float seconds)
         {
             yield return new WaitForSeconds(seconds);
+            ClearMessage();
+            // The player checks the current interaction target again on the next gameplay update.
+        }
+
+        private void ClearMessage()
+        {
             if (messageText != null) messageText.text = string.Empty;
             if (messagePanel != null) messagePanel.SetActive(false);
             messageRoutine = null;
@@ -108,7 +252,7 @@ namespace TheFairyHills.Gameplay
             if (messageRoutine != null)
             {
                 StopCoroutine(messageRoutine);
-                messageRoutine = null;
+                ClearMessage();
             }
         }
     }

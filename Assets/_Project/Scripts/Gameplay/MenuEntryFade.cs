@@ -17,7 +17,15 @@ namespace TheFairyHills.Gameplay
         internal static void Begin(string prologue, string village)
         {
             if (current != null) return;
-            var root = new GameObject("Menu Entry Fade", typeof(RectTransform), typeof(Canvas),
+            var root = CreateBlackCurtain("Menu Entry Fade").gameObject;
+            current = root.AddComponent<MenuEntryFade>();
+            DontDestroyOnLoad(root);
+            current.StartCoroutine(current.Enter(prologue, village));
+        }
+
+        internal static CanvasGroup CreateBlackCurtain(string name)
+        {
+            var root = new GameObject(name, typeof(RectTransform), typeof(Canvas),
                 typeof(CanvasGroup), typeof(GraphicRaycaster));
             var canvas = root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -29,10 +37,9 @@ namespace TheFairyHills.Gameplay
             image.rectTransform.anchorMin = Vector2.zero;
             image.rectTransform.offsetMax = image.rectTransform.offsetMin = Vector2.zero;
             image.color = Color.black;
-
-            current = root.AddComponent<MenuEntryFade>();
-            DontDestroyOnLoad(root);
-            current.StartCoroutine(current.Enter(prologue, village));
+            var group = root.GetComponent<CanvasGroup>();
+            group.alpha = 0f;
+            return group;
         }
 
         private IEnumerator Enter(string prologue, string village)

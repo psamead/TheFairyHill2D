@@ -1,0 +1,13 @@
+Ch2_S2_TombEntrance, Core_Persistent, Ch2_S3_ThresholdStory
+Threshold Story [RectTransform, Canvas, GraphicRaycaster, CanvasScaler, OpeningSequencePlayer, AudioSource]
+  Story Pages [RectTransform, CanvasGroup]
+    Backdrop [RectTransform, CanvasRenderer, Image]
+    Storyboard Frame [RectTransform, AspectRatioFitter]
+      Story Picture [RectTransform, CanvasRenderer, Image]
+      Outgoing Story Picture [RectTransform, CanvasRenderer, Image]
+      Threshold exterior loop [RectTransform, CanvasRenderer, RawImage, VideoPlayer]
+      Story Dim [RectTransform, CanvasRenderer, Image]
+      Caption Group [RectTransform, CanvasGroup]
+        Caption [RectTransform, CanvasRenderer, TextMeshProUGUI]
+        NavigationHint [RectTransform, CanvasRenderer, TextMeshProUGUI]
+  Story Fade [RectTransform, CanvasRenderer, Image, CanvasGroup]

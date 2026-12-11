@@ -11,6 +11,7 @@ namespace TheFairyHills.Gameplay
         [SerializeField] private bool requireInteraction;
         [SerializeField] private bool returnToMenu;
         private bool activated;
+        public override bool CanInteract => base.CanInteract && destinationScene != TombEntranceSequence.SceneName;
 
         public void Configure(string destination, bool waitForKey, bool backToMenu = false, string spawn = "Spawn_FromPrevious")
         {
@@ -18,12 +19,15 @@ namespace TheFairyHills.Gameplay
             requireInteraction = waitForKey;
             returnToMenu = backToMenu;
             destinationSpawn = spawn;
-            SetPrompt(waitForKey ? "Press E to return to the Main Menu" : "Entering the forest path…");
+            SetPrompt(backToMenu ? "Press E to return to the Main Menu" :
+                destination == TombEntranceSequence.SceneName ? string.Empty : "Entering the forest path…");
         }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (requireInteraction || activated || other.GetComponentInParent<PlayerController2D>() == null) return;
+            if (destinationScene == TombEntranceSequence.SceneName &&
+                (GameState.Instance == null || !GameState.Instance.ForestWallCleared)) return;
             activated = true;
             LoadDestination();
         }

@@ -12,13 +12,13 @@ namespace TheFairyHills.Gameplay
 
         public bool HasFramedTarget { get; private set; }
 
-        public void Configure(Transform followTarget, Camera camera, float length)
+        public void Configure(Transform followTarget, Camera camera, float length, float height = 2.7f)
         {
             HasFramedTarget = false;
             target = followTarget;
             sceneCamera = camera;
             sceneLength = length;
-            groundCameraY = 2.7f;
+            groundCameraY = height;
         }
 
         public void SetLevelLength(float length) => sceneLength = length;

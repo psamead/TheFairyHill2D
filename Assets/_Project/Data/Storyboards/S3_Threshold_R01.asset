@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bda1408d00b54142933d19d2e6d9c91, type: 3}
+  m_Name: S3_Threshold_R01
+  m_EditorClassIdentifier: Assembly-CSharp::TheFairyHills.Gameplay.OpeningSequenceData
+  levelEntry: 0
+  beforeLevelChange: 1
+  frames:
+  - id: 01_Threshold_Exterior
+    image: {fileID: 0}
+    caption: A cold light shone beneath the hill.
+    duration: 4.4
+    darkInk: 0
+    goldEdge: 0
+    alignRight: 0
+    captionAnchorMin: {x: 0.006000012, y: 0.736}
+    captionAnchorMax: {x: 0.426, y: 0.856}
+    captionFontSize: 36
+    navigationTint: {r: 0, g: 0, b: 0, a: 0}
+    pulse:
+      star: {fileID: 0}
+      arc: {fileID: 0}
+      ring: {fileID: 0}
+      center: {x: 0, y: 0}
+      brushWidth: 0
+      startDelay: 0
+  - id: 02_Tomb_Corridor
+    image: {fileID: 21300000, guid: cb3ca3f7465312246877e8f1bb195b66, type: 3}
+    caption: Her footsteps echoed down the passage.
+    duration: 4.4
+    darkInk: 0
+    goldEdge: 0
+    alignRight: 0
+    captionAnchorMin: {x: 0.50875, y: 0.6011111}
+    captionAnchorMax: {x: 0.92875, y: 0.7211111}
+    captionFontSize: 36
+    navigationTint: {r: 0, g: 0, b: 0, a: 0}
+    pulse:
+      star: {fileID: 0}
+      arc: {fileID: 0}
+      ring: {fileID: 0}
+      center: {x: 0, y: 0}
+      brushWidth: 0
+      startDelay: 0
+  captionFont: {fileID: 11400000, guid: 2ecbd0cbc05e9234690750cfda8e6038, type: 2}
+  chapterImage: {fileID: 0}
+  chapterNumber: 
+  chapterTitle: 
+  chapterDuration: 0
+  fadeDuration: 0.4
+  nextScene: MainMenu
+  music: {fileID: 8300000, guid: 7e6b0498af64da1469f50332ddb12981, type: 3}
+  musicVolume: 0.3

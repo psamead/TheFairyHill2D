@@ -11,6 +11,9 @@ namespace TheFairyHills.Gameplay
         [SerializeField] private Color ambientColor = Color.white;
         [SerializeField] private float ambientIntensity = 1f;
         [SerializeField] private bool playerLight;
+        [SerializeField] private float cameraHeight = 2.7f;
+        public float CameraHeight => cameraHeight;
+        public void SetCameraHeight(float height) => cameraHeight = height;
         public string LevelName => levelName;
         public float LevelLength => levelLength;
         public string NextLevelScene => nextLevelScene;

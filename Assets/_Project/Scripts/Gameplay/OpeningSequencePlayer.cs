@@ -4,10 +4,12 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace TheFairyHills.Gameplay
 {
-    /// <summary>Menu-only story scene. The opaque overlay survives until Core is ready.</summary>
+    /// <summary>Plays story pages and hands off to a new scene or reveals the current level.</summary>
     public sealed class OpeningSequencePlayer : MonoBehaviour
     {
         public OpeningSequenceData data;
@@ -18,14 +20,18 @@ namespace TheFairyHills.Gameplay
         public CanvasGroup blackFade;
         public UnityEngine.UI.Button nextButton, skipButton;
         public AudioSource music;
+        [SerializeField] private VideoPlayer openingVideo;
+        [SerializeField] private RawImage openingVideoImage;
         public Camera storyCamera;
         public AudioListener storyListener;
         public EventSystem storyEvents;
-        public static bool BlocksGameplay => sequenceBlocksGameplay || MenuEntryFade.BlocksGameplay;
+        public static bool BlocksGameplay => sequenceBlocksGameplay || MenuEntryFade.BlocksGameplay || TombEntranceSequence.BlocksGameplay;
         private static bool sequenceBlocksGameplay;
         public int CurrentIndex { get; private set; }
         public bool IsChapterCard { get; private set; }
         public bool IsLoading { get; private set; }
+        internal bool ReadyForLevelChange { get; private set; }
+        private bool BeforeLevelChange => data != null && data.beforeLevelChange;
         public float PageElapsed { get; private set; }
         public int CompletionCount { get; private set; }
         private float acceptAfter;
@@ -33,6 +39,7 @@ namespace TheFairyHills.Gameplay
         private ChapterHUD hiddenHud;
         [SerializeField] private bool storybookLayout = true;
         private UnityEngine.UI.Image previousPicture;
+        private StoryPagePulse pulse, outgoingPulse;
         private AudioSource spareMusic;
         private Coroutine musicBlend;
         private double pageStart;
@@ -41,6 +48,14 @@ namespace TheFairyHills.Gameplay
         private bool awaitingKeyRelease = true;
         private bool skipAfterDissolve;
         private bool fadingMusicIn;
+        [SerializeField] private CanvasGroup inLevelPages;
+        private int inLevelEntryFrame;
+        private bool awaitingLevel;
+        internal void RevealLevelEntry()
+        {
+            awaitingLevel = false;
+            pageStart = TimelineTime;
+        }
         private const string NavigationHint = "ANY KEY — NEXT · ESC — SKIP";
 
         private static readonly Color StoryCaptionColor = new Color32(239, 227, 194, 255);
@@ -49,6 +64,9 @@ namespace TheFairyHills.Gameplay
         private bool textSwitched;
         private float previousDim;
         private Material captionMaterial;
+        private Material goldEdgeMaterial;
+        private Material tintedHintMaterial;
+        private static readonly Color DefaultHintColor = new Color32(239, 227, 194, 223);
         private Vector2 lastStoryScreenSize;
         private Sprite lastStorySprite;
 
@@ -57,11 +75,18 @@ namespace TheFairyHills.Gameplay
 
         private void Awake()
         {
+            awaitingLevel = data != null && data.levelEntry;
             sequenceBlocksGameplay = true;
             if (storybookLayout) ApplyStorybookLayout();
-            blackFade.alpha = 1;
-            nextButton.gameObject.SetActive(false);
-            skipButton.gameObject.SetActive(false);
+            blackFade.alpha = inLevelPages == null || awaitingLevel || BeforeLevelChange ? 1 : 0;
+            if (awaitingLevel || BeforeLevelChange)
+            {
+                inLevelPages.alpha = 1;
+                hiddenHud = FindFirstObjectByType<ChapterHUD>();
+                if (hiddenHud != null) hiddenHud.gameObject.SetActive(false);
+            }
+            if (nextButton != null) nextButton.gameObject.SetActive(false);
+            if (skipButton != null) skipButton.gameObject.SetActive(false);
             previousPicture = Instantiate(picture, picture.transform.parent);
             previousPicture.name = "Outgoing Story Picture";
             previousPicture.transform.SetSiblingIndex(picture.transform.GetSiblingIndex() + 1);
@@ -69,35 +94,64 @@ namespace TheFairyHills.Gameplay
             previousPicture.enabled = false;
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
             if (data == null || data.frames == null || data.frames.Length == 0)
             {
                 Debug.LogError("Opening sequence has no frames.", this);
                 ReturnToMenu();
-                return;
+                yield break;
+            }
+            int firstPage = 0;
+            if (openingVideo != null)
+            {
+                awaitingLevel = true;
+                // Keep the screen black until the decoder has actually delivered a picture.
+                openingVideo.Play();
+                double deadline = Time.realtimeSinceStartupAsDouble + 10;
+                while ((openingVideo.texture == null || openingVideo.frame < 0) &&
+                       Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+                if (openingVideo.texture != null && openingVideo.frame >= 0)
+                    openingVideoImage.texture = openingVideo.texture;
+                else
+                {
+                    Debug.LogWarning("Opening video failed to deliver a frame. Continuing with the next page.", this);
+                    openingVideo.Stop();
+                    openingVideoImage.enabled = false;
+                    firstPage = 1;
+                    blackFade.alpha = 0;
+                }
+                awaitingLevel = false;
             }
             useAudioClock = music != null && data.music != null && AudioSettings.outputSampleRate > 0;
             double start = TimelineTime;
             if (useAudioClock)
             {
                 music.clip = data.music;
-                music.loop = false;
+                music.loop = BeforeLevelChange;
                 music.volume = 0;
                 fadingMusicIn = true;
                 // Give the mixer room to queue the clip and reveal the picture at the same DSP time.
-                start += 0.15;
+                if (!BeforeLevelChange) start += 0.15;
                 music.PlayScheduled(start);
                 waitingForOpening = true;
             }
-            SetPage(0, start, true);
+            SetPage(firstPage, start, true);
+            if (TryGetComponent<ChestMemoryTransition>(out var memory))
+            {
+                awaitingLevel = true;
+                yield return memory.Reveal(inLevelPages);
+                inLevelEntryFrame = Time.frameCount;
+                awaitingLevel = false;
+                pageStart = TimelineTime;
+            }
         }
 
         private float Duration => IsChapterCard ? data.chapterDuration : data.frames[CurrentIndex].duration;
 
         private void Update()
         {
-            if (IsLoading || Time.timeScale <= 0) return;
+            if (awaitingLevel || IsLoading || Time.timeScale <= 0) return;
             double now = TimelineTime;
             if (waitingForOpening)
             {
@@ -105,17 +159,17 @@ namespace TheFairyHills.Gameplay
                 waitingForOpening = false;
             }
             PageElapsed = (float)(now - pageStart);
-            if (CurrentIndex == 0)
+            if (CurrentIndex == 0 && (inLevelPages == null || data.levelEntry || BeforeLevelChange))
                 blackFade.alpha = 1 - FadeProgress(PageElapsed, data.fadeDuration);
             if (fadingMusicIn)
             {
-                float gain = Mathf.Clamp01(PageElapsed / 1.5f);
+                float gain = Mathf.Clamp01((BeforeLevelChange ? music.time : PageElapsed) / 1.5f);
                 music.volume = data.musicVolume * gain;
                 fadingMusicIn = gain < 1;
             }
             while (PageElapsed >= Mathf.Max(0.01f, Duration))
             {
-                if (IsChapterCard)
+                if (IsChapterCard || (inLevelPages != null && CurrentIndex == data.frames.Length - 1))
                 {
                     StartCoroutine(Complete());
                     return;
@@ -125,18 +179,32 @@ namespace TheFairyHills.Gameplay
                 PageElapsed = (float)(now - pageStart);
             }
             DrawTransition();
-            if (skipAfterDissolve && !transitioning)
+            bool entering = CurrentIndex == 0 && PageElapsed < data.fadeDuration;
+            if (skipAfterDissolve && !transitioning && !entering)
             {
                 skipAfterDissolve = false;
                 RequestSkip();
                 return;
             }
             Keyboard k = Keyboard.current;
-            if (CurrentIndex == 0 && blackFade.alpha > 0) return;
-            if (awaitingKeyRelease)
+            if (inLevelPages != null)
             {
-                awaitingKeyRelease = NavigationHeld();
-                return;
+                // Only a fresh press after the triggering Q can navigate the in-level story.
+                if (Time.frameCount == inLevelEntryFrame) return;
+                if (entering)
+                {
+                    if (k != null && k.escapeKey.wasPressedThisFrame) skipAfterDissolve = true;
+                    return;
+                }
+            }
+            else
+            {
+                if (CurrentIndex == 0 && blackFade.alpha > 0) return;
+                if (awaitingKeyRelease)
+                {
+                    awaitingKeyRelease = NavigationHeld();
+                    return;
+                }
             }
             if (k == null || IsChapterCard) return;
             if (k.escapeKey.wasPressedThisFrame) RequestSkip();
@@ -159,15 +227,20 @@ namespace TheFairyHills.Gameplay
                 return;
             }
             if (target < data.frames.Length && Time.unscaledTime < acceptAfter) return;
+            if (inLevelPages != null && target >= data.frames.Length)
+            {
+                StartCoroutine(Complete());
+                return;
+            }
             if (musicBlend != null)
             {
                 StopCoroutine(musicBlend);
                 if (spareMusic != null) spareMusic.Stop();
                 musicBlend = null;
             }
-            fadingMusicIn = false;
+            if (!BeforeLevelChange) fadingMusicIn = false;
             SetPage(target, TimelineTime, false);
-            if (music != null && data.music != null)
+            if (!BeforeLevelChange && music != null && data.music != null)
                 musicBlend = StartCoroutine(BlendToScorePosition(target));
         }
 
@@ -212,8 +285,12 @@ namespace TheFairyHills.Gameplay
 
         private void SetPage(int index, double start, bool first)
         {
+            outgoingPulse?.Dispose();
+            outgoingPulse = pulse;
+            outgoingPulse?.MoveTo(previousPicture.rectTransform);
+            pulse = null;
             previousPicture.sprite = picture.sprite;
-            previousPicture.enabled = !first;
+            previousPicture.enabled = !first && previousPicture.sprite != null;
             previousDim = chapterDim.color.a;
             CurrentIndex = index;
             IsChapterCard = index >= data.frames.Length;
@@ -221,8 +298,12 @@ namespace TheFairyHills.Gameplay
             PageElapsed = Mathf.Max(0, (float)(TimelineTime - start));
             acceptAfter = Time.unscaledTime + 0.2f;
             picture.sprite = IsChapterCard ? data.chapterImage : data.frames[index].image;
+            if (openingVideo != null) picture.enabled = picture.sprite != null;
             picture.preserveAspect = true;
             if (storybookLayout) FitStoryPicture();
+            var fx = IsChapterCard ? null : data.frames[index].pulse;
+            if (fx != null && fx.star != null && fx.arc != null && fx.ring != null)
+                pulse = new StoryPagePulse(picture.rectTransform, fx);
             textSwitched = first;
             transitioning = !first;
             if (first) ApplyPageText();
@@ -234,8 +315,22 @@ namespace TheFairyHills.Gameplay
 
         private void DrawTransition()
         {
-            if (!transitioning) return;
+            pulse?.Draw(PageElapsed);
+            if (!transitioning)
+            {
+                if (pulse != null) captionGroup.alpha = 1 - pulse.WhiteAlpha;
+                return;
+            }
             float progress = data.fadeDuration > 0 ? Mathf.Clamp01(PageElapsed / data.fadeDuration) : 1;
+            if (openingVideo != null && CurrentIndex == 1 && openingVideoImage.enabled)
+            {
+                openingVideoImage.color = new Color(1, 1, 1, 1 - progress);
+                if (progress >= 1)
+                {
+                    openingVideoImage.enabled = false;
+                    openingVideo.Stop();
+                }
+            }
             // Draw the old opaque frame over the new opaque frame for a constant-brightness dissolve.
             if (IsChapterCard)
             {
@@ -247,7 +342,9 @@ namespace TheFairyHills.Gameplay
             }
             else
             {
-                previousPicture.color = new Color(1, 1, 1, 1 - progress);
+                // At peak white only the outgoing white layer dissolves into the next page.
+                float artworkAlpha = outgoingPulse?.WhiteAlpha >= 1f ? 0 : 1 - progress;
+                previousPicture.color = new Color(1, 1, 1, artworkAlpha);
                 chapterDim.color = new Color(0, 0, 0, Mathf.Lerp(previousDim, 0, progress));
             }
             if (progress >= 0.5f && !textSwitched)
@@ -255,10 +352,14 @@ namespace TheFairyHills.Gameplay
                 ApplyPageText();
                 textSwitched = true;
             }
-            captionGroup.alpha = Mathf.Abs(2 * progress - 1);
+            outgoingPulse?.SetOpacity(1 - progress);
+            float white = progress < 0.5f ? outgoingPulse?.WhiteAlpha ?? 0 : pulse?.WhiteAlpha ?? 0;
+            captionGroup.alpha = Mathf.Abs(2 * progress - 1) * (1 - white);
             if (progress >= 1)
             {
                 previousPicture.enabled = false;
+                outgoingPulse?.Dispose();
+                outgoingPulse = null;
                 transitioning = false;
             }
         }
@@ -266,8 +367,8 @@ namespace TheFairyHills.Gameplay
         private void ApplyPageText()
         {
             pageLabel.text = IsChapterCard ? "" : NavigationHint;
-            chapterNumber.text = IsChapterCard ? data.chapterNumber : "";
-            chapterTitle.text = IsChapterCard ? data.chapterTitle : "";
+            if (chapterNumber != null) chapterNumber.text = IsChapterCard ? data.chapterNumber : "";
+            if (chapterTitle != null) chapterTitle.text = IsChapterCard ? data.chapterTitle : "";
             caption.text = IsChapterCard ? "" : data.frames[CurrentIndex].caption;
             captionGroup.alpha = 1;
             if (IsChapterCard || !storybookLayout) return;
@@ -284,12 +385,61 @@ namespace TheFairyHills.Gameplay
             caption.color = frame.darkInk ? new Color(0.12f, 0.15f, 0.16f) : StoryCaptionColor;
             if (frame.darkInk) captionMaterial.DisableKeyword("UNDERLAY_ON");
             else captionMaterial.EnableKeyword("UNDERLAY_ON");
+            if (frame.goldEdge && goldEdgeMaterial == null)
+            {
+                goldEdgeMaterial = new Material(captionMaterial) { name = "Story Caption Fine Gold Edge" };
+                goldEdgeMaterial.DisableKeyword("UNDERLAY_ON");
+                goldEdgeMaterial.SetColor("_OutlineColor", new Color32(245, 207, 128, 255));
+                goldEdgeMaterial.SetFloat("_OutlineWidth", 0.12f);
+                goldEdgeMaterial.EnableKeyword("OUTLINE_ON");
+            }
+            caption.fontSharedMaterial = frame.goldEdge ? goldEdgeMaterial : captionMaterial;
+            if (frame.navigationTint.a > 0f)
+            {
+                if (tintedHintMaterial == null)
+                {
+                    tintedHintMaterial = new Material(captionMaterial);
+                    tintedHintMaterial.EnableKeyword("UNDERLAY_ON");
+                }
+                pageLabel.fontSharedMaterial = tintedHintMaterial;
+                pageLabel.color = frame.navigationTint;
+            }
+            else
+            {
+                pageLabel.fontSharedMaterial = captionMaterial;
+                pageLabel.color = DefaultHintColor;
+            }
+            if (data.levelEntry)
+            {
+                caption.alignment = frame.alignRight ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
+                caption.textWrappingMode = TextWrappingModes.NoWrap;
+                caption.text = "<line-height=1.44em>" + frame.caption;
+            }
+            else if (BeforeLevelChange)
+            {
+                caption.alignment = TextAlignmentOptions.Center;
+                caption.textWrappingMode = TextWrappingModes.NoWrap;
+            }
             caption.SetMaterialDirty();
         }
 
         private IEnumerator Complete()
         {
             IsLoading = true; transitioning = true; CompletionCount++;
+            if (data.levelEntry)
+            {
+                for (float elapsed = 0; elapsed < data.fadeDuration; elapsed += Time.unscaledDeltaTime)
+                {
+                    inLevelPages.alpha = 1 - FadeProgress(elapsed, data.fadeDuration);
+                    yield return null;
+                }
+                inLevelPages.alpha = 0;
+                SceneManager.UnloadSceneAsync(gameObject.scene);
+                yield break;
+            }
+            // The last memory page already ends in white. Reveal the retained forest through that white.
+            if (inLevelPages != null && pulse != null)
+                blackFade.GetComponent<Image>().color = Color.white;
             float initialVolume = music != null ? music.volume : 0;
             for (float t = 0; t < data.fadeDuration; t += Time.unscaledDeltaTime)
             {
@@ -300,9 +450,28 @@ namespace TheFairyHills.Gameplay
             }
             blackFade.alpha = 1;
             if (music != null) music.Stop();
-            // Reveal the village through the black overlay, clearing the opaque story artwork behind it.
+            if (BeforeLevelChange)
+            {
+                ReadyForLevelChange = true;
+                // A standalone Editor preview has no persistent loader to receive the handoff.
+                if (SceneManager.sceneCount == 1)
+                    SceneManager.LoadSceneAsync(data.nextScene);
+                yield break;
+            }
+            // Clear the story artwork under black before revealing the destination.
             foreach (Transform layer in blackFade.transform.parent)
                 if (layer != blackFade.transform) layer.gameObject.SetActive(false);
+            if (inLevelPages != null)
+            {
+                for (float t = 0; t < data.fadeDuration; t += Time.unscaledDeltaTime)
+                {
+                    blackFade.alpha = 1 - FadeProgress(t, data.fadeDuration);
+                    yield return null;
+                }
+                blackFade.alpha = 0;
+                SceneManager.UnloadSceneAsync(gameObject.scene);
+                yield break;
+            }
             DontDestroyOnLoad(gameObject);
             // Keep rendering the black frame until the Core camera takes over.
             if (storyEvents != null) storyEvents.enabled = false;
@@ -398,6 +567,8 @@ namespace TheFairyHills.Gameplay
         {
             SceneManager.sceneLoaded -= OnHandoffSceneLoaded;
             if (captionMaterial != null) Destroy(captionMaterial);
+            if (goldEdgeMaterial != null) Destroy(goldEdgeMaterial);
+            if (tintedHintMaterial != null) Destroy(tintedHintMaterial);
             sequenceBlocksGameplay = false;
             if (hiddenHud != null) hiddenHud.gameObject.SetActive(true);
         }
@@ -428,7 +599,7 @@ namespace TheFairyHills.Gameplay
             SetRect(pageLabel.rectTransform, new Vector2(0.60f, 0.026f), new Vector2(0.972f, 0.073f));
             pageLabel.alignment = TextAlignmentOptions.BottomRight;
             pageLabel.fontSize = 20;
-            pageLabel.color = new Color32(239, 227, 194, 223);
+            pageLabel.color = DefaultHintColor;
             pageLabel.textWrappingMode = TextWrappingModes.NoWrap;
             caption.fontSize = 36;
             caption.color = StoryCaptionColor;

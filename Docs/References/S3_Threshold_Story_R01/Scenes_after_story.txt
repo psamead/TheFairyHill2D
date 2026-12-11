@@ -1,0 +1,12 @@
+Natural
+11.440 ending visible once, held keys did not return; scenes=Ch2_S2_TombEntrance, Core_Persistent balance=5 claims=5, both notes true
+12.371 fresh E returned; scenes=MainMenu playing=MENU_BGM_v1_loop
+
+Manual
+4.374 ending visible once, held keys did not return; scenes=Ch2_S2_TombEntrance, Core_Persistent balance=5 claims=5, both notes true
+5.233 fresh E returned; scenes=MainMenu playing=MENU_BGM_v1_loop
+
+Escape
+7.344 ending visible once, held keys did not return; scenes=Ch2_S2_TombEntrance, Core_Persistent balance=5 claims=5, both notes true
+8.222 fresh E returned; scenes=MainMenu playing=MENU_BGM_v1_loop
+

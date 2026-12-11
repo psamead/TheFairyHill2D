@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TheFairyHills.Gameplay
@@ -11,6 +12,16 @@ namespace TheFairyHills.Gameplay
         public void LearnIronPulse() => LearnedIronPulse = true;
         public bool ForestWallCleared { get; private set; }
         public void ClearForestWall() => ForestWallCleared = true;
+        public const string StoneObservation = "Three spirals are cut into the stone.";
+        public const string TracksObservation = "Small shoeprints lead inside.";
+
+        public bool StoneRead { get; private set; }
+        public bool TracksExamined { get; private set; }
+        public void RecordStone() => StoneRead = true;
+        public void RecordTracks() => TracksExamined = StoneRead;
+
+        // A claimed point is unavailable immediately. Credit it when its fly-in finishes.
+        private readonly Dictionary<(string scene, string point), bool> creditedShamrocks = new();
         public int ShamrockCount { get; private set; }
 
         private void Awake()
@@ -30,6 +41,15 @@ namespace TheFairyHills.Gameplay
 
         public void CollectIronCross() => HasIronCross = true;
 
-        public void CollectShamrock() => ShamrockCount++;
+        internal bool HasClaimedShamrock((string scene, string point) key) => creditedShamrocks.ContainsKey(key);
+
+        internal bool TryClaimShamrock((string scene, string point) key) => creditedShamrocks.TryAdd(key, false);
+
+        internal void FinishShamrockPickup((string scene, string point) key)
+        {
+            if (!creditedShamrocks.TryGetValue(key, out bool credited) || credited) return;
+            creditedShamrocks[key] = true;
+            ShamrockCount++;
+        }
     }
 }

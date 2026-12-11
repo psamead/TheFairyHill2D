@@ -18,9 +18,11 @@ namespace TheFairyHills.Gameplay
         private bool loading;
         private LevelBootstrap activeBootstrap;
         public bool IsLoading => loading;
+        public bool FadingForest { get; private set; }
         public bool FreeExploration => !loading && activeBootstrap != null && activeBootstrap.IsReady &&
             activeBootstrap.gameObject.scene == SceneManager.GetActiveScene() &&
-            (currentLevel.name == "Ch1_S1_Village" || currentLevel.name == "Ch1_S1b_ForestPath");
+            (currentLevel.name == "Ch1_S1_Village" || currentLevel.name == "Ch1_S1b_ForestPath" ||
+             currentLevel.name == TombEntranceSequence.SceneName);
 
         public bool ReadyToReveal(LevelBootstrap level) => FreeExploration && activeBootstrap == level &&
             player != null && player.StandingForEntry && player.GroundCollider.gameObject.scene == currentLevel &&
@@ -29,6 +31,7 @@ namespace TheFairyHills.Gameplay
         private void BeginTransition()
         {
             loading = true;
+            if (hud != null) hud.SetVillageHintLayout(false);
             if (hud != null && hud.Satchel != null) hud.Satchel.Close();
         }
         private float playerLightFadeStart;
@@ -116,6 +119,29 @@ namespace TheFairyHills.Gameplay
         private IEnumerator LoadLevelRoutine(string sceneName, string spawnId)
         {
             BeginTransition();
+            CanvasGroup forestCurtain = null;
+            if (currentLevel.name == "Ch1_S1b_ForestPath" && sceneName == TombEntranceSequence.SceneName)
+            {
+                FadingForest = true;
+                const float duration = 0.75f;
+                forestCurtain = MenuEntryFade.CreateBlackCurtain("Forest exit fade");
+                forestCurtain.transform.SetParent(transform, false);
+                for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
+                {
+                    forestCurtain.alpha = Mathf.SmoothStep(0, 1, t / duration);
+                    yield return null;
+                }
+                forestCurtain.alpha = 1;
+                FadingForest = false;
+                yield return PlayTombApproach(forestCurtain);
+            }
+            OpeningSequencePlayer entry = null;
+            if (currentLevel.name == "Ch1_S1_Village" && sceneName == "Ch1_S1b_ForestPath")
+            {
+                const string storySceneName = "Ch1_S1b_ForestEntryStory";
+                yield return SceneManager.LoadSceneAsync(storySceneName, LoadSceneMode.Additive);
+                entry = FindInScene<OpeningSequencePlayer>(SceneManager.GetSceneByName(storySceneName));
+            }
             AsyncOperation load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
             while (load != null && !load.isDone) yield return null;
             Scene next = SceneManager.GetSceneByName(sceneName);
@@ -129,8 +155,43 @@ namespace TheFairyHills.Gameplay
                     while (unload != null && !unload.isDone) yield return null;
                 }
                 currentLevel = next;
+                if (entry != null)
+                {
+                    while (activeBootstrap != null && !activeBootstrap.IsReady) yield return null;
+                    if (activeBootstrap != null) activeBootstrap.StartMusic(entry.data.fadeDuration);
+                    entry.RevealLevelEntry();
+                }
             }
+            else if (entry != null) SceneManager.UnloadSceneAsync(entry.gameObject.scene);
+            if (forestCurtain != null) Destroy(forestCurtain.gameObject);
             loading = false;
+        }
+
+        private IEnumerator PlayTombApproach(CanvasGroup curtain)
+        {
+            const string storyName = "Ch2_S2_TombApproachStory";
+            const float forestFadeSeconds = 2f;
+            yield return SceneManager.LoadSceneAsync(storyName, LoadSceneMode.Additive);
+            Scene scene = SceneManager.GetSceneByName(storyName);
+            var story = FindInScene<OpeningSequencePlayer>(scene);
+            curtain.alpha = 0;
+            bool fading = false;
+            while (!story.IsLoading)
+            {
+                var pages = story.data.frames;
+                if (!fading && story.CurrentIndex == pages.Length - 1 &&
+                    story.PageElapsed >= pages[story.CurrentIndex].duration - forestFadeSeconds)
+                {
+                    activeBootstrap.StopMusic(forestFadeSeconds);
+                    fading = true;
+                }
+                yield return null;
+            }
+            // An early advance or skip shortens the remaining forest tail to the exit fade.
+            activeBootstrap.StopMusic(story.data.fadeDuration);
+            while (!story.ReadyForLevelChange) yield return null;
+            curtain.alpha = 1;
+            yield return SceneManager.UnloadSceneAsync(scene);
         }
 
         private IEnumerator AttachRoutine(Scene level, string spawnId)
@@ -144,6 +205,7 @@ namespace TheFairyHills.Gameplay
 
         private void ApplyLevel(Scene level, string spawnId)
         {
+            if (hud != null) hud.SetVillageHintLayout(level.name == "Ch1_S1_Village");
             activeBootstrap = FindInScene<LevelBootstrap>(level);
             LevelInfo info = FindInScene<LevelInfo>(level);
             ApplyLevelLighting(info);
@@ -163,7 +225,8 @@ namespace TheFairyHills.Gameplay
                 player.ConfigureLevel(hud, info != null ? info.LevelLength : 38.4f);
             }
             if (cameraFollow != null && player != null)
-                cameraFollow.Configure(player.transform, Camera.main, info != null ? info.LevelLength : 38.4f);
+                cameraFollow.Configure(player.transform, Camera.main, info != null ? info.LevelLength : 38.4f,
+                    info != null ? info.CameraHeight : 2.7f);
         }
 
         public void ApplyLevelLighting(LevelInfo info)
