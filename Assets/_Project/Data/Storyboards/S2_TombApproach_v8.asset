@@ -33,24 +33,6 @@ MonoBehaviour:
       center: {x: 0, y: 0}
       brushWidth: 0
       startDelay: 0
-  - id: 02_TombDoor
-    image: {fileID: 21300000, guid: 98fc18988be5b6c408b70b9d99633f8f, type: 3}
-    caption: A cold light shone beneath the hill.
-    duration: 4.2
-    darkInk: 0
-    goldEdge: 0
-    alignRight: 0
-    captionAnchorMin: {x: 0.090625, y: 0.12222222}
-    captionAnchorMax: {x: 0.64270836, y: 0.20370370}
-    captionFontSize: 36
-    navigationTint: {r: 0, g: 0, b: 0, a: 0}
-    pulse:
-      star: {fileID: 0}
-      arc: {fileID: 0}
-      ring: {fileID: 0}
-      center: {x: 0, y: 0}
-      brushWidth: 0
-      startDelay: 0
   captionFont: {fileID: 11400000, guid: 2ecbd0cbc05e9234690750cfda8e6038, type: 2}
   chapterImage: {fileID: 0}
   chapterNumber: 

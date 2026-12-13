@@ -1,4 +1,5 @@
 {
+  "crestGrass": { "x": 18.22, "bottom": 1.372779, "width": 2.25, "brightness": 0.88 },
   "vergeSprite": "09_verge_r05",
   "cameraHeight": 3.6,
   "spawn": {

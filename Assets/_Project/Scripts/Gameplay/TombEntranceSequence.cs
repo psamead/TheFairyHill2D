@@ -41,6 +41,9 @@ namespace TheFairyHills.Gameplay
         private Camera view;
         private ChapterSceneLoader loader;
         private NiamhMotionV8Presentation inspectingRig;
+        private Coroutine inspection;
+        private float glowStart, fadeStart;
+        private bool fadingTracks;
 
         public void Configure(PaintedLayer[] layers, float cameraMidpoint, SpriteRenderer shoeprints, SpriteRenderer glow,
             AudioSource clueSound, CanvasGroup backdrop, Image chapter, TMP_Text label, Vector2 hintPosition, Vector2 observationPosition)
@@ -144,6 +147,7 @@ namespace TheFairyHills.Gameplay
 
         private void LateUpdate()
         {
+            if (trackGlow.enabled) UpdateTrackGlow();
             RefreshHint();
             if (!framed || view == null) return;
             float delta = view.transform.position.x - midpoint;
@@ -158,13 +162,13 @@ namespace TheFairyHills.Gameplay
             }
         }
 
-        public void Inspect(PlayerController2D player, bool tracks)
+        public void Inspect(PlayerController2D player, bool tracks, float markerX)
         {
             if (modal || ChapterPause.Active || !player.IsGrounded || (tracks && !StoneRead)) return;
-            StartCoroutine(InspectRoutine(player, tracks));
+            inspection = StartCoroutine(InspectRoutine(player, tracks, markerX));
         }
 
-        private IEnumerator InspectRoutine(PlayerController2D player, bool tracks)
+        private IEnumerator InspectRoutine(PlayerController2D player, bool tracks, float markerX)
         {
             modal = true;
             FindFirstObjectByType<ChapterHUD>()?.SetPrompt(string.Empty);
@@ -174,39 +178,47 @@ namespace TheFairyHills.Gameplay
                 clue.Play();
             }
             const float observationSeconds = 2.4f;
+            inspectingRig = player.GetComponentInChildren<NiamhMotionV8Presentation>();
+            if (!tracks && inspectingRig != null)
+                inspectingRig.BeginStoneInspection(markerX - player.Body.position.x);
             ChapterHUD.SetLevelPrompt(observation, tracks ? GameState.TracksObservation : GameState.StoneObservation);
             if (tracks)
             {
                 yield return new WaitForSeconds(0.65f);
-                yield return FlashTracks();
-                inspectingRig = player.GetComponentInChildren<NiamhMotionV8Presentation>();
+                glowStart = Time.time;
+                fadingTracks = false;
+                trackGlow.enabled = true;
+                yield return new WaitForSeconds(2f);
                 if (inspectingRig != null) inspectingRig.BeginTrackInspection(observationSeconds);
             }
             yield return new WaitForSeconds(observationSeconds);
-            if (inspectingRig != null) inspectingRig.EndTrackInspection();
-            inspectingRig = null;
-            if (tracks) GameState.Instance.RecordTracks();
+            ClearInspection();
+            if (tracks)
+            {
+                fadeStart = Time.time;
+                fadingTracks = true;
+                GameState.Instance.RecordTracks();
+            }
             else GameState.Instance.RecordStone();
-            ChapterHUD.SetLevelPrompt(observation, string.Empty);
             // A held inspection key must be released before the next action.
             while (Keyboard.current != null && Keyboard.current.eKey.isPressed) yield return null;
+            inspection = null;
             modal = false;
         }
 
-        private IEnumerator FlashTracks()
+        private void UpdateTrackGlow()
         {
-            const float duration = 1f;
-            float start = Time.time;
-            trackGlow.enabled = true;
-            while (Time.time - start < duration)
+            const float fadeSeconds = 0.16f;
+            float elapsed = Time.time - glowStart;
+            float fade = fadingTracks ? 1f - (Time.time - fadeStart) / fadeSeconds : elapsed / fadeSeconds;
+            if (fadingTracks && fade <= 0f)
             {
-                float phase = (Time.time - start) / duration;
-                float pulse = Mathf.Sin(phase * Mathf.PI * 2f);
-                float fade = Mathf.Clamp01(Mathf.Min(phase, 1f - phase) / 0.08f);
-                trackGlow.color = new Color(1f, 1f, 1f, fade * (0.35f + 0.65f * pulse * pulse));
-                yield return null;
+                trackGlow.enabled = false;
+                return;
             }
-            trackGlow.enabled = false;
+            float pulse = Mathf.Sin(elapsed * Mathf.PI);
+            float alpha = Mathf.Clamp01(fade) * (0.35f + 0.65f * pulse * pulse);
+            trackGlow.color = new Color(1f, 1f, 1f, alpha);
         }
 
         public void EnterDoorway()
@@ -247,10 +259,27 @@ namespace TheFairyHills.Gameplay
             curtain.alpha = to;
         }
 
+        private void ClearInspection()
+        {
+            if (inspectingRig != null) inspectingRig.EndInspection();
+            inspectingRig = null;
+            if (observation != null) ChapterHUD.SetLevelPrompt(observation, string.Empty);
+        }
+
+        private void OnDisable()
+        {
+            if (trackGlow != null) trackGlow.enabled = false;
+            fadingTracks = false;
+            if (inspection == null) return;
+            StopCoroutine(inspection);
+            inspection = null;
+            ClearInspection();
+            if (prints != null) prints.enabled = StoneRead;
+            modal = false;
+        }
+
         private void OnDestroy()
         {
-            if (inspectingRig != null) inspectingRig.EndTrackInspection();
-            if (trackGlow != null) trackGlow.enabled = false;
             if (active == this) active = null;
         }
     }

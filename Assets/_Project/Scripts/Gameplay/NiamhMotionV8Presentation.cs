@@ -29,14 +29,16 @@ namespace TheFairyHills.Gameplay
         private SpriteRenderer raisedVisual;
         private Sprite raisedSprite;
         private float raisedRemaining;
-        private bool[] partVisibilityBeforeRaise;
+        private SpriteRenderer stoneVisual;
+        private Sprite angledBack, centeredBack;
+        private bool[] savedPartVisibility;
 
         public bool IsIdle => animator != null && !animator.IsInTransition(0) &&
             animator.GetCurrentAnimatorStateInfo(0).fullPathHash == Idle;
 
         public bool TryShowRaisedCross(float duration)
         {
-            if (!isActiveAndEnabled || parts == null) return false;
+            if (!isActiveAndEnabled || parts == null || (stoneVisual != null && stoneVisual.enabled)) return false;
             if (raisedSprite == null) raisedSprite = Resources.Load<Sprite>("Niamh/CrossRaisedStory");
             if (raisedSprite == null)
             {
@@ -44,31 +46,68 @@ namespace TheFairyHills.Gameplay
                 return false;
             }
             if (raisedVisual == null)
-            {
-                var child = new GameObject("Raised Cross Story Pose");
-                child.transform.SetParent(transform, false);
-                raisedVisual = child.AddComponent<SpriteRenderer>();
-                raisedVisual.sprite = raisedSprite;
-                raisedVisual.sortingOrder = 8;
-                foreach (var part in parts)
-                    if (part != null)
-                    {
-                        raisedVisual.sharedMaterial = part.sharedMaterial;
-                        raisedVisual.sortingLayerID = part.sortingLayerID;
-                        break;
-                    }
-            }
-            if (raisedRemaining <= 0)
-            {
-                partVisibilityBeforeRaise = new bool[parts.Length];
-                for (int i = 0; i < parts.Length; i++)
-                    partVisibilityBeforeRaise[i] = parts[i] != null && parts[i].enabled;
-            }
+                raisedVisual = CreatePose("Raised Cross Story Pose", raisedSprite);
             raisedRemaining = Mathf.Max(raisedRemaining, duration);
-            SetPartsVisible(false);
-            raisedVisual.enabled = true;
-            ApplyFacing();
+            ShowPose(raisedVisual);
             return true;
+        }
+
+        private SpriteRenderer CreatePose(string name, Sprite sprite)
+        {
+            var child = new GameObject(name);
+            child.transform.SetParent(transform, false);
+            var pose = child.AddComponent<SpriteRenderer>();
+            pose.enabled = false;
+            pose.sprite = sprite;
+            pose.sortingOrder = 8;
+            foreach (var part in parts)
+            {
+                if (part == null) continue;
+                pose.sharedMaterial = part.sharedMaterial;
+                pose.sortingLayerID = part.sortingLayerID;
+                break;
+            }
+            return pose;
+        }
+
+        private void ShowPose(SpriteRenderer pose)
+        {
+            if (pose.enabled) return;
+            savedPartVisibility ??= new bool[parts.Length];
+            for (int i = 0; i < parts.Length; i++)
+                savedPartVisibility[i] = parts[i] != null && parts[i].enabled;
+            SetPartsVisible(false);
+            ApplyFacing();
+            pose.enabled = true;
+        }
+
+        private void HidePose(SpriteRenderer pose)
+        {
+            if (pose == null || !pose.enabled) return;
+            pose.enabled = false;
+            for (int i = 0; i < parts.Length; i++)
+                if (parts[i] != null) parts[i].enabled = savedPartVisibility[i];
+            currentState = 0;
+        }
+
+        public void BeginStoneInspection(float offsetToStone)
+        {
+            if (!isActiveAndEnabled || parts == null || raisedRemaining > 0 || inspectingTracks) return;
+            bool centered = Mathf.Abs(offsetToStone) <= 0.25f;
+            if (centered && centeredBack == null)
+                centeredBack = Resources.Load<Sprite>("Niamh/StoneInspectionCenter");
+            if (!centered && angledBack == null)
+                angledBack = Resources.Load<Sprite>("Niamh/StoneInspectionBack");
+            Sprite sprite = centered ? centeredBack : angledBack;
+            if (sprite == null) return;
+            if (stoneVisual == null) stoneVisual = CreatePose("Stone Inspection Back", sprite);
+            stoneVisual.sprite = sprite;
+            // The central cutout has 684 painted rows in a 700-pixel canvas.
+            float paintedHeight = sprite.bounds.size.y * (centered ? 684f / 700f : 1f);
+            stoneVisual.transform.localScale = Vector3.one * (2.1f / (paintedHeight * Mathf.Abs(transform.lossyScale.y)));
+            ShowPose(stoneVisual);
+            bool mirror = !centered && offsetToStone < 0;
+            stoneVisual.flipX = mirror != (transform.lossyScale.x < 0);
         }
 
         // Forward tip of the cross on the authored 350 x 699 pose, measured from its bottom-left.
@@ -83,12 +122,7 @@ namespace TheFairyHills.Gameplay
         public void EndRaisedCross()
         {
             raisedRemaining = 0;
-            if (raisedVisual != null) raisedVisual.enabled = false;
-            if (partVisibilityBeforeRaise != null)
-                for (int i = 0; i < parts.Length && i < partVisibilityBeforeRaise.Length; i++)
-                    if (parts[i] != null) parts[i].enabled = partVisibilityBeforeRaise[i];
-            partVisibilityBeforeRaise = null;
-            currentState = 0;
+            HidePose(raisedVisual);
         }
 
         private void ApplyFacing()
@@ -174,8 +208,9 @@ namespace TheFairyHills.Gameplay
             inspectionParts[3].localRotation *= Quaternion.Euler(0f, 0f, -15f * amount);
         }
 
-        public void EndTrackInspection()
+        public void EndInspection()
         {
+            HidePose(stoneVisual);
             if (!inspectingTracks) return;
             PoseInspection(0f);
             inspectingTracks = false;
@@ -304,7 +339,7 @@ namespace TheFairyHills.Gameplay
 
         private void OnDisable()
         {
-            EndTrackInspection();
+            EndInspection();
             ResetStepScales();
             ClearLandingRenderOffset();
             EndRaisedCross();

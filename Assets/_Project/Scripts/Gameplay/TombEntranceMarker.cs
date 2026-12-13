@@ -7,7 +7,7 @@ namespace TheFairyHills.Gameplay
         public enum Kind { Stone, Tracks, Doorway }
         [SerializeField] private Kind kind;
         [SerializeField] private TombEntranceSequence sequence;
-        public override bool CanInteract => base.CanInteract && kind != Kind.Doorway &&
+        public override bool CanInteract => base.CanInteract && sequence.isActiveAndEnabled && kind != Kind.Doorway &&
             (kind != Kind.Tracks || sequence.StoneRead) && !TombEntranceSequence.BlocksGameplay;
 
         public void Configure(Kind role, TombEntranceSequence owner)
@@ -19,7 +19,7 @@ namespace TheFairyHills.Gameplay
 
         public override void Interact(PlayerController2D player)
         {
-            if (CanInteract) sequence.Inspect(player, kind == Kind.Tracks);
+            if (CanInteract) sequence.Inspect(player, kind == Kind.Tracks, transform.position.x);
         }
 
         private void OnTriggerEnter2D(Collider2D other)

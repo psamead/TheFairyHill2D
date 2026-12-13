@@ -31,6 +31,7 @@ namespace TheFairyHills.Editor
             public Layer[] layersBackToFront;
         }
         [Serializable] private class Pickup { public string id; public float x, y; }
+        [Serializable] private class GrassPlacement { public float x, bottom, width, brightness; }
         [Serializable] private class Layout
         {
             public Vector2 spawn, stone, tracks, threshold, hintAnchor, observationAnchor;
@@ -38,6 +39,7 @@ namespace TheFairyHills.Editor
             public Vector2[] floor;
             public Pickup[] shamrocks;
             public string vergeSprite;
+            public GrassPlacement crestGrass;
         }
 
         [MenuItem("Fairy Hills/Chapter II/Rebuild Tomb Entrance from Layout")]
@@ -82,6 +84,7 @@ namespace TheFairyHills.Editor
                     layers.Add(new TombEntranceSequence.PaintedLayer { renderer = renderer, travel = layer.p });
                     if (name == "10_shoeprints") prints = renderer;
                 }
+                AddCrestGrass(art.transform.Find("05_crest"), layout.crestGrass);
                 var ids = new HashSet<string>();
                 foreach (var point in layout.shamrocks ?? Array.Empty<Pickup>())
                 {
@@ -123,6 +126,18 @@ namespace TheFairyHills.Editor
             EditorBuildSettings.scenes = entries.ToArray();
         }
 
+        private static void AddCrestGrass(Transform crest, GrassPlacement placement)
+        {
+            var sprite = Import("S2_L3_verge_r01_B", 100, 64);
+            var grass = Child("Crest grass", crest, Vector2.zero).AddComponent<SpriteRenderer>();
+            grass.sprite = sprite;
+            float scale = placement.width / sprite.bounds.size.x;
+            grass.transform.localScale = Vector3.one * scale;
+            grass.transform.position = new Vector3(placement.x, placement.bottom - sprite.bounds.min.y * scale, -0.01f);
+            grass.sortingOrder = -94; // In front of the earth bank, behind the road and verge.
+            grass.color = new Color(placement.brightness, placement.brightness, placement.brightness, 1f);
+        }
+
         private static void ConfigureMusicImport(string path)
         {
             var importer = (AudioImporter)AssetImporter.GetAtPath(path);
@@ -134,7 +149,7 @@ namespace TheFairyHills.Editor
             importer.SaveAndReimport();
         }
 
-        private static Sprite Import(string name, int ppu)
+        private static Sprite Import(string name, int ppu, int maxSize = 4096)
         {
             string path = Art + name + ".png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -146,7 +161,7 @@ namespace TheFairyHills.Editor
             settings.spriteMeshType = SpriteMeshType.FullRect;
             settings.spritePixelsPerUnit = ppu;
             importer.SetTextureSettings(settings);
-            importer.maxTextureSize = 4096;
+            importer.maxTextureSize = maxSize;
             importer.mipmapEnabled = false;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
