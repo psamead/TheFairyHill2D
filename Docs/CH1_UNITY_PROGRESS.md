@@ -260,3 +260,7 @@ The [Play Mode review](Walk_240_Rotating_White_Cross_Review.md) records the 2.40
 ## 2026-12-14 · Chapter II continuation
 
 The workstation accepted the first corridor section brief. The Git-only baseline matching origin/main is e2b8e22834536600642fa680988d4106414e8597. Existing unrelated local edits and evidence are preserved. [Threshold R02](S3_Threshold_Video_R02.md) passed the original exit review. [Corridor R01](S3_Corridor_Section1_R01.md) is integrated locally, compiled, and exercised in the open Editor through all three threshold routes and a fresh adventure. The two-screen route uses the original player and jump. Owner visual and audio review remains pending. The new work has not been pushed.
+
+## 2026-12-15 · Chapter II corridor review
+
+[Playtest R03 and silver hairpin R02](S3_Corridor_Playtest_R03.md) supersede the R01 door, handheld light and wood prototype. The combined brief is implemented and recorded locally through a175722. The original Editor completed natural and manual S2 routes, both supports, satchel and a fresh start. Story pages were checked at 720p and 1080p. The owner still needs to assess the look, sound and feel. No push or player build.

@@ -1,5 +1,7 @@
 # The Fairy Hills Unity project context
 
+**15 December 2026 · S3 section 1 R03 received and implemented locally.** This result supersedes the pending R03 and hairpin R02 entries below. [Review and route evidence](../S3_Corridor_Playtest_R03.md) cover the two interleaved pages, chest pulse, five fire points, hidden supports, silver hairpin and Relics. Starting commit e2b8e22, implementation through a175722. The Editor compiled, completed the S2 route to menu, and verified the new-adventure reset. Two Account API warnings and zero Console errors. No Git or LFS push. Preserve the existing Core and menu work. Owner visual and audio review remains pending.
+
 Checked 2026-11-14 from the network checkout. This technical snapshot supports the entry point for the project owner, students, production and layout designers, and current or future agents at the Unity repository root `AGENTS.md`. It does not claim a current Play Mode review; recheck time-sensitive facts before work.
 
 ## Project and source of truth
