@@ -73,8 +73,52 @@ namespace TheFairyHills.Gameplay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSession() => sequenceBlocksGameplay = false;
 
+        // Interleaved pages use the opening layout. The level owns the input lock.
+        public CanvasGroup interleavedPages;
+        public bool PageSkipped { get; private set; }
+
+        internal IEnumerator PresentPage(int index)
+        {
+            var frame = data.frames[index];
+            CurrentIndex = index;
+            picture.sprite = frame.image;
+            FitStoryPicture();
+            ApplyPageText();
+            caption.alignment = TextAlignmentOptions.Center;
+            PageSkipped = false;
+            bool armed = !NavigationHeld();
+            float fade = data.fadeDuration;
+            float end = frame.duration + fade;
+            for (PageElapsed = 0; PageElapsed < end + fade; PageElapsed += Time.deltaTime)
+            {
+                if (!NavigationHeld()) armed = true;
+                var kb = Keyboard.current;
+                if (kb != null && kb.escapeKey.wasPressedThisFrame)
+                {
+                    PageSkipped = true;
+                    break;
+                }
+                if (armed && kb != null && kb.anyKey.wasPressedThisFrame && PageElapsed < end)
+                {
+                    end = PageElapsed;
+                    armed = false;
+                }
+                float visible = Mathf.Min(PageElapsed, end + fade - PageElapsed);
+                interleavedPages.alpha = Mathf.SmoothStep(0, 1, visible / fade);
+                yield return null;
+            }
+            interleavedPages.alpha = 0;
+            CompletionCount++;
+        }
+
         private void Awake()
         {
+            if (interleavedPages)
+            {
+                ApplyStorybookLayout();
+                interleavedPages.alpha = 0;
+                return;
+            }
             awaitingLevel = data != null && data.levelEntry;
             sequenceBlocksGameplay = true;
             if (storybookLayout) ApplyStorybookLayout();
@@ -109,6 +153,18 @@ namespace TheFairyHills.Gameplay
 
         private IEnumerator Start()
         {
+            if (interleavedPages)
+            {
+                if (SceneManager.sceneCount == 1)
+                {
+                    for (int i = 0; i < data.frames.Length; i++)
+                    {
+                        yield return PresentPage(i);
+                        if (PageSkipped) break;
+                    }
+                }
+                yield break;
+            }
             if (data == null || data.frames == null || data.frames.Length == 0)
             {
                 Debug.LogError("Opening sequence has no frames.", this);
@@ -173,7 +229,7 @@ namespace TheFairyHills.Gameplay
 
         private void Update()
         {
-            if (awaitingLevel || IsLoading || Time.timeScale <= 0) return;
+            if (interleavedPages || awaitingLevel || IsLoading || Time.timeScale <= 0) return;
             double now = TimelineTime;
             if (waitingForOpening)
             {
@@ -591,12 +647,14 @@ namespace TheFairyHills.Gameplay
             if (captionMaterial != null) Destroy(captionMaterial);
             if (goldEdgeMaterial != null) Destroy(goldEdgeMaterial);
             if (tintedHintMaterial != null) Destroy(tintedHintMaterial);
+            if (interleavedPages) return;
             sequenceBlocksGameplay = false;
             if (hiddenHud != null) hiddenHud.gameObject.SetActive(true);
         }
 
         private void OnDisable()
         {
+            if (interleavedPages) return;
             sequenceBlocksGameplay = false;
             if (hiddenHud != null) hiddenHud.gameObject.SetActive(true);
             if (blackFade != null) blackFade.alpha = 0;

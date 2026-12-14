@@ -12,6 +12,8 @@ namespace TheFairyHills.Gameplay
         [SerializeField] private RectTransform underline, triskele;
         [SerializeField] private GameObject[] relicContents;
         [SerializeField] private Color selectedColor, inactiveColor;
+        [SerializeField] private Sprite hairpin;
+        private GameObject crossRow, pinRow;
         private bool showingNote;
         private Vector2 relicUnderline, relicMarker;
 
@@ -33,10 +35,32 @@ namespace TheFairyHills.Gameplay
             Refresh();
         }
 
+        private GameObject RelicRow(TMP_Text template, Sprite icon, string title, string detail)
+        {
+            var row = Instantiate(template.transform.parent.gameObject, template.transform.parent.parent, false);
+            row.name = title;
+            var image = row.transform.Find("Illustration").GetComponent<Image>();
+            image.sprite = icon;
+            image.preserveAspect = true;
+            row.GetComponentInChildren<TMP_Text>(true).text =
+                "<size=115%><color=#F3D791>" + title + "</color></size>\n" + detail;
+            return row;
+        }
+
         public void Refresh()
         {
-            foreach (GameObject item in relicContents) item.SetActive(!showingNote);
             var progress = GameState.Instance;
+            bool pair = progress && progress.HasHairpin && hairpin;
+            if (pair && !pinRow)
+            {
+                var panel = stoneCaption.transform.parent.parent;
+                var cross = panel.Find("Celtic pocket/Broken cord icon").GetComponent<Image>();
+                crossRow = RelicRow(stoneCaption, cross.sprite, "Iron Cross", panel.Find("Description").GetComponent<TMP_Text>().text);
+                pinRow = RelicRow(tracksCaption, hairpin, "Silver Hairpin", "One petal was always shorter.");
+            }
+            if (pinRow) pinRow.SetActive(pair && !showingNote);
+            if (crossRow) crossRow.SetActive(pair && !showingNote);
+            foreach (GameObject item in relicContents) item.SetActive(!showingNote && !pair);
             bool stone = showingNote && progress != null && progress.StoneRead;
             bool tracks = showingNote && progress != null && progress.TracksExamined;
             entries.gameObject.SetActive(showingNote && !stone);

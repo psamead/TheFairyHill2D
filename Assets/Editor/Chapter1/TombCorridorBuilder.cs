@@ -15,11 +15,13 @@ namespace TheFairyHills.Editor
     public static class TombCorridorBuilder
     {
         private const string ScenePath = "Assets/Scenes/" + TombCorridorSequence.SceneName + ".unity";
+        private const string StoryPath = "Assets/Scenes/" + TombCorridorSequence.StoryName + ".unity";
+        private const string StoryArt = "Assets/_Project/Art/Storyboards/S3_Corridor/";
         private const string Art = "Assets/_Project/Art/Backgrounds/S3_TombCorridor/";
         private const string Materials = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/";
         [Serializable] private class Layout
         {
-            public float entry = 2.7f, hairpin = 23.8f, exit = 37.6f;
+            public float fireHeight = 1.78f, entry = 2.7f, hairpin = 23.8f, exit = 37.6f;
             public float[] fires = null;
             public Vector4[] course = null; // left, right, left height, right height
         }
@@ -27,18 +29,21 @@ namespace TheFairyHills.Editor
         [MenuItem("Fairy Hills/Chapter II/Rebuild Tomb Corridor from Layout")]
         public static void Build()
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || SceneManager.GetSceneByPath(ScenePath).isLoaded)
+            if (EditorApplication.isPlayingOrWillChangePlaymode || SceneManager.GetSceneByPath(ScenePath).isLoaded ||
+                SceneManager.GetSceneByPath(StoryPath).isLoaded)
                 throw new InvalidOperationException("Close the corridor and exit Play Mode before rebuilding.");
             var layout = JsonUtility.FromJson<Layout>(File.ReadAllText("Assets/_Project/Data/Layouts/S3_TombCorridor_layout_r01.json"));
-            foreach (string file in Directory.GetFiles(Art, "*.png"))
+            foreach (string file in Directory.GetFiles(Art, "*.png").Concat(Directory.GetFiles(StoryArt, "*.png")))
             {
                 var importer = (TextureImporter)AssetImporter.GetAtPath(file);
-                if (importer.spriteImportMode == SpriteImportMode.Single && importer.maxTextureSize == 4096 &&
+                bool wisp = Path.GetFileName(file).StartsWith("Wisp");
+                if (!wisp && importer.spriteImportMode == SpriteImportMode.Single && importer.maxTextureSize == 4096 &&
                     importer.textureCompression == TextureImporterCompression.CompressedHQ) continue;
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
                 var settings = new TextureImporterSettings();
                 importer.ReadTextureSettings(settings);
+                if (wisp) settings.spriteAlignment = (int)SpriteAlignment.BottomCenter;
                 settings.spriteMeshType = SpriteMeshType.FullRect;
                 settings.spriteGenerateFallbackPhysicsShape = false;
                 importer.SetTextureSettings(settings);
@@ -48,6 +53,7 @@ namespace TheFairyHills.Editor
                 importer.textureCompression = TextureImporterCompression.CompressedHQ;
                 importer.SaveAndReimport();
             }
+            BuildStory();
             var previous = SceneManager.GetActiveScene();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
@@ -75,7 +81,90 @@ namespace TheFairyHills.Editor
             var entry = entries.Find(item => item.path == ScenePath);
             if (entry == null) entries.Add(new EditorBuildSettingsScene(ScenePath, true));
             else entry.enabled = true;
+            var story = entries.Find(item => item.path == StoryPath);
+            if (story == null) entries.Add(new EditorBuildSettingsScene(StoryPath, true));
+            else story.enabled = true;
             EditorBuildSettings.scenes = entries.ToArray();
+        }
+
+        private static void BuildStory()
+        {
+            const string assetPath = "Assets/_Project/Data/Storyboards/S3_CorridorStory.asset";
+            var data = AssetDatabase.LoadAssetAtPath<OpeningSequenceData>(assetPath);
+            if (!data)
+            {
+                data = ScriptableObject.CreateInstance<OpeningSequenceData>();
+                AssetDatabase.CreateAsset(data, assetPath);
+            }
+            data.captionFont = Asset<TMP_FontAsset>("Assets/_Project/Fonts/Fondamento SDF.asset");
+            data.fadeDuration = .4f;
+            data.nextScene = "";
+            data.frames = new[] {
+                Page("S3_01_SealedDoor_U1_R02", "The stone sealed the way back."),
+                Page("S3_02_BlueFire_U4_R02", "Then the stones lit up.")
+            };
+            EditorUtility.SetDirty(data);
+            AssetDatabase.SaveAssetIfDirty(data);
+            Scene previous = SceneManager.GetActiveScene();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            SceneManager.SetActiveScene(scene);
+            try
+            {
+                var root = new GameObject("Corridor pages", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+                var canvas = root.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = 1200;
+                var scaler = root.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920, 1080);
+                scaler.matchWidthOrHeight = .5f;
+                var player = root.AddComponent<OpeningSequencePlayer>();
+                player.data = data;
+                player.interleavedPages = root.AddComponent<CanvasGroup>();
+                player.interleavedPages.blocksRaycasts = false;
+                player.picture = Rect(root.transform, "Artwork").gameObject.AddComponent<Image>();
+                player.picture.sprite = data.frames[0].image;
+                player.captionGroup = Rect(root.transform, "Reading").gameObject.AddComponent<CanvasGroup>();
+                player.caption = Label(player.captionGroup.transform, "Caption", 42, 0);
+                player.pageLabel = Label(player.captionGroup.transform, "Navigation", 20, 0);
+                player.caption.fontSharedMaterial = player.pageLabel.fontSharedMaterial = data.captionFont.material;
+                if (!EditorSceneManager.SaveScene(scene, StoryPath)) throw new IOException(StoryPath);
+            }
+            finally
+            {
+                SceneManager.SetActiveScene(previous);
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        private static OpeningSequenceData.Frame Page(string id, string caption) => new OpeningSequenceData.Frame
+        {
+            id = id, image = Asset<Sprite>(StoryArt + id + ".png"), caption = caption,
+            duration = 4, captionFontSize = 42,
+            captionAnchorMin = new Vector2(850f / 1920, 812f / 1080),
+            captionAnchorMax = new Vector2(1770f / 1920, 932f / 1080)
+        };
+
+        private static void Fissure(TombCorridorSequence s, Transform road, Vector4 span, float lip)
+        {
+            bool deep = span.z < -1;
+            string file = deep ? "Deep" : "Shallow";
+            float height = deep ? 2.87f : 1.05f;
+            float width = deep ? 1.25f : .73f;
+            // Let the fractured edges overhang the old vertical cuts without changing the jump.
+            Paint(road, file + "West", span.x - width * .31f, lip - height * .475f, width, height, -37, true);
+            Paint(road, file + "East", span.y + width * .32f, lip - height * .475f, width, height, -37, true);
+        }
+
+        private static Image Centered(Transform parent, string file, float width, float height)
+        {
+            var rect = Rect(parent, file);
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
+            rect.sizeDelta = new Vector2(width, height);
+            var image = rect.gameObject.AddComponent<Image>();
+            image.sprite = Asset<Sprite>(file.StartsWith("Assets/") ? file : Art + file + ".png");
+            image.raycastTarget = false;
+            return image;
         }
 
         private static T Asset<T>(string path) where T : UnityEngine.Object =>
@@ -123,6 +212,7 @@ namespace TheFairyHills.Editor
             Paint(road, "Road0", 9.6f, -1, 19.2f, 3.4f, -45, true);
             Paint(road, "Road1", 28.8f, -1, 19.2f, 3.4f, -45, true);
             Node(road, "Sealed boundary", 1.35f, 3).gameObject.AddComponent<BoxCollider2D>().size = new Vector2(.3f, 9);
+            var rims = new System.Collections.Generic.List<SpriteRenderer>();
             foreach (var p in layout.course)
             {
                 var slab = Node(road, "Stone " + p.x).gameObject;
@@ -130,11 +220,17 @@ namespace TheFairyHills.Editor
                 shape.points = new[] { new Vector2(p.x,p.z), new Vector2(p.y,p.w), new Vector2(p.y,-4), new Vector2(p.x,-4) };
                 slab.AddComponent<WalkableContour2D>();
                 slab.AddComponent<GroundSurface2D>().surface = GroundMaterial.Stone;
+                if (p.z <= -.45f) Fissure(s, road, p, layout.course.First(a => a.y == p.x).w);
                 if (p.z >= -1) continue;
+                float width = p.y - p.x;
+                var visual = Paint(road, "StoneRim", (p.x + p.y) * .5f, p.z - width * .082f, width, width * .172f, -5);
+                visual.enabled = false;
+                rims.Add(visual);
                 for (int j = 1; j <= 4; j++)
                     Paint(slab.transform, "Glow", Mathf.Lerp(p.x, p.y, j / 5f), p.z + .04f, .095f, .095f, -11,
                         false, new Color(.54f, .82f, 1, .53f));
             }
+            s.rims = rims.ToArray();
         }
 
         private static void Opening(TombCorridorSequence s)
@@ -177,26 +273,29 @@ namespace TheFairyHills.Editor
                 float x = layout.fires[i];
                 Vector4 span = layout.course.First(p => x < p.y);
                 float y = Mathf.Lerp(span.z, span.w, Mathf.InverseLerp(span.x, span.y, x));
-                var light = Light(fx, "Fire " + (i + 1), x, y + 1.28f, 4.6f);
+                var light = Light(fx, "Fire " + (i + 1), x, y + layout.fireHeight, 4.6f);
                 s.lights.fires[i] = light;
                 var plume = Node(light.transform, "Plume");
                 Paint(plume, "Glow", 0, 0, 1.64f, 1.8f, -12, false, blue);
-                Paint(plume, "Wisp", 0, .12f, .52f, .85f, -11, false, blue);
-                Paint(plume, "Wisp", .05f, .04f, .25f, .51f, -10);
-                Paint(plume, "Wisp", -.12f, 0, .16f, .43f, -10, false, blue);
+                var animation = plume.gameObject.AddComponent<S3FloatingFire>();
+                animation.shapes = new[] { "Wisp", "WispB", "WispC" }.Select(f => Asset<Sprite>(Art + f + ".png")).ToArray();
+                animation.flame = Paint(plume, "Wisp", 0, -.29f, .49f, .86f, -11, false, blue);
+                animation.next = Paint(plume, "WispB", 0, -.29f, .49f, .86f, -11, false, blue);
+                Paint(plume, "Wisp", 0, -.27f, .22f, .5f, -10);
                 for (int j = 0; j < 4; j++)
                     Paint(Node(light.transform, "Spark"), "Glow", 0, 0, .092f, .135f, -9, false, blue);
             }
             s.iron = Node(fx, "Broken cord");
-            Paint(s.iron, "Assets/_Project/Art/Backgrounds/S1b_ForestPath/props/F_prop_cross_v2.png", 0, 0, .32f, .27f, 55);
+            Paint(s.iron, "Glow", 0, 0, .59f, .59f, 54, false, blue);
+            Paint(s.iron, "Assets/_Project/Art/UI/IronCross_BrokenCord.png", 0, 0, .195f, .21f, 55);
+            Paint(s.iron, "Glow", 0, 0, .22f, .22f, 56);
             s.lights.cross = Light(s.iron, "Iron response", 0, 0, 3.2f);
-            s.landing = Node(fx, "Footfall");
-            Paint(s.landing, "Glow", 0, 0, 1.6f, .36f, 43, false, blue);
-            s.hairpin = Paint(s.transform, "Hairpin", layout.hairpin, -.262f, .71f, .355f, 6).transform;
-            s.glint = Node(s.hairpin, "Petal flash", 2.6f, .68f);
-            Paint(s.glint, "Glow", 0, 0, 16, 16, 4, false, warm);
-            Paint(s.glint, "Glow", 0, 0, 2, 9, 7);
-            Paint(s.glint, "Glow", 0, 0, 9, 2, 7);
+            s.hairpin = Paint(s.transform, "Hairpin", layout.hairpin, -.191f, .99f, .495f, 6).transform;
+            s.glint = Node(s.hairpin, "Petal flash", 2.69f, .9f);
+            Paint(s.glint, "Glow", 0, 0, 13, 13, 4, false, warm);
+            Paint(s.glint, "Glow", 0, 0, 1.35f, 12, 7, false, warm);
+            Paint(s.glint, "Glow", 0, 0, 12, 1.35f, 7, false, warm);
+            Paint(s.glint, "Glow", 0, 0, 2.9f, 2.9f, 8);
             s.effects = fx.gameObject.AddComponent<AudioSource>();
             s.effects.playOnAwake = false;
             const string audio = "Assets/_Project/Audio/";
@@ -232,6 +331,18 @@ namespace TheFairyHills.Editor
             s.picture.preserveAspect = true;
             s.picture.enabled = false;
             s.duo = Asset<Sprite>("Assets/_Project/Art/Storyboards/Opening_Five_Scenes/OP03_U1_duo_layout_v6.png");
+            s.memoryFrame = Centered(black, "Assets/_Project/Art/UI/HUD/UI_frame_thin.png", 990, 538);
+            s.memoryFrame.type = Image.Type.Sliced;
+            s.memoryFrame.enabled = false;
+            var pulse = Rect(canvas.transform, "Chest pulse");
+            pulse.anchorMin = pulse.anchorMax = new Vector2(.5f, .5f);
+            pulse.sizeDelta = Vector2.zero;
+            s.pulse = pulse.gameObject.AddComponent<CanvasGroup>();
+            s.pulseCore = Centered(pulse, "Glow", 330, 330);
+            s.pulseCore.color = new Color(.55f,.9f,1);
+            Centered(pulse, "Glow", 66, 66);
+            s.pulseRing = Centered(pulse, "PulseRing", 895, 895);
+            pulse.gameObject.SetActive(false);
             s.caption = Label(black, "Caption", 44, -378);
             s.navigation = Label(black, "Navigation", 23, -498);
             s.navigation.text = "ANY KEY — NEXT · ESC — SKIP";

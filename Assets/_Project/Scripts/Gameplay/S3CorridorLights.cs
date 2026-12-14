@@ -19,6 +19,7 @@ namespace TheFairyHills.Gameplay
         public Light2D entrance;
         public float Daylight { get; private set; }
         public float Age => age;
+        public float ChestGlow { get; set; }
         private Color[] original;
         private float seep, age;
         private bool lit;
@@ -65,6 +66,11 @@ namespace TheFairyHills.Gameplay
             age = 0f;
         }
 
+        public void FinishIgnition()
+        {
+            age = Mathf.Max(age, (fires.Length - 1) * .28f + .34f);
+        }
+
         private static float Ease(float t) => Mathf.SmoothStep(0f, 1f, t);
 
         private static void SetLight(Light2D source, float intensity)
@@ -94,10 +100,8 @@ namespace TheFairyHills.Gameplay
                 tint.a *= daylight;
                 warmRays[i].color = tint;
             }
-            float flash = (age - 0.58f) / 0.18f;
-            float breathe = 0.84f + 0.04f * Mathf.Sin(age * 2f * Mathf.PI / 3f);
-            SetLight(cross, crossPeak * Ease((age - 0.35f) / 0.32f)
-                * (breathe + 0.12f * Mathf.Exp(-flash * flash)));
+            float breathe = 1 + .055f * Mathf.Sin(Time.time * 2f * Mathf.PI / 3f);
+            SetLight(cross, crossPeak * ChestGlow * breathe);
             for (int i = 0; i < fires.Length; i++)
             {
                 float pulse = 0.92f + 0.05f * Mathf.Sin(age * 5.3f + i * 2f)

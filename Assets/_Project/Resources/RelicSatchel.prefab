@@ -3429,6 +3429,7 @@ MonoBehaviour:
   tracksCaption: {fileID: 755876354166879282}
   underline: {fileID: 1633221825805417546}
   triskele: {fileID: 1294373627582905279}
+  hairpin: {fileID: 21300000, guid: 8acce2c2fd524db43b90093b5d26cc8e, type: 3}
   relicContents:
   - {fileID: 5642379165912559523}
   - {fileID: 7891538365817542}
