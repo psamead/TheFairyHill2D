@@ -22,7 +22,7 @@ namespace TheFairyHills.Gameplay
         public bool FreeExploration => !loading && activeBootstrap != null && activeBootstrap.IsReady &&
             activeBootstrap.gameObject.scene == SceneManager.GetActiveScene() &&
             (currentLevel.name == "Ch1_S1_Village" || currentLevel.name == "Ch1_S1b_ForestPath" ||
-             currentLevel.name == TombEntranceSequence.SceneName);
+             currentLevel.name == TombEntranceSequence.SceneName || currentLevel.name == TombCorridorSequence.SceneName);
 
         public bool ReadyToReveal(LevelBootstrap level) => FreeExploration && activeBootstrap == level &&
             player != null && player.StandingForEntry && player.GroundCollider.gameObject.scene == currentLevel &&
@@ -73,7 +73,7 @@ namespace TheFairyHills.Gameplay
             playerLight.intensity = PlayerLightIntensity * fade * breathe;
         }
 
-        public void LoadLevel(string sceneName, string spawnId = "Spawn_Start")
+        public void LoadLevel(string sceneName, string spawnId = "Spawn_Start", OpeningSequencePlayer threshold = null)
         {
             if (loading) return;
             if (!Application.CanStreamedLevelBeLoaded(sceneName))
@@ -82,7 +82,7 @@ namespace TheFairyHills.Gameplay
                 if (hud != null) hud.ShowMessage($"Scene unavailable: {sceneName}", 3f);
                 return;
             }
-            StartCoroutine(LoadLevelRoutine(sceneName, spawnId));
+            StartCoroutine(LoadLevelRoutine(sceneName, spawnId, threshold));
         }
 
         public void ReturnToMenu()
@@ -116,7 +116,7 @@ namespace TheFairyHills.Gameplay
                 StartCoroutine(AttachRoutine(level, "Spawn_Start"));
         }
 
-        private IEnumerator LoadLevelRoutine(string sceneName, string spawnId)
+        private IEnumerator LoadLevelRoutine(string sceneName, string spawnId, OpeningSequencePlayer threshold)
         {
             BeginTransition();
             CanvasGroup forestCurtain = null;
@@ -155,6 +155,11 @@ namespace TheFairyHills.Gameplay
                     while (unload != null && !unload.isDone) yield return null;
                 }
                 currentLevel = next;
+                if (threshold != null)
+                {
+                    threshold.HandOffToCorridor(FindInScene<TombCorridorSequence>(next));
+                    yield return SceneManager.UnloadSceneAsync(threshold.gameObject.scene);
+                }
                 if (entry != null)
                 {
                     while (activeBootstrap != null && !activeBootstrap.IsReady) yield return null;

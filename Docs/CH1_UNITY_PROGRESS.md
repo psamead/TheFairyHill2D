@@ -256,3 +256,7 @@ The [active village layout](../Assets/_Project/Data/Layouts/S1_Village_layout_v3
 ## 2026-11-30 walk speed and rotating white cross
 
 The [Play Mode review](Walk_240_Rotating_White_Cross_Review.md) records the 2.40 walk, tall-wall landing and edge check, and synchronized impact glint. Owner review is pending.
+
+## 2026-12-14 · Chapter II continuation
+
+The workstation accepted the first corridor section brief. The Git-only baseline matching origin/main is e2b8e22834536600642fa680988d4106414e8597. Existing unrelated local edits and evidence are preserved. [Threshold R02](S3_Threshold_Video_R02.md) passed the original exit review. [Corridor R01](S3_Corridor_Section1_R01.md) is integrated locally, compiled, and exercised in the open Editor through all three threshold routes and a fresh adventure. The two-screen route uses the original player and jump. Owner visual and audio review remains pending. The new work has not been pushed.

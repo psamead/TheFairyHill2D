@@ -61,7 +61,7 @@ namespace TheFairyHills.Editor
                 var level = new GameObject("Tomb Entrance");
                 level.AddComponent<LevelBootstrap>();
                 var info = level.AddComponent<LevelInfo>();
-                info.Configure("Tomb Entrance", composition.routeLengthUnits, "MainMenu", Color.white, 1f, false);
+                info.Configure("Tomb Entrance", composition.routeLengthUnits, TombCorridorSequence.SceneName, Color.white, 1f, false);
                 info.SetCameraHeight(layout.cameraHeight);
                 var sequence = level.AddComponent<TombEntranceSequence>();
                 var art = Child("Painted landscape", level.transform, new Vector2(midpoint, layout.cameraHeight));

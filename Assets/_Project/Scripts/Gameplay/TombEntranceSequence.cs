@@ -239,14 +239,7 @@ namespace TheFairyHills.Gameplay
             Scene storyScene = SceneManager.GetSceneByName(storyName);
             var story = storyScene.GetRootGameObjects()[0].GetComponent<OpeningSequencePlayer>();
             while (!story.ReadyForLevelChange) yield return null;
-            yield return SceneManager.UnloadSceneAsync(storyScene);
-            var panel = (RectTransform)caption.transform.parent;
-            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.5f);
-            panel.GetComponent<Image>().enabled = false;
-            SetCaption(KeyHintUnderlines.Format("Beyond the threshold\n\nEnd of this preview\nPress E to return to the Main Menu"));
-            do { yield return null; } while (OpeningSequencePlayer.NavigationHeld());
-            while (Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame) yield return null;
-            loader.ReturnToMenu();
+            loader.LoadLevel(GetComponent<LevelInfo>().NextLevelScene, threshold: story);
         }
 
         private IEnumerator Fade(float from, float to, float duration)

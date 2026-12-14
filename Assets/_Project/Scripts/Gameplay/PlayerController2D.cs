@@ -74,6 +74,10 @@ namespace TheFairyHills.Gameplay
         public Vector2 GroundPoint { get; private set; }
         public event System.Action Jumped;
         public bool FacingLeft => playerVisual != null && playerVisual.flipX;
+        internal void FaceLeft(bool left)
+        {
+            if (playerVisual != null) playerVisual.flipX = left;
+        }
         public float WalkSpeed => walkSpeed;
         public float RunSpeed => runSpeed;
 

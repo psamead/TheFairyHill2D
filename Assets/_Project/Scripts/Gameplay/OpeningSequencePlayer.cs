@@ -25,7 +25,7 @@ namespace TheFairyHills.Gameplay
         public Camera storyCamera;
         public AudioListener storyListener;
         public EventSystem storyEvents;
-        public static bool BlocksGameplay => sequenceBlocksGameplay || MenuEntryFade.BlocksGameplay || TombEntranceSequence.BlocksGameplay;
+        public static bool BlocksGameplay => sequenceBlocksGameplay || MenuEntryFade.BlocksGameplay || TombEntranceSequence.BlocksGameplay || TombCorridorSequence.BlocksGameplay;
         private static bool sequenceBlocksGameplay;
         public int CurrentIndex { get; private set; }
         public bool IsChapterCard { get; private set; }
@@ -94,6 +94,19 @@ namespace TheFairyHills.Gameplay
             previousPicture.enabled = false;
         }
 
+        // The threshold can hand the running DSP voice to the next scene, independently of its Canvas.
+        private bool carryMusic;
+        internal void HandOffToCorridor(TombCorridorSequence destination)
+        {
+            hiddenHud = null; // The door reveal owns the HUD until input resumes.
+            if (!carryMusic) return;
+            music.transform.SetParent(null);
+            SceneManager.MoveGameObjectToScene(music.gameObject, destination.gameObject.scene);
+            destination.Music = music;
+            music.volume = data.musicVolume;
+            music = null;
+        }
+
         private IEnumerator Start()
         {
             if (data == null || data.frames == null || data.frames.Length == 0)
@@ -106,6 +119,15 @@ namespace TheFairyHills.Gameplay
             if (openingVideo != null)
             {
                 awaitingLevel = true;
+                carryMusic = SceneManager.GetSceneByName(TombEntranceSequence.SceneName).isLoaded && music != null;
+                if (carryMusic)
+                {
+                    var voice = new GameObject("Level Music").AddComponent<AudioSource>();
+                    voice.transform.SetParent(transform, false);
+                    voice.playOnAwake = false;
+                    voice.outputAudioMixerGroup = music.outputAudioMixerGroup;
+                    music = voice;
+                }
                 // Keep the screen black until the decoder has actually delivered a picture.
                 openingVideo.Play();
                 double deadline = Time.realtimeSinceStartupAsDouble + 10;
@@ -445,11 +467,11 @@ namespace TheFairyHills.Gameplay
             {
                 float u = t / data.fadeDuration;
                 blackFade.alpha = u;
-                if (music != null) music.volume = initialVolume * (1 - u);
+                if (!carryMusic && music != null) music.volume = initialVolume * (1 - u);
                 yield return null;
             }
             blackFade.alpha = 1;
-            if (music != null) music.Stop();
+            if (!carryMusic && music != null) music.Stop();
             if (BeforeLevelChange)
             {
                 ReadyForLevelChange = true;

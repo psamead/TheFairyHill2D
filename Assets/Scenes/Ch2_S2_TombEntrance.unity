@@ -1840,7 +1840,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TheFairyHills.Gameplay.LevelInfo
   levelName: Tomb Entrance
   levelLength: 38.4
-  nextLevelScene: MainMenu
+  nextLevelScene: Ch2_S3_TombCorridor
   ambientColor: {r: 1, g: 1, b: 1, a: 1}
   ambientIntensity: 1
   playerLight: 0
