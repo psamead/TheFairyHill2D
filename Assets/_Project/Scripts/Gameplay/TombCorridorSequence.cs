@@ -256,7 +256,7 @@ namespace TheFairyHills.Gameplay
             if (!player) return;
             float t = Time.time;
             wall.position = Vector3.right * ((view.transform.position.x - 9.6f) * .5f);
-            iron.position = rig ? rig.ChestCrossPosition : player.transform.position + Vector3.up * 1.22f;
+            iron.position = rig ? rig.CollarPosition : player.transform.position + Vector3.up * 1.22f;
             iron.localScale = lights.ChestGlow > 0 ? Vector3.one : Vector3.zero;
             if (pulse.gameObject.activeSelf)
             {

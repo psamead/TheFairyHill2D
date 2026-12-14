@@ -290,8 +290,8 @@ namespace TheFairyHills.Editor
             Paint(s.iron, "Assets/_Project/Art/UI/IronCross_BrokenCord.png", 0, 0, .195f, .21f, 55);
             Paint(s.iron, "Glow", 0, 0, .22f, .22f, 56);
             s.lights.cross = Light(s.iron, "Iron response", 0, 0, 3.2f);
-            s.hairpin = Paint(s.transform, "Hairpin", layout.hairpin, -.191f, .99f, .495f, 6).transform;
-            s.glint = Node(s.hairpin, "Petal flash", 2.69f, .9f);
+            s.hairpin = Paint(s.transform, "Hairpin", layout.hairpin, -.223f, .99f, .495f, 6).transform;
+            s.glint = Node(s.hairpin, "Petal flash", 2.69f, .64f);
             Paint(s.glint, "Glow", 0, 0, 13, 13, 4, false, warm);
             Paint(s.glint, "Glow", 0, 0, 1.35f, 12, 7, false, warm);
             Paint(s.glint, "Glow", 0, 0, 12, 1.35f, 7, false, warm);

@@ -10,7 +10,10 @@ function Cut-StoneEdge($variant,$name,$crop,$path) {
     magick -size 480x640 xc:black -fill white -draw "polygon $path" -blur 0x1 "$tmp/edge.png"
     magick -size 480x640 gradient:white-black -evaluate Pow 1.6 "$tmp/fade.png"
     magick "$tmp/edge.png" "$tmp/fade.png" -compose Multiply -composite "$tmp/matte.png"
-    magick "$tmp/base.png" "$tmp/matte.png" -alpha off -compose CopyOpacity -composite "PNG32:$art/$name.png"
+    $angle = if($name.EndsWith("West")){-90}else{90}
+    magick -size 640x480 gradient:black-white -rotate $angle -level 0%,59% "$tmp/blend.png"
+    magick "$tmp/matte.png" "$tmp/blend.png" -compose Multiply -composite "$tmp/bank.png"
+    magick "$tmp/base.png" "$tmp/bank.png" -alpha off -compose CopyOpacity -composite "PNG32:$art/$name.png"
 }
 Cut-StoneEdge U1 DeepWest '600x1000+880+394' '0,36 215,12 301,18 396,5 424,28 418,78 453,87 448,148 467,168 441,237 450,298 427,320 438,430 399,472 409,635 0,639'
 Cut-StoneEdge U1 DeepEast '600x1000+1708+399' '18,14 79,2 132,13 240,5 479,20 479,639 30,639 57,482 37,402 42,345 14,285 35,237 30,148 43,118 18,86'

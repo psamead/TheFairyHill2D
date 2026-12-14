@@ -119,6 +119,10 @@ namespace TheFairyHills.Gameplay
         public Vector3 ChestCrossPosition => (chestArt != null ? chestArt : transform)
             .TransformPoint(new Vector3(1.51f, 4.05f, 0f));
 
+        // The worn cross sits inside the cloak, behind the forest casting point.
+        public Vector3 CollarPosition => (chestArt != null ? chestArt : transform)
+            .TransformPoint(new Vector3(.84f, 4.32f, 0f));
+
         public void EndRaisedCross()
         {
             raisedRemaining = 0;
