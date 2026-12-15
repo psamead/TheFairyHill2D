@@ -82,6 +82,10 @@ namespace TheFairyHills.Gameplay
             if (levelMusicSource != null) musicBaseVolume = levelMusicSource.volume;
         }
 
+        public CanvasGroup pickupCard;
+        private ChapterHUD hiddenHud;
+        private bool showingCard;
+
         private float musicBaseVolume = 0.5f;
 
         private void Start()
@@ -231,7 +235,7 @@ namespace TheFairyHills.Gameplay
         {
             if (collected || !revealComplete) return;
             PlayerController2D enteringPlayer = other.GetComponentInParent<PlayerController2D>();
-            if (enteringPlayer == null) return;
+            if (enteringPlayer == null || enteringPlayer.HasIronCross) return;
             collected = true;
             enteringPlayer.CollectIronCross();
             if (pickupAudioSource != null && pickupClip != null) pickupAudioSource.PlayOneShot(pickupClip);
@@ -244,6 +248,50 @@ namespace TheFairyHills.Gameplay
             if (mainStar != null) mainStar.gameObject.SetActive(false);
             if (starHalo != null) starHalo.gameObject.SetActive(false);
             StartCoroutine(FadeLightAndDisable());
+            if (pickupCard) StartCoroutine(ShowPickup(enteringPlayer));
+            else enteringPlayer.BeginSatchelLesson();
+        }
+
+        private System.Collections.IEnumerator ShowPickup(PlayerController2D owner)
+        {
+            showingCard = true;
+            hiddenHud = FindFirstObjectByType<ChapterHUD>();
+            if (hiddenHud) hiddenHud.gameObject.SetActive(false);
+            ChapterPause.Acquire(this);
+            pickupCard.gameObject.SetActive(true);
+            const float fade = .4f;
+            float end = fade + 3.6f;
+            bool armed = !OpeningSequencePlayer.NavigationHeld();
+            float from = 1;
+            for (float t = 0; t < end + fade; t += Time.unscaledDeltaTime)
+            {
+                if (!OpeningSequencePlayer.NavigationHeld()) armed = true;
+                float entering = Mathf.SmoothStep(0, 1, t / fade);
+                var keys = UnityEngine.InputSystem.Keyboard.current;
+                if (t < end && keys != null && (keys.escapeKey.wasPressedThisFrame ||
+                    (armed && keys.anyKey.wasPressedThisFrame)))
+                {
+                    from = entering;
+                    end = t;
+                }
+                pickupCard.alpha = t < end ? entering : from * (1 - Mathf.SmoothStep(0, 1, (t - end) / fade));
+                yield return null;
+            }
+            pickupCard.alpha = 0;
+            while (OpeningSequencePlayer.NavigationHeld()) yield return null;
+            CloseCard();
+            if (owner) owner.BeginSatchelLesson();
+        }
+
+        private void OnDisable() => CloseCard();
+
+        private void CloseCard()
+        {
+            if (!showingCard) return;
+            showingCard = false;
+            if (pickupCard) pickupCard.gameObject.SetActive(false);
+            ChapterPause.Release(this);
+            if (hiddenHud) hiddenHud.gameObject.SetActive(true);
         }
 
         private System.Collections.IEnumerator DuckMusicForPickup()

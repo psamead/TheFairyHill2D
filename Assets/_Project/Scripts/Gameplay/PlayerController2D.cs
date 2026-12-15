@@ -507,6 +507,10 @@ namespace TheFairyHills.Gameplay
             if (HasIronCross) return;
             hasIronCrossFallback = true;
             if (GameState.Instance != null) GameState.Instance.CollectIronCross();
+        }
+
+        internal void BeginSatchelLesson()
+        {
             pickupLessonUntil = Time.time + 4f;
             if (hud != null)
             {

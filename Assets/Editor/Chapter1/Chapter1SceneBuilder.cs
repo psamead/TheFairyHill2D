@@ -1235,7 +1235,50 @@ namespace TheFairyHills.Editor
                 crossLight, lightSettings != null ? lightSettings.intensity : 0.8f,
                 interaction.reveal_radius > 0f ? interaction.reveal_radius : 2.5f, interaction.hint_trigger_x,
                 pickup.AddComponent<AudioSource>(), AssetDatabase.LoadAssetAtPath<AudioClip>(CrossPickupPath), levelMusic);
+            AttachPickupCard(pickup.GetComponent<IronCrossPickup>());
             cross.sortingOrder = interaction.sorting_order == 0f ? -2 : Mathf.RoundToInt(interaction.sorting_order);
+        }
+
+        internal static void AttachPickupCard(IronCrossPickup pickup)
+        {
+            if (pickup.pickupCard) return;
+            var panel = new GameObject("Iron Cross pickup card", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            panel.transform.SetParent(pickup.transform, false);
+            var canvas = panel.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 1100;
+            var scaler = panel.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = .5f;
+            pickup.pickupCard = panel.AddComponent<CanvasGroup>();
+            pickup.pickupCard.alpha = 0;
+            pickup.pickupCard.blocksRaycasts = false;
+            var black = new GameObject("Black", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            black.transform.SetParent(panel.transform, false);
+            StretchRect(black.rectTransform);
+            black.color = Color.black;
+            var art = new GameObject("Broken cord", typeof(RectTransform), typeof(BrokenCordImage)).GetComponent<BrokenCordImage>();
+            art.transform.SetParent(panel.transform, false);
+            art.texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/F_prop_cross_src.png");
+            art.rectTransform.sizeDelta = new Vector2(art.texture.width * 448f / art.texture.height, 448);
+            var frame = new GameObject("Fine gold frame", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            frame.transform.SetParent(panel.transform, false);
+            frame.sprite = LoadSprite("Assets/_Project/Art/UI/HUD/UI_frame_thin.png");
+            frame.type = Image.Type.Sliced;
+            frame.rectTransform.sizeDelta = new Vector2(990, 538);
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/_Project/Fonts/Fondamento SDF.asset");
+            void Line(string name, string content, float size, float y)
+            {
+                var label = CreateHudText(name, panel.transform, font, content, size, TextAlignmentOptions.Center);
+                label.color = new Color32(239, 227, 194, 255);
+                label.rectTransform.sizeDelta = new Vector2(1500, 72);
+                label.rectTransform.anchoredPosition = new Vector2(0, y);
+            }
+            Line("Caption", "The cord has snapped, but the iron is whole.", 44, -378);
+            Line("Navigation", "ANY KEY — NEXT · ESC — SKIP", 23, -498);
+            panel.SetActive(false);
+            EditorUtility.SetDirty(pickup);
         }
 
         private static ParticleSystem CreateSparkleHint(Transform parent, string objectName, float rate, int sortingOrder)
