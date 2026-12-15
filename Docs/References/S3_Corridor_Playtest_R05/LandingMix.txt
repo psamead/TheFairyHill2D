@@ -1,0 +1,2 @@
+S3_Stone, spectrum-weighted correlation local maxima, seconds + score [(47.5949, 0.0006), (46.8779, 0.0003), (46.1116, 0.0002), (46.617, 0.0002), (51.1056, 0.0001)]
+S3_Stone, spectrum-weighted correlation local maxima, seconds + score [(74.0267, 0.0004), (75.2515, 0.0002), (74.3161, 0.0002), (77.0695, 0.0002), (73.4292, 0.0001)]

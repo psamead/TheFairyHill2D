@@ -1,0 +1,94 @@
+Assets/Scenes/Ch2_S3_CorridorStory.unity 28 47 removed [] new ['/Corridor pages.0/Artwork.0/Cold response.0', '/Corridor pages.0/Artwork.0/Cold response.0/0', '/Corridor pages.0/Artwork.0/Cold response.0/1', '/Corridor pages.0/Artwork.0/Cold response.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Arc_cyan_v1.png.0', '/Corridor pages.0/Artwork.0/Cold response.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Arc_cyan_v1.png.0/0', '/Corridor pages.0/Artwork.0/Cold response.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Arc_cyan_v1.png.0/1', '/Corridor pages.0/Artwork.0/Cold response.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Arc_cyan_v1.png.0/2', '/Corridor pages.0/Artwork.0/Cold response.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Ring_cyan_v1.png.0', '/Corridor pages.0/Artwork.0/Cold response.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Ring_cyan_v1.png.0/0', '/Corridor pages.0/Artwork.0/Cold response.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Ring_cyan_v1.png.0/1', '/Corridor pages.0/Artwork.0/Cold response.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Ring_cyan_v1.png.0/2', '/Corridor pages.0/Artwork.0/Cold response.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Star_cyan_v1.png.0', '/Corridor pages.0/Artwork.0/Cold response.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Star_cyan_v1.png.0/0', '/Corridor pages.0/Artwork.0/Cold response.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Star_cyan_v1.png.0/1', '/Corridor pages.0/Artwork.0/Cold response.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Star_cyan_v1.png.0/2', '/Corridor pages.0/Artwork.0/Cold response.0/White.0', '/Corridor pages.0/Artwork.0/Cold response.0/White.0/0', '/Corridor pages.0/Artwork.0/Cold response.0/White.0/1', '/Corridor pages.0/Artwork.0/Cold response.0/White.0/2']
+/Corridor pages.0/Artwork.0/0
+-   m_Children: []
++   m_Children:
++   - {fileID: /Corridor pages.0/Artwork.0/Cold response.0/0}
+Assets/Scenes/Ch2_S3_TombCorridor.unity 446 450 removed ['/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/Glow.2', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/Glow.2/0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/Glow.2/1', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/Glow.3', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/Glow.3/0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/Glow.3/1', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/Glow.2', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/Glow.2/0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/Glow.2/1', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/Glow.3', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/Glow.3/0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/Glow.3/1', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/StoneRim.0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/StoneRim.0/0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/StoneRim.0/1', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/StoneRim.1', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/StoneRim.1/0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/StoneRim.1/1', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Glow.1', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Glow.1/0', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Glow.1/1', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Glow.1/2', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/PulseRing.0', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/PulseRing.0/0', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/PulseRing.0/1', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/PulseRing.0/2'] new ['/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/4', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/5', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/6', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/HiddenStone.0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/HiddenStone.0/0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/HiddenStone.0/1', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/StoneRim.0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/StoneRim.0/0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 15.4.0/StoneRim.0/1', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/4', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/5', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/6', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/HiddenStone.0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/HiddenStone.0/0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/HiddenStone.0/1', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/StoneRim.0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/StoneRim.0/0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/Stone 31.0/StoneRim.0/1', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Ring_cyan_v1.png.0', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Ring_cyan_v1.png.0/0', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Ring_cyan_v1.png.0/1', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Ring_cyan_v1.png.0/2', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Star_cyan_v1.png.0', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Star_cyan_v1.png.0/0', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Star_cyan_v1.png.0/1', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Star_cyan_v1.png.0/2', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Dark room.0', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Dark room.0/0', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Dark room.0/1', '/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Dark room.0/2']
+/Tomb Corridor.0/"L3 \u2022 Stone".0/0
+-   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/StoneRim.0/0}
+-   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/StoneRim.1/0}
+/Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0
++   - component: {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/4}
++   - component: {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/5}
++   - component: {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/6}
+/Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/0
++   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/HiddenStone.0/0}
++   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/StoneRim.0/0}
+-   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/Glow.2/0}
+-   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/Glow.3/0}
+/Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/Glow.0/0
+-   m_LocalPosition: {x: 15.679999, y: -1.2800001, z: 0}
++   m_LocalPosition: {x: 16.099998, y: -1.35, z: 0}
+-   m_LocalScale: {x: 0.037109375, y: 0.037109375, z: 1}
++   m_LocalScale: {x: 0.6289061, y: 0.10546876, z: 1}
+/Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/Glow.0/1
+-   m_Enabled: 1
++   m_Enabled: 0
+-   m_SortingOrder: -11
++   m_SortingOrder: -6
+-   m_Color: {r: 0.54, g: 0.82, b: 1, a: 0.53}
++   m_Color: {r: 1, g: 1, b: 1, a: 1}
+/Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/Glow.1/0
+-   m_LocalPosition: {x: 15.959999, y: -1.2800001, z: 0}
++   m_LocalPosition: {x: 16.099998, y: -1.32, z: 0}
+-   m_LocalScale: {x: 0.037109375, y: 0.037109375, z: 1}
++   m_LocalScale: {x: 0.3671875, y: 0.08203125, z: 1}
+/Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/Glow.1/1
+-   m_Enabled: 1
++   m_Enabled: 0
+-   m_SortingOrder: -11
++   m_SortingOrder: -3
+-   m_Color: {r: 0.54, g: 0.82, b: 1, a: 0.53}
++   m_Color: {r: 1, g: 1, b: 1, a: 1}
+/Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0
++   - component: {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/4}
++   - component: {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/5}
++   - component: {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/6}
+/Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/0
++   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/HiddenStone.0/0}
++   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/StoneRim.0/0}
+-   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/Glow.2/0}
+-   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/Glow.3/0}
+/Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/Glow.0/0
+-   m_LocalPosition: {x: 31.52, y: -1.5600001, z: 0}
++   m_LocalPosition: {x: 32.3, y: -1.63, z: 0}
+-   m_LocalScale: {x: 0.037109375, y: 0.037109375, z: 1}
++   m_LocalScale: {x: 1.167968, y: 0.10546876, z: 1}
+/Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/Glow.0/1
+-   m_Enabled: 1
++   m_Enabled: 0
+-   m_SortingOrder: -11
++   m_SortingOrder: -6
+-   m_Color: {r: 0.54, g: 0.82, b: 1, a: 0.53}
++   m_Color: {r: 1, g: 1, b: 1, a: 1}
+/Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/Glow.1/0
+-   m_LocalPosition: {x: 32.04, y: -1.5600001, z: 0}
++   m_LocalPosition: {x: 32.3, y: -1.6, z: 0}
+-   m_LocalScale: {x: 0.037109375, y: 0.037109375, z: 1}
++   m_LocalScale: {x: 0.3671875, y: 0.08203125, z: 1}
+/Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/Glow.1/1
+-   m_Enabled: 1
++   m_Enabled: 0
+-   m_SortingOrder: -11
++   m_SortingOrder: -3
+-   m_Color: {r: 0.54, g: 0.82, b: 1, a: 0.53}
++   m_Color: {r: 1, g: 1, b: 1, a: 1}
+/Tomb Corridor.0/3
+-   pulseRing: {fileID: /Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/PulseRing.0/2}
++   pulseRing: {fileID: /Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Ring_cyan_v1.png.0/2}
++   pulseStar: {fileID: /Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Star_cyan_v1.png.0/2}
+-   rims:
++   stones:
++   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 15.4.0/6}
+-   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/StoneRim.0/1}
++   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/Stone 31.0/6}
+-   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/StoneRim.1/1}
+/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/0
++   - {fileID: /Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Dark room.0/0}
+-   - {fileID: /Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Glow.1/0}
+-   - {fileID: /Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/PulseRing.0/0}
++   - {fileID: /Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Ring_cyan_v1.png.0/0}
++   - {fileID: /Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Assets/_Project/Art/Storyboards/S3_Corridor/01b_Star_cyan_v1.png.0/0}
+/Tomb Corridor.0/Corridor overlay.0/Chest pulse.0/Glow.0/0
+-   m_SizeDelta: {x: 330, y: 330}
++   m_SizeDelta: {x: 325, y: 325}

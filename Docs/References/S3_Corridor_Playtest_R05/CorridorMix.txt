@@ -1,0 +1,5 @@
+Corridor decoded game audio length 84.096 s, RMS 0.0529 peak 0.5405
+S3_Door.wav strongest separated matches in seconds and relative correlation [(25.0667, 0.698), (27.4971, 0.007), (29.7052, 0.007), (25.6453, 0.006), (26.1009, 0.006), (22.5039, 0.005), (28.1187, 0.005)]
+S3_Answer.wav strongest separated matches in seconds and relative correlation [(30.8906, 1.024), (29.1782, 0.317), (27.066, 0.2), (38.6871, 0.182), (30.1939, 0.15), (26.5789, 0.148), (38.2069, 0.129)]
+S3_Ignition.wav strongest separated matches in seconds and relative correlation [(39.5733, 0.766), (39.8293, 0.726), (40.1067, 0.636), (40.384, 0.469), (40.6613, 0.349), (45.4616, 0.197), (44.4887, 0.177)]
+S3_Stone.wav strongest separated matches in seconds and relative correlation [(53.7436, 1.65), (54.7278, 1.629), (56.6056, 1.466), (74.0268, 1.367), (58.9033, 1.272), (68.8816, 1.127), (77.1515, 1.079)]

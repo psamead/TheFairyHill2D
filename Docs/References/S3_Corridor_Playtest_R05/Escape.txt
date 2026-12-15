@@ -1,0 +1,45 @@
+skip5Door
+0.003 Esc gate closeup=0 remaining sunlight=True alpha=0 age=0
+0.255 story loaded=False flames=5 lights=5 age=1.718422 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0
+1.445 move (5.84, 0.09)
+1.446 FINISHED abort=True age=2.91059 lock=False
+skip5U1
+4.491 Esc U1 closeup=0 remaining sunlight=False alpha=0.8433061 age=0
+4.744 story loaded=False flames=5 lights=5 age=1.707893 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0
+5.925 move (5.84, 0.09)
+5.926 FINISHED abort=True age=2.891606 lock=False
+skip5Cold
+5.403 Esc cold closeup=0.6113676 remaining sunlight=False alpha=1 age=0
+5.657 story loaded=False flames=5 lights=5 age=1.709553 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0
+6.839 move (5.84, 0.09)
+6.840 FINISHED abort=True age=2.893468 lock=False
+skip5White
+7.104 Esc cold closeup=2.310495 remaining sunlight=False alpha=1 age=0
+7.357 story loaded=False flames=5 lights=5 age=1.709226 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0
+8.546 move (5.84, 0.09)
+8.547 FINISHED abort=True age=2.899221 lock=False
+skip5Pulse
+7.747 Esc pulse closeup=2.699443 remaining sunlight=False alpha=0 age=0
+8.084 story loaded=False flames=5 lights=5 age=1.70918 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0
+9.260 move (5.84, 0.09)
+9.260 FINISHED abort=True age=2.970268 lock=False
+skip5U4
+10.246 Esc U4 closeup=2.699888 remaining sunlight=False alpha=1 age=0
+10.498 story loaded=False flames=5 lights=5 age=1.707497 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0
+11.678 move (5.84, 0.09)
+11.679 FINISHED abort=True age=2.890203 lock=False
+skip5Return
+13.775 Esc U4 closeup=2.698073 remaining sunlight=False alpha=0.7513995 age=0
+14.027 story loaded=False flames=5 lights=5 age=1.708278 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0
+15.199 move (5.84, 0.09)
+15.199 FINISHED abort=True age=2.881496 lock=False
+skip5Dark
+14.129 Esc return closeup=2.699076 remaining sunlight=False alpha=0 age=0
+14.383 story loaded=False flames=5 lights=5 age=1.7932 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0
+15.560 move (5.84, 0.09)
+15.560 FINISHED abort=True age=2.97121 lock=False
+skip5Live
+14.844 Esc return closeup=2.69885 remaining sunlight=False alpha=0 age=0.2900875
+15.098 story loaded=False flames=5 lights=5 age=1.796361 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0
+16.285 move (5.84, 0.09)
+16.286 FINISHED abort=True age=2.98549 lock=False

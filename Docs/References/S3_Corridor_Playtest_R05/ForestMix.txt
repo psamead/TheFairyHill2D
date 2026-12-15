@@ -1,0 +1,2 @@
+Forest decoded game audio length 43.435 s, RMS 0.095 peak 0.8047
+SFX_cross_pickup.ogg strongest separated matches in seconds and relative correlation [(3.2, 0.495), (3.6034, 0.021), (2.7966, 0.021), (2.3919, 0.006), (4.0081, 0.005), (1.8125, 0.003), (4.4812, 0.002)]

@@ -1,0 +1,80 @@
+[
+  {
+    "seq": 32,
+    "timestampUtc": "2026-12-15T19:09:24.1928554Z",
+    "level": "warn",
+    "message": "Account API did not become accessible within 30 seconds. This may be due to network issues or editor focus."
+  },
+  {
+    "seq": 33,
+    "timestampUtc": "2026-12-15T19:09:52.9159464Z",
+    "level": "log",
+    "message": "Iron Cross revealed at (48.50, 0.53) (distance 3.99)."
+  },
+  {
+    "seq": 34,
+    "timestampUtc": "2026-12-15T19:10:53.0629301Z",
+    "level": "log",
+    "message": "Iron Cross revealed at (48.50, 0.53) (distance 3.99)."
+  },
+  {
+    "seq": 35,
+    "timestampUtc": "2026-12-15T19:11:05.1101268Z",
+    "level": "log",
+    "message": "There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene"
+  },
+  {
+    "seq": 36,
+    "timestampUtc": "2026-12-15T19:11:05.127883Z",
+    "level": "log",
+    "message": "There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene"
+  },
+  {
+    "seq": 37,
+    "timestampUtc": "2026-12-15T19:11:05.127883Z",
+    "level": "log",
+    "message": "There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene"
+  },
+  {
+    "seq": 38,
+    "timestampUtc": "2026-12-15T19:11:24.1059652Z",
+    "level": "log",
+    "message": "Iron Cross revealed at (48.50, 0.53) (distance 3.98)."
+  },
+  {
+    "seq": 39,
+    "timestampUtc": "2026-12-15T19:11:39.4765452Z",
+    "level": "log",
+    "message": "There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene"
+  },
+  {
+    "seq": 40,
+    "timestampUtc": "2026-12-15T19:11:39.49458Z",
+    "level": "log",
+    "message": "There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene"
+  },
+  {
+    "seq": 41,
+    "timestampUtc": "2026-12-15T19:11:39.49458Z",
+    "level": "log",
+    "message": "There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene"
+  },
+  {
+    "seq": 42,
+    "timestampUtc": "2026-12-15T19:12:03.0160609Z",
+    "level": "log",
+    "message": "Iron Cross revealed at (48.50, 0.53) (distance 3.99)."
+  },
+  {
+    "seq": 43,
+    "timestampUtc": "2026-12-15T19:13:37.9288591Z",
+    "level": "warn",
+    "message": "Account API did not become accessible within 30 seconds. This may be due to network issues or editor focus."
+  },
+  {
+    "seq": 44,
+    "timestampUtc": "2026-12-15T19:16:26.6758157Z",
+    "level": "warn",
+    "message": "Account API did not become accessible within 30 seconds. This may be due to network issues or editor focus."
+  }
+]

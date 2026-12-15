@@ -268,3 +268,7 @@ The workstation accepted the first corridor section brief. The Git-only baseline
 ## 2026-12-15 · Chapter II corridor R04
 
 [Playtest R04](S3_Corridor_Playtest_R04.md) replaces the R03 first-step trigger and OP03 placeholder. U1 moved, U4 precedes live ignition, both deep recesses gained walls and the silver hairpin now has three memory shots. The original Editor ran S2 through MainMenu with game audio, plus the manual pickup, support and new-adventure routes. [Compare both resolutions](References/S3_Corridor_Playtest_R04/Pages.jpg) and [both gaps](References/S3_Corridor_Playtest_R04/Walls.png). No Chapter 1 gameplay changes. Owner review pending.
+
+## 2026-12-16 · First forest pickup and Chapter II corridor R05
+
+[Playtest R05](S3_Corridor_Playtest_R05.md) adds a forest pickup card before the G lesson while preserving the later gold memory and red wall. The corridor uses a cold close-up, a live response and two responsive stone surfaces. [Forest recording](References/S3_Corridor_Playtest_R05/Forest_R05.mp4) · [Corridor recording](References/S3_Corridor_Playtest_R05/Corridor_R05.mp4). The original Editor ran both with queued keyboard input. Owner review pending.
