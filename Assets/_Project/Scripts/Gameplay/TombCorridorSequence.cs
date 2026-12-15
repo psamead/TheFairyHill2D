@@ -16,10 +16,9 @@ namespace TheFairyHills.Gameplay
         public S3CorridorLights lights;
         public const string StoryName = "Ch2_S3_CorridorStory";
         public Transform wall, door, hairpin, glint, iron;
-        public Image pulseCore, pulseRing, memoryFrame;
+        public Image pulseCore, pulseRing, pulseStar, memoryFrame;
         public CanvasGroup pulse;
-        public SpriteRenderer[] rims;
-        private SpriteRenderer landing;
+        public S3RippleStone[] stones;
         private OpeningSequencePlayer story;
         public GameObject sunlight;
         public AudioSource effects;
@@ -35,9 +34,8 @@ namespace TheFairyHills.Gameplay
         private ChapterHUD hud;
         private TMP_Text prompt;
         private Camera view;
-        private bool modal = true, skipOpening, onSlab, nearPin;
+        private bool modal = true, skipOpening, nearPin;
         private int nextCue;
-        private float impact = -10;
         private Vector3 shut;
 
         private void Awake()
@@ -90,6 +88,7 @@ namespace TheFairyHills.Gameplay
                 effects.PlayOneShot(slam);
                 yield return story.PresentPage(0);
                 skipOpening = story.PageSkipped;
+                if (!skipOpening) yield return CloseUp();
                 if (!skipOpening) yield return ChestPulse();
             }
             pulse.gameObject.SetActive(false);
@@ -98,7 +97,7 @@ namespace TheFairyHills.Gameplay
             curtain.alpha = 0;
             if (!skipOpening)
             {
-                yield return story.PresentPage(1);
+                yield return story.PresentPage(2);
                 skipOpening = story.PageSkipped;
             }
             if (!skipOpening) yield return Startled();
@@ -115,23 +114,59 @@ namespace TheFairyHills.Gameplay
 
         private static bool SkipPressed => Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 
+        private IEnumerator CloseUp()
+        {
+            var frame = story.data.frames[1];
+            var insert = story.GetComponentInChildren<S3ColdPulse>(true);
+            story.picture.sprite = frame.image;
+            story.captionGroup.alpha = 0;
+            insert.Begin(frame.pulse);
+            bool armed = !OpeningSequencePlayer.NavigationHeld();
+            bool sounded = false;
+            for (float t = 0; t < frame.duration; t += Time.deltaTime)
+            {
+                if (SkipPressed) { skipOpening = true; break; }
+                if (!OpeningSequencePlayer.NavigationHeld()) armed = true;
+                // Advance to the white tail without sending the same key to U4.
+                if (armed && Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
+                {
+                    t = Mathf.Max(t, 2.16f);
+                    armed = false;
+                }
+                if (!sounded && t >= .98f)
+                {
+                    effects.PlayOneShot(answer);
+                    sounded = true;
+                }
+                insert.Draw(t, story.picture.rectTransform.rect.width * frame.pulse.brushWidth / 1456f);
+                story.interleavedPages.alpha = 1 - Mathf.SmoothStep(0, 1, (t - 2.38f) / .32f);
+                yield return null;
+            }
+            story.interleavedPages.alpha = 0;
+            insert.gameObject.SetActive(false);
+            story.captionGroup.alpha = 1;
+        }
+
         private IEnumerator ChestPulse()
         {
             pulse.gameObject.SetActive(true);
-            effects.PlayOneShot(answer);
             for (float t = 0; t < 1.75f; t += Time.deltaTime)
             {
                 if (SkipPressed) { skipOpening = true; break; }
-                float wave = Mathf.Clamp01(t / 1.24f);
-                float energy = Mathf.Sin(Mathf.PI * Mathf.Sqrt(wave));
-                lights.ChestGlow = .44f + energy * .62f;
-                pulse.alpha = Mathf.SmoothStep(0, 1, t / .21f) * (1 - Mathf.SmoothStep(0, 1, (t - .65f) / .88f));
-                pulseRing.rectTransform.localScale = Vector3.one * (.05f + .95f * (1 - (1 - wave) * (1 - wave)));
-                pulseRing.color = new Color(.55f,.9f,1, energy * .82f);
-                pulseCore.rectTransform.localScale = Vector3.one * (.24f + energy);
-                float reveal = Mathf.SmoothStep(0, 1, (t - .61f) / 1.05f);
+                float star = Mathf.SmoothStep(0, 1, t / .14f) * (1 - Mathf.SmoothStep(0, 1, (t - .20f) / .46f));
+                float wave = Mathf.SmoothStep(0, 1, (t - .12f) / .74f);
+                float glow = Mathf.SmoothStep(0, 1, t / .34f) * (1 - Mathf.SmoothStep(0, 1, (t - .54f) / .94f));
+                lights.ChestGlow = .44f + glow * .96f;
+                pulseStar.color = new Color(1, 1, 1, star);
+                pulseStar.rectTransform.localScale = Vector3.one * (.24f + star * .76f);
+                pulseCore.rectTransform.localScale = Vector3.one * (.18f + glow * .81f);
+                pulseCore.color = new Color(.48f, .89f, 1, glow * .78f);
+                pulseRing.rectTransform.localScale = Vector3.one * (.08f + wave);
+                pulseRing.color = new Color(.56f, .9f, 1, .57f * glow * wave);
+                float reveal = Mathf.SmoothStep(0, 1, (t - .84f) / .9f);
                 lights.SetSeep(reveal);
-                curtain.alpha = 1 - reveal;
+                curtain.alpha = 1 - Mathf.SmoothStep(0, 1, t / .28f);
+                pulse.alpha = 1 - reveal;
                 yield return null;
             }
         }
@@ -154,14 +189,6 @@ namespace TheFairyHills.Gameplay
             }
             float x = player.Body.position.x;
             bool grounded = player.IsGrounded;
-            bool below = grounded && player.GroundPoint.y < -1;
-            if (below && !onSlab)
-            {
-                landing = System.Array.Find(rims, rim => rim.bounds.min.x <= x && x <= rim.bounds.max.x);
-                impact = Time.time;
-                effects.PlayOneShot(ring);
-            }
-            onSlab = below;
             bool taken = GameState.Instance.HasHairpin;
             bool close = !taken && grounded && Mathf.Abs(x - hairpin.position.x) < 1.4f;
             if (nearPin != close)
@@ -313,12 +340,9 @@ namespace TheFairyHills.Gameplay
             glint.localScale = Vector3.one * (player.transform.position.x < 14 ? 0 :
                 (.27f + .73f * proximity) * (.68f + .37f * breath + .4f * flare));
             glint.localRotation = Quaternion.Euler(0, 0, 28 + 45 * (Mathf.Floor(cycle) + Mathf.SmoothStep(0, 1, glintPhase * 2)));
-            foreach (var rim in rims)
-            {
-                float alpha = rim == landing ? Mathf.Clamp01(1 - (t - impact) / .56f) : 0;
-                rim.enabled = alpha > 0;
-                rim.color = new Color(.41f, .85f, 1, alpha);
-            }
+            if (!modal)
+                foreach (var stone in stones)
+                    if (stone.UpdateSurface(player)) effects.PlayOneShot(ring);
             while (nextCue < lights.fires.Length && lights.Age > nextCue * S3CorridorLights.Interval)
             {
                 effects.PlayOneShot(ignition, .8f - nextCue * .08f);

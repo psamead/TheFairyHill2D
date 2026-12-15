@@ -33,6 +33,24 @@ MonoBehaviour:
       center: {x: 0, y: 0}
       brushWidth: 0
       startDelay: 0
+  - id: S3_corridor_01b_U3_cold_v1
+    image: {fileID: 21300000, guid: 950c1506305b7154688a2a8efc0a8530, type: 3}
+    caption: 
+    duration: 2.7
+    darkInk: 0
+    goldEdge: 0
+    alignRight: 0
+    captionAnchorMin: {x: 0.44270834, y: 0.75185186}
+    captionAnchorMax: {x: 0.921875, y: 0.86296296}
+    captionFontSize: 42
+    navigationTint: {r: 0, g: 0, b: 0, a: 0}
+    pulse:
+      star: {fileID: 21300000, guid: a4aff41b478e48b4393d272321b02ac5, type: 3}
+      arc: {fileID: 21300000, guid: d4009b50c58d14e4b889e91cda0a09df, type: 3}
+      ring: {fileID: 21300000, guid: 716e0a0385ab192449ec04e6dcb8cb45, type: 3}
+      center: {x: 0.49175823, y: 0.49264705}
+      brushWidth: 320
+      startDelay: 0
   - id: S3_02_BlueFire_U4_R02
     image: {fileID: 21300000, guid: cef3d41941082d24096ba584085558c6, type: 3}
     caption: Then the stones lit up.

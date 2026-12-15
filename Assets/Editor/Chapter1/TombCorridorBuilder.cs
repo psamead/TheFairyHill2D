@@ -103,10 +103,21 @@ namespace TheFairyHills.Editor
             data.nextScene = "";
             data.frames = new[] {
                 Page("S3_01_SealedDoor_U1_R02", "The stone sealed the way back."),
+                Page("S3_corridor_01b_U3_cold_v1", ""),
                 Page("S3_02_BlueFire_U4_R02", "Then the stones lit up.")
             };
             data.frames[0].captionAnchorMin = new Vector2(900f / 1920, 415f / 1080);
             data.frames[0].captionAnchorMax = new Vector2(1820f / 1920, 535f / 1080);
+            var cold = data.frames[1];
+            cold.duration = 2.70f;
+            cold.pulse = new OpeningSequenceData.Pulse
+            {
+                center = new Vector2(2864f / 5824, 1 - 1656f / 3264),
+                brushWidth = 320,
+                arc = Asset<Sprite>(StoryArt + "01b_Arc_cyan_v1.png"),
+                ring = Asset<Sprite>(StoryArt + "01b_Ring_cyan_v1.png"),
+                star = Asset<Sprite>(StoryArt + "01b_Star_cyan_v1.png")
+            };
             EditorUtility.SetDirty(data);
             AssetDatabase.SaveAssetIfDirty(data);
             Scene previous = SceneManager.GetActiveScene();
@@ -128,6 +139,13 @@ namespace TheFairyHills.Editor
                 player.interleavedPages.blocksRaycasts = false;
                 player.picture = Rect(root.transform, "Artwork").gameObject.AddComponent<Image>();
                 player.picture.sprite = data.frames[0].image;
+                var overlay = Rect(player.picture.transform, "Cold response");
+                var insert = overlay.gameObject.AddComponent<S3ColdPulse>();
+                insert.arc = Centered(overlay, StoryArt + "01b_Arc_cyan_v1.png", 0, 0);
+                insert.ring = Centered(overlay, StoryArt + "01b_Ring_cyan_v1.png", 0, 0);
+                insert.star = Centered(overlay, StoryArt + "01b_Star_cyan_v1.png", 0, 0);
+                insert.white = Rect(overlay, "White").gameObject.AddComponent<Image>();
+                overlay.gameObject.SetActive(false);
                 player.captionGroup = Rect(root.transform, "Reading").gameObject.AddComponent<CanvasGroup>();
                 player.caption = Label(player.captionGroup.transform, "Caption", 42, 0);
                 player.pageLabel = Label(player.captionGroup.transform, "Navigation", 20, 0);
@@ -219,7 +237,7 @@ namespace TheFairyHills.Editor
             Paint(road, "Road0", 9.6f, -1, 19.2f, 3.4f, -45, true);
             Paint(road, "Road1", 28.8f, -1, 19.2f, 3.4f, -45, true);
             Node(road, "Sealed boundary", 1.35f, 3).gameObject.AddComponent<BoxCollider2D>().size = new Vector2(.3f, 9);
-            var rims = new System.Collections.Generic.List<SpriteRenderer>();
+            var stones = new System.Collections.Generic.List<S3RippleStone>();
             foreach (var p in layout.course)
             {
                 var slab = Node(road, "Stone " + p.x).gameObject;
@@ -230,14 +248,19 @@ namespace TheFairyHills.Editor
                 if (p.z <= -.45f) Fissure(s, road, p, layout.course.First(a => a.y == p.x).w);
                 if (p.z >= -1) continue;
                 float width = p.y - p.x;
-                var visual = Paint(road, "StoneRim", (p.x + p.y) * .5f, p.z - width * .082f, width, width * .172f, -5);
-                visual.enabled = false;
-                rims.Add(visual);
-                for (int j = 1; j <= 4; j++)
-                    Paint(slab.transform, "Glow", Mathf.Lerp(p.x, p.y, j / 5f), p.z + .04f, .095f, .095f, -11,
-                        false, new Color(.54f, .82f, 1, .53f));
+                var water = slab.AddComponent<S3RippleStone>();
+                float center = (p.x + p.y) * .5f;
+                water.stone = Paint(slab.transform, "HiddenStone", center, p.z - width * .082f, width, width * .172f, -7);
+                water.rim = Paint(slab.transform, "StoneRim", center, p.z - width * .082f, width, width * .172f, -5);
+                water.reflection = Paint(slab.transform, "Glow", center, p.z - .03f, width * 1.15f, .27f, -6);
+                water.foot = Paint(slab.transform, "Glow", center, p.z, .94f, .21f, -3);
+                water.stone.enabled = water.rim.enabled = water.reflection.enabled = water.foot.enabled = false;
+                var waves = water.GetComponent<MeshRenderer>();
+                waves.sharedMaterial = water.rim.sharedMaterial;
+                waves.sortingOrder = -2;
+                stones.Add(water);
             }
-            s.rims = rims.ToArray();
+            s.stones = stones.ToArray();
         }
 
         private static void Opening(TombCorridorSequence s)
@@ -350,10 +373,14 @@ namespace TheFairyHills.Editor
             pulse.anchorMin = pulse.anchorMax = new Vector2(.5f, .5f);
             pulse.sizeDelta = Vector2.zero;
             s.pulse = pulse.gameObject.AddComponent<CanvasGroup>();
-            s.pulseCore = Centered(pulse, "Glow", 330, 330);
+            var shadow = Rect(pulse, "Dark room");
+            shadow.sizeDelta = Vector2.one * 8000;
+            shadow.gameObject.AddComponent<S3PulseShadow>().raycastTarget = false;
+            s.pulseCore = Centered(pulse, "Glow", 325, 325);
             s.pulseCore.color = new Color(.55f,.9f,1);
-            Centered(pulse, "Glow", 66, 66);
-            s.pulseRing = Centered(pulse, "PulseRing", 895, 895);
+            s.pulseRing = Centered(pulse, StoryArt + "01b_Ring_cyan_v1.png", 465, 465);
+            s.pulseStar = Centered(pulse, StoryArt + "01b_Star_cyan_v1.png", 295, 295);
+            s.pulseStar.rectTransform.localRotation = Quaternion.Euler(0, 0, -7);
             pulse.gameObject.SetActive(false);
             s.caption = Label(black, "Caption", 44, -378);
             s.navigation = Label(black, "Navigation", 23, -498);
