@@ -191,6 +191,15 @@ namespace TheFairyHills.Gameplay
             }
         }
 
+        private static void ApplyUnderlay(Material material)
+        {
+            material.EnableKeyword("UNDERLAY_ON");
+            material.SetColor("_UnderlayColor", new Color(.02f, .04f, .06f, .9f));
+            material.SetFloat("_UnderlayOffsetY", -.35f);
+            material.SetFloat("_UnderlayDilate", .45f);
+            material.SetFloat("_UnderlaySoftness", .24f);
+        }
+
         private IEnumerator Memory()
         {
             modal = true;
@@ -208,6 +217,7 @@ namespace TheFairyHills.Gameplay
             var material = caption.fontMaterial;
             bool skip = false;
             navigation.enabled = picture.enabled = true;
+            ApplyUnderlay(navigation.fontMaterial);
             const float fade = .4f;
             for (int page = 0; page < 3 && !skip; page++)
             {
@@ -224,11 +234,7 @@ namespace TheFairyHills.Gameplay
                 {
                     caption.rectTransform.anchoredPosition = new Vector2(529, -223);
                     caption.fontSize = 45;
-                    material.EnableKeyword("UNDERLAY_ON");
-                    material.SetColor("_UnderlayColor", new Color(.02f, .04f, .06f, .9f));
-                    material.SetFloat("_UnderlayOffsetY", -.35f);
-                    material.SetFloat("_UnderlayDilate", .45f);
-                    material.SetFloat("_UnderlaySoftness", .24f);
+                    ApplyUnderlay(material);
                 }
                 float hold = page == 0 ? 3.5f : page == 1 ? 3f : 4.2f;
                 bool armed = !OpeningSequencePlayer.NavigationHeld();
@@ -260,6 +266,7 @@ namespace TheFairyHills.Gameplay
             caption.fontSize = originalSize;
             caption.alpha = 1;
             material.DisableKeyword("UNDERLAY_ON");
+            navigation.fontMaterial.DisableKeyword("UNDERLAY_ON");
             outgoing.enabled = memoryFrame.enabled = picture.enabled = navigation.enabled = false;
             outgoing.sprite = picture.sprite = null;
             outgoing.rectTransform.localScale = picture.rectTransform.localScale = Vector3.one;
