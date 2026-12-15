@@ -11,7 +11,8 @@ function Write-FissureWall($variant, $name, $crop, $path) {
     magick -size 640x768 xc:black -fill white -draw "polygon $path" -blur 0x1.5 "$tmp/cut.png"
     magick -size 640x768 gradient:white-black -evaluate Pow 1.45 "$tmp/light.png"
     magick "$tmp/rock.png" "$tmp/light.png" -compose Multiply -composite "$tmp/dark.png"
-    magick "$tmp/dark.png" "$tmp/cut.png" -alpha off -compose CopyOpacity -composite -strip "PNG32:$out/$name.png"
+    magick -size 640x768 gradient:white-black -level 6%,48% "$tmp/cut.png" -compose Multiply -composite "$tmp/mask.png"
+    magick "$tmp/dark.png" "$tmp/mask.png" -alpha off -compose CopyOpacity -composite -strip "PNG32:$out/$name.png"
 }
 Write-FissureWall U1 RecessNear '592x934+998+454' '0,12 83,18 146,55 211,64 261,90 298,88 349,113 405,75 466,81 549,31 639,9 639,767 0,767'
 Write-FissureWall U2 RecessFar '1040x932+928+468' '0,0 58,12 119,59 164,53 205,83 240,68 286,125 343,147 393,99 474,88 512,45 556,56 639,6 639,767 0,767'

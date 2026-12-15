@@ -23,11 +23,11 @@ namespace TheFairyHills.Gameplay
         private OpeningSequencePlayer story;
         public GameObject sunlight;
         public AudioSource effects;
-        public AudioClip slam, ring, answer, score;
+        public AudioClip slam, ring, answer, ignition, score;
         internal AudioSource Music { get; set; }
         public CanvasGroup curtain;
-        public Image picture;
-        public Sprite duo;
+        public Image picture, outgoing;
+        public Sprite painting, wearing;
         public TMP_Text caption, navigation;
         public float exit;
         private PlayerController2D player;
@@ -35,8 +35,9 @@ namespace TheFairyHills.Gameplay
         private ChapterHUD hud;
         private TMP_Text prompt;
         private Camera view;
-        private bool modal = true, stepped, onSlab, nearPin;
-        private float previousX, impact = -10;
+        private bool modal = true, skipOpening, onSlab, nearPin;
+        private int nextCue;
+        private float impact = -10;
         private Vector3 shut;
 
         private void Awake()
@@ -72,11 +73,10 @@ namespace TheFairyHills.Gameplay
             yield return SceneManager.LoadSceneAsync(StoryName, LoadSceneMode.Additive);
             var storyScene = SceneManager.GetSceneByName(StoryName);
             story = storyScene.GetRootGameObjects()[0].GetComponent<OpeningSequencePlayer>();
-            bool skip = false;
             const float drop = 1.22f, closed = drop + .32f;
             for (float t = 0; t < closed; t += Time.deltaTime)
             {
-                if (SkipPressed) { skip = true; break; }
+                if (SkipPressed) { skipOpening = true; break; }
                 float fall = Mathf.Clamp01((t - drop) / .32f);
                 door.position = shut + Vector3.up * (6.6f * (1 - fall * fall));
                 curtain.alpha = 1 - Mathf.Clamp01(t / .28f);
@@ -85,16 +85,31 @@ namespace TheFairyHills.Gameplay
             door.position = shut;
             sunlight.SetActive(false);
             curtain.alpha = 1;
-            if (!skip)
+            if (!skipOpening)
             {
                 effects.PlayOneShot(slam);
                 yield return story.PresentPage(0);
-                if (!story.PageSkipped) yield return ChestPulse();
+                skipOpening = story.PageSkipped;
+                if (!skipOpening) yield return ChestPulse();
             }
             pulse.gameObject.SetActive(false);
             lights.ChestGlow = .44f;
             lights.SetSeep(1);
             curtain.alpha = 0;
+            if (!skipOpening)
+            {
+                yield return story.PresentPage(1);
+                skipOpening = story.PageSkipped;
+            }
+            if (!skipOpening) yield return Startled();
+            if (skipOpening)
+            {
+                effects.Stop();
+                nextCue = lights.fires.Length;
+                lights.FinishIgnition();
+            }
+            player.FaceLeft(false);
+            yield return SceneManager.UnloadSceneAsync(storyScene);
             yield return Release();
         }
 
@@ -106,7 +121,7 @@ namespace TheFairyHills.Gameplay
             effects.PlayOneShot(answer);
             for (float t = 0; t < 1.75f; t += Time.deltaTime)
             {
-                if (SkipPressed) break;
+                if (SkipPressed) { skipOpening = true; break; }
                 float wave = Mathf.Clamp01(t / 1.24f);
                 float energy = Mathf.Sin(Mathf.PI * Mathf.Sqrt(wave));
                 lights.ChestGlow = .44f + energy * .62f;
@@ -124,7 +139,6 @@ namespace TheFairyHills.Gameplay
         private IEnumerator Release()
         {
             do { yield return null; } while (OpeningSequencePlayer.NavigationHeld());
-            previousX = player.Body.position.x;
             hud.gameObject.SetActive(true);
             modal = false;
         }
@@ -140,13 +154,6 @@ namespace TheFairyHills.Gameplay
             }
             float x = player.Body.position.x;
             bool grounded = player.IsGrounded;
-            float dx = x - previousX;
-            previousX = x;
-            if (!stepped && grounded && Mathf.Abs(dx) > .002f)
-            {
-                StartCoroutine(Startled());
-                return;
-            }
             bool below = grounded && player.GroundPoint.y < -1;
             if (below && !onSlab)
             {
@@ -169,21 +176,19 @@ namespace TheFairyHills.Gameplay
 
         private IEnumerator Startled()
         {
-            modal = stepped = true;
-            hud.gameObject.SetActive(false);
-            lights.OnFirstGroundedStep();
-            bool skip = false;
-            for (float t = 0; t < 1.18f; t += Time.deltaTime)
+            // Keep a short, unlit view of the live corridor after the painted fires fade.
+            for (float t = 0; t < .4f; t += Time.deltaTime)
             {
-                if (SkipPressed) { skip = true; break; }
-                player.FaceLeft(t >= .16f && t < .92f);
+                if (SkipPressed) { skipOpening = true; yield break; }
                 yield return null;
             }
-            player.FaceLeft(false);
-            if (!skip) yield return story.PresentPage(1);
-            lights.FinishIgnition();
-            yield return SceneManager.UnloadSceneAsync(story.gameObject.scene);
-            yield return Release();
+            lights.BeginIgnition();
+            while (lights.Age < lights.Duration)
+            {
+                if (SkipPressed) { skipOpening = true; yield break; }
+                player.FaceLeft(lights.Age >= .16f && lights.Age < .92f);
+                yield return null;
+            }
         }
 
         private IEnumerator Memory()
@@ -198,38 +203,67 @@ namespace TheFairyHills.Gameplay
             hairpin.gameObject.SetActive(false);
             yield return new WaitForSeconds(.56f);
             if (rig) rig.EndInspection();
-            bool skip = false, armed = false;
-            navigation.enabled = true;
-            picture.enabled = true;
-            for (int page = 0; page < 2 && !skip; page++)
+            var originalPosition = caption.rectTransform.anchoredPosition;
+            float originalSize = caption.fontSize;
+            var material = caption.fontMaterial;
+            bool skip = false;
+            navigation.enabled = picture.enabled = true;
+            const float fade = .4f;
+            for (int page = 0; page < 3 && !skip; page++)
             {
-                picture.sprite = page == 0 ? hairpin.GetComponent<SpriteRenderer>().sprite : duo;
+                outgoing.sprite = picture.sprite;
+                outgoing.rectTransform.localScale = picture.rectTransform.localScale;
+                outgoing.enabled = page > 0;
+                picture.sprite = page == 0 ? hairpin.GetComponent<SpriteRenderer>().sprite :
+                    page == 1 ? painting : wearing;
                 memoryFrame.enabled = page == 0;
                 picture.rectTransform.localScale = Vector3.one * (page == 0 ? .48f : 1f);
-                caption.text = page == 0 ? "One petal was always shorter." : "She liked it that way.";
-                float duration = page == 0 ? 3.2f : 4.2f;
-                for (float t = 0; t < duration; t += Time.deltaTime)
+                caption.text = page == 0 ? "One petal was always shorter." :
+                    page == 1 ? "" : "She liked it that way.";
+                if (page == 2)
                 {
-                    curtain.alpha = page == 0 ? Mathf.SmoothStep(0, 1, t / .22f) : 1;
+                    caption.rectTransform.anchoredPosition = new Vector2(529, -223);
+                    caption.fontSize = 45;
+                    material.EnableKeyword("UNDERLAY_ON");
+                    material.SetColor("_UnderlayColor", new Color(.02f, .04f, .06f, .9f));
+                    material.SetFloat("_UnderlayOffsetY", -.35f);
+                    material.SetFloat("_UnderlayDilate", .45f);
+                    material.SetFloat("_UnderlaySoftness", .24f);
+                }
+                float hold = page == 0 ? 3.5f : page == 1 ? 3f : 4.2f;
+                bool armed = !OpeningSequencePlayer.NavigationHeld();
+                bool advance = false;
+                for (float t = 0; t < fade + hold; t += Time.deltaTime)
+                {
+                    float blend = Mathf.SmoothStep(0, 1, t / fade);
+                    curtain.alpha = page == 0 ? blend : 1;
+                    picture.color = new Color(1, 1, 1, page == 0 ? 1 : blend);
+                    caption.alpha = page == 2 ? blend : 1;
+                    if (blend >= 1) outgoing.enabled = false;
+                    if (SkipPressed) { skip = true; break; }
                     if (!OpeningSequencePlayer.NavigationHeld()) armed = true;
-                    var kb = Keyboard.current;
-                    if (armed && kb != null && kb.anyKey.wasPressedThisFrame)
-                    {
-                        skip = kb.escapeKey.wasPressedThisFrame;
-                        armed = false;
-                        break;
-                    }
+                    if (armed && Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
+                        advance = true;
+                    if (advance && blend >= 1) break;
                     yield return null;
                 }
             }
-            for (float t = 0; t < .25f; t += Time.deltaTime)
+            float from = curtain.alpha;
+            for (float t = 0; t < fade; t += Time.deltaTime)
             {
-                curtain.alpha = 1 - Mathf.SmoothStep(0, 1, t / .25f);
+                curtain.alpha = from * (1 - Mathf.SmoothStep(0, 1, t / fade));
                 yield return null;
             }
             curtain.alpha = 0;
             caption.text = "";
-            memoryFrame.enabled = picture.enabled = navigation.enabled = false;
+            caption.rectTransform.anchoredPosition = originalPosition;
+            caption.fontSize = originalSize;
+            caption.alpha = 1;
+            material.DisableKeyword("UNDERLAY_ON");
+            outgoing.enabled = memoryFrame.enabled = picture.enabled = navigation.enabled = false;
+            outgoing.sprite = picture.sprite = null;
+            outgoing.rectTransform.localScale = picture.rectTransform.localScale = Vector3.one;
+            picture.color = Color.white;
             yield return Release();
         }
 
@@ -278,11 +312,16 @@ namespace TheFairyHills.Gameplay
                 rim.enabled = alpha > 0;
                 rim.color = new Color(.41f, .85f, 1, alpha);
             }
+            while (nextCue < lights.fires.Length && lights.Age > nextCue * S3CorridorLights.Interval)
+            {
+                effects.PlayOneShot(ignition, .8f - nextCue * .08f);
+                nextCue++;
+            }
             for (int i = 0; i < lights.fires.Length; i++)
             {
                 var fire = lights.fires[i].transform;
-                float age = lights.Age - i * .28f;
-                float size = Mathf.SmoothStep(0, 1, age / .32f);
+                float age = lights.Age - i * S3CorridorLights.Interval;
+                float size = lights.Progress(i);
                 float phase = age * 5 + 1.34f * i;
                 var plume = fire.GetChild(0);
                 plume.localScale = Vector3.one * size;

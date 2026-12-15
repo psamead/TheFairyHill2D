@@ -22,8 +22,8 @@ MonoBehaviour:
     darkInk: 0
     goldEdge: 0
     alignRight: 0
-    captionAnchorMin: {x: 0.44270834, y: 0.75185186}
-    captionAnchorMax: {x: 0.921875, y: 0.86296296}
+    captionAnchorMin: {x: 0.46875, y: 0.38425925}
+    captionAnchorMax: {x: 0.9479167, y: 0.49537036}
     captionFontSize: 42
     navigationTint: {r: 0, g: 0, b: 0, a: 0}
     pulse:

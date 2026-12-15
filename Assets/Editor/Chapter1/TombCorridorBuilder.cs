@@ -16,6 +16,7 @@ namespace TheFairyHills.Editor
     {
         private const string ScenePath = "Assets/Scenes/" + TombCorridorSequence.SceneName + ".unity";
         private const string StoryPath = "Assets/Scenes/" + TombCorridorSequence.StoryName + ".unity";
+        private const string MemoryArt = "Assets/_Project/Art/Storyboards/S3_Hairpin_Memory/";
         private const string StoryArt = "Assets/_Project/Art/Storyboards/S3_Corridor/";
         private const string Art = "Assets/_Project/Art/Backgrounds/S3_TombCorridor/";
         private const string Materials = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/";
@@ -33,7 +34,8 @@ namespace TheFairyHills.Editor
                 SceneManager.GetSceneByPath(StoryPath).isLoaded)
                 throw new InvalidOperationException("Close the corridor and exit Play Mode before rebuilding.");
             var layout = JsonUtility.FromJson<Layout>(File.ReadAllText("Assets/_Project/Data/Layouts/S3_TombCorridor_layout_r01.json"));
-            foreach (string file in Directory.GetFiles(Art, "*.png").Concat(Directory.GetFiles(StoryArt, "*.png")))
+            foreach (string file in Directory.GetFiles(Art, "*.png").Concat(Directory.GetFiles(StoryArt, "*.png"))
+                         .Concat(Directory.GetFiles(MemoryArt, "*.png")))
             {
                 var importer = (TextureImporter)AssetImporter.GetAtPath(file);
                 bool wisp = Path.GetFileName(file).StartsWith("Wisp");
@@ -103,6 +105,8 @@ namespace TheFairyHills.Editor
                 Page("S3_01_SealedDoor_U1_R02", "The stone sealed the way back."),
                 Page("S3_02_BlueFire_U4_R02", "Then the stones lit up.")
             };
+            data.frames[0].captionAnchorMin = new Vector2(900f / 1920, 415f / 1080);
+            data.frames[0].captionAnchorMax = new Vector2(1820f / 1920, 535f / 1080);
             EditorUtility.SetDirty(data);
             AssetDatabase.SaveAssetIfDirty(data);
             Scene previous = SceneManager.GetActiveScene();
@@ -151,6 +155,9 @@ namespace TheFairyHills.Editor
             string file = deep ? "Deep" : "Shallow";
             float height = deep ? 2.87f : 1.05f;
             float width = deep ? 1.25f : .73f;
+            if (deep)
+                Paint(road, span.x < 20 ? "RecessNear" : "RecessFar", (span.x + span.y) * .5f,
+                    lip - 1.38f, span.y - span.x + .26f, 2.65f, -39, true);
             // Let the fractured edges overhang the old vertical cuts without changing the jump.
             Paint(road, file + "West", span.x - width * .31f, lip - height * .475f, width, height, -37, true);
             Paint(road, file + "East", span.y + width * .32f, lip - height * .475f, width, height, -37, true);
@@ -299,6 +306,7 @@ namespace TheFairyHills.Editor
             s.effects = fx.gameObject.AddComponent<AudioSource>();
             s.effects.playOnAwake = false;
             const string audio = "Assets/_Project/Audio/";
+            s.ignition = Asset<AudioClip>(audio + "SFX/S3_Ignition.wav");
             s.slam = Asset<AudioClip>(audio + "SFX/S3_Door.wav");
             s.answer = Asset<AudioClip>(audio + "SFX/S3_Answer.wav");
             s.ring = Asset<AudioClip>(audio + "SFX/S3_Stone.wav");
@@ -327,10 +335,14 @@ namespace TheFairyHills.Editor
             var black = Rect(canvas.transform, "Curtain");
             s.curtain = black.gameObject.AddComponent<CanvasGroup>();
             black.gameObject.AddComponent<Image>().color = Color.black;
+            s.outgoing = Rect(black, "Outgoing Memory").gameObject.AddComponent<Image>();
+            s.outgoing.preserveAspect = true;
+            s.outgoing.enabled = false;
             s.picture = Rect(black, "Memory").gameObject.AddComponent<Image>();
             s.picture.preserveAspect = true;
             s.picture.enabled = false;
-            s.duo = Asset<Sprite>("Assets/_Project/Art/Storyboards/Opening_Five_Scenes/OP03_U1_duo_layout_v6.png");
+            s.painting = Asset<Sprite>(MemoryArt + "S3_HM_02_Painting_R02.png");
+            s.wearing = Asset<Sprite>(MemoryArt + "S3_HM_03_Wearing_R03.png");
             s.memoryFrame = Centered(black, "Assets/_Project/Art/UI/HUD/UI_frame_thin.png", 990, 538);
             s.memoryFrame.type = Image.Type.Sliced;
             s.memoryFrame.enabled = false;

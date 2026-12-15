@@ -3,7 +3,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace TheFairyHills.Gameplay
 {
-    // S3 only. The opening director owns the door, blackout and first step.
+    // S3 only. The opening director owns the door, blackout and ignition.
     [DisallowMultipleComponent]
     public sealed class S3CorridorLights : MonoBehaviour
     {
@@ -18,7 +18,11 @@ namespace TheFairyHills.Gameplay
 
         public Light2D entrance;
         public float Daylight { get; private set; }
+        public const float Interval = .28f;
+        private const float Rise = .34f;
+        public float Duration => (fires.Length - 1) * Interval + Rise;
         public float Age => age;
+        public float Progress(int i) => Ease((age - i * Interval) / Rise);
         public float ChestGlow { get; set; }
         private Color[] original;
         private float seep, age;
@@ -59,16 +63,17 @@ namespace TheFairyHills.Gameplay
             if (!lit) seep = Mathf.Clamp01(amount);
         }
 
-        public void OnFirstGroundedStep()
+        public void BeginIgnition()
         {
-            if (lit || seep < 1f) return;
+            if (lit) return;
             lit = true;
             age = 0f;
         }
 
         public void FinishIgnition()
         {
-            age = Mathf.Max(age, (fires.Length - 1) * .28f + .34f);
+            BeginIgnition();
+            age = Mathf.Max(age, Duration);
         }
 
         private static float Ease(float t) => Mathf.SmoothStep(0f, 1f, t);
@@ -106,7 +111,7 @@ namespace TheFairyHills.Gameplay
             {
                 float pulse = 0.92f + 0.05f * Mathf.Sin(age * 5.3f + i * 2f)
                     + 0.03f * Mathf.Cos(age * 8f + i);
-                SetLight(fires[i], flamePeak * Ease((age - i * 0.28f) / 0.34f) * pulse);
+                SetLight(fires[i], flamePeak * Progress(i) * pulse);
             }
         }
 
