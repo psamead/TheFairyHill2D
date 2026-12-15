@@ -120,7 +120,7 @@ namespace TheFairyHills.Gameplay
                 for (int j = -1; j <= 1; j++)
                 {
                     int n = vertices.Count;
-                    vertices.Add(transform.InverseTransformPoint(new Vector3(x + j * .019f * normal.x, y + j * .019f * normal.y)));
+                    vertices.Add(transform.InverseTransformPoint(new Vector3(x + j * .024f * normal.x, y + j * .024f * normal.y)));
                     colors.Add(new Color(.48f, .94f, 1, j == 0 ? light : 0));
                     if (i == 0 || j == -1) continue;
                     indices.Add(n - 4); indices.Add(n - 1); indices.Add(n);

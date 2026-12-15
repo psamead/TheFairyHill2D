@@ -256,7 +256,12 @@ namespace TheFairyHills.Editor
                 water.foot = Paint(slab.transform, "Glow", center, p.z, .94f, .21f, -3);
                 water.stone.enabled = water.rim.enabled = water.reflection.enabled = water.foot.enabled = false;
                 var waves = water.GetComponent<MeshRenderer>();
-                waves.sharedMaterial = water.rim.sharedMaterial;
+                const string rippleMaterial = "Assets/_Project/Shaders/S3Ripple.mat";
+                if (!AssetDatabase.LoadAssetAtPath<Material>(rippleMaterial))
+                    AssetDatabase.CreateAsset(new Material(Asset<Shader>("Assets/_Project/Shaders/S3Ripple.shader")), rippleMaterial);
+                waves.sharedMaterial = Asset<Material>(rippleMaterial);
+                waves.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                waves.receiveShadows = false;
                 waves.sortingOrder = -2;
                 stones.Add(water);
             }
@@ -375,6 +380,7 @@ namespace TheFairyHills.Editor
             s.pulse = pulse.gameObject.AddComponent<CanvasGroup>();
             var shadow = Rect(pulse, "Dark room");
             shadow.sizeDelta = Vector2.one * 8000;
+            shadow.gameObject.AddComponent<CanvasRenderer>();
             shadow.gameObject.AddComponent<S3PulseShadow>().raycastTarget = false;
             s.pulseCore = Centered(pulse, "Glow", 325, 325);
             s.pulseCore.color = new Color(.55f,.9f,1);

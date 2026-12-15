@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace TheFairyHills.Gameplay
 {
     // Black out the room without covering the actual, blue-lit collar and face.
-    public sealed class S3PulseShadow : MaskableGraphic
+    public sealed class S3PulseShadow : RawImage
     {
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
