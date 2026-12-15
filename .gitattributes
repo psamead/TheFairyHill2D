@@ -1,3 +1,21 @@
 # Preserve exact bytes of the transferred reference snapshots for their SHA-256 manifests.
 /Docs/References/Opening_Chapter1_Placeholder_v1/* -text
 /Docs/References/Niamh_Surface_Audio_v1/* -text
+
+# S3 corridor playtest through R04. Store scoped runtime media and reviewed captures in LFS.
+/Assets/_Project/Art/Backgrounds/S3_TombCorridor/*.png filter=lfs diff=lfs merge=lfs -text
+/Assets/_Project/Art/Storyboards/S3_Corridor/*.png filter=lfs diff=lfs merge=lfs -text
+/Assets/_Project/Art/Storyboards/S3_Hairpin_Memory/*.png filter=lfs diff=lfs merge=lfs -text
+/Assets/_Project/Audio/SFX/S3_Answer.wav filter=lfs diff=lfs merge=lfs -text
+/Assets/_Project/Audio/SFX/S3_Door.wav filter=lfs diff=lfs merge=lfs -text
+/Assets/_Project/Audio/SFX/S3_Ignition.wav filter=lfs diff=lfs merge=lfs -text
+/Assets/_Project/Audio/SFX/S3_Stone.wav filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Section1_R01/*.png filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Section1_R01/*.jpg filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Section1_R01/*.mp4 filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Playtest_R03/*.png filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Playtest_R03/*.jpg filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Playtest_R03/*.mp4 filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Playtest_R04/*.png filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Playtest_R04/*.jpg filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Playtest_R04/*.mp4 filter=lfs diff=lfs merge=lfs -text
