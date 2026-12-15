@@ -264,3 +264,7 @@ The workstation accepted the first corridor section brief. The Git-only baseline
 ## 2026-12-15 · Chapter II corridor review
 
 [Playtest R03 and silver hairpin R02](S3_Corridor_Playtest_R03.md) supersede the R01 door, handheld light and wood prototype. The combined brief is implemented and recorded locally through a175722. The original Editor completed natural and manual S2 routes, both supports, satchel and a fresh start. Story pages were checked at 720p and 1080p. The owner still needs to assess the look, sound and feel. No push or player build.
+
+## 2026-12-15 · Chapter II corridor R04
+
+[Playtest R04](S3_Corridor_Playtest_R04.md) replaces the R03 first-step trigger and OP03 placeholder. U1 moved, U4 precedes live ignition, both deep recesses gained walls and the silver hairpin now has three memory shots. The original Editor ran S2 through MainMenu with game audio, plus the manual pickup, support and new-adventure routes. [Compare both resolutions](References/S3_Corridor_Playtest_R04/Pages.jpg) and [both gaps](References/S3_Corridor_Playtest_R04/Walls.png). No Chapter 1 gameplay changes. Owner review pending.

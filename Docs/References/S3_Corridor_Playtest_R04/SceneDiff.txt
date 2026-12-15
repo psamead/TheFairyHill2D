@@ -1,0 +1,13 @@
+Assets/Scenes/Ch2_S3_CorridorStory.unity 28 28 removed [] new []
+Assets/Scenes/Ch2_S3_TombCorridor.unity 436 446 removed [] new ['/Tomb Corridor.0/"L3 \\u2022 Stone".0/RecessFar.0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/RecessFar.0/0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/RecessFar.0/1', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/RecessNear.0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/RecessNear.0/0', '/Tomb Corridor.0/"L3 \\u2022 Stone".0/RecessNear.0/1', '/Tomb Corridor.0/Corridor overlay.0/Curtain.0/Outgoing Memory.0', '/Tomb Corridor.0/Corridor overlay.0/Curtain.0/Outgoing Memory.0/0', '/Tomb Corridor.0/Corridor overlay.0/Curtain.0/Outgoing Memory.0/1', '/Tomb Corridor.0/Corridor overlay.0/Curtain.0/Outgoing Memory.0/2']
+/Tomb Corridor.0/"L3 \u2022 Stone".0/0
++   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/RecessNear.0/0}
++   - {fileID: /Tomb Corridor.0/"L3 \u2022 Stone".0/RecessFar.0/0}
+/Tomb Corridor.0/3
++   ignition: {fileID: 8300000, guid: 80be0b3286e09164c87fc421efb572b5, type: 3}
+-   duo: {fileID: 21300000, guid: adc59805f403431da135289488e3bb16, type: 3}
++   outgoing: {fileID: /Tomb Corridor.0/Corridor overlay.0/Curtain.0/Outgoing Memory.0/2}
++   painting: {fileID: 21300000, guid: e2df2af8bad31784e927d9c85ec81b99, type: 3}
++   wearing: {fileID: 21300000, guid: e0eb13b780d06e4418e5e0a08b9b890c, type: 3}
+/Tomb Corridor.0/Corridor overlay.0/Curtain.0/0
++   - {fileID: /Tomb Corridor.0/Corridor overlay.0/Curtain.0/Outgoing Memory.0/0}
