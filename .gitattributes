@@ -22,3 +22,11 @@
 
 # Shared first-pickup cue for the forest and corridor.
 /Assets/_Project/Audio/SFX/SFX_pickup_front_R07.ogg filter=lfs diff=lfs merge=lfs -text
+
+# Approved R05 through R07 original-speed Play Mode recordings.
+/Docs/References/S3_Corridor_Playtest_R05/Forest_R05.mp4 filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Playtest_R05/Corridor_R05.mp4 filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Playtest_R06/Forest_R06.mp4 filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Playtest_R06/Corridor_R06.mp4 filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Playtest_R07/Forest_R07.mp4 filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Playtest_R07/Corridor_R07.mp4 filter=lfs diff=lfs merge=lfs -text
