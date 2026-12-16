@@ -1,0 +1,5 @@
+Original Unity 6000.3.24f1, 17 December 2026, Edit Mode to Edit Mode.
+Cursor 60 to 67. Errors 0 to 0. Warnings 5 to 6. Logs 24 to 30.
+One Account API timeout. Three cross reveal messages and three no-listener notices on the menu path.
+Editor.log also recorded 14 licensing 404 messages. No project compilation failures or shader errors observed.
+Live S3 review showed one player, one camera, one global light, one listener. Raw diagnostics retained locally.

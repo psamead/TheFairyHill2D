@@ -1,0 +1,234 @@
+run,second,observation
+forestFilm7,0.7656,empty0
+forestFilm7,1.5446,land0
+forestFilm7,1.7886,rings0
+forestFilm7,4.1226,rest0
+forestFilm7,8.2556,left0
+forestFilm7,8.7956,right0
+forestFilm7,10.3806,off0
+forestFilm7,12.1966,empty1
+forestFilm7,13.0246,land1
+forestFilm7,13.2686,rings1
+forestFilm7,15.6036,rest1
+forestFilm7,20.6926,left1
+forestFilm7,21.5886,right1
+forestFilm7,23.1946,off1
+forestFilm7,23.1976,discovery
+forestFilm7,23.1986,"acquired (47.70, 0.02) paused=True HUD=False trigger=False"
+forestFilm7,24.2426,card
+forestFilm7,28.6496,lesson
+forestFilm7,31.3046,satchel
+forestFilm7,31.7896,locked
+forestFilm7,36.0806,Q
+forestFilm7,65.0596,wall
+forestFilm7,65.7926,unlocked
+forestFilm7,67.6896,iron0
+forestFilm7,71.7156,iron1
+forestFilm7,75.7146,iron2
+forestFilm7,79.9136,iron3
+forestFilm7,84.0346,"after (49.00, 0.02) notes False False cross True pulse True count 3 pin False pause=0 selected=Iron Cross (UnityEngine.GameObject)"
+forestFilm7,84.0376,ironReturn
+full7,15.3846,outside
+full7,19.8876,inside
+full7,24.1846,gate
+full7,24.1866,gate lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=0
+full7,25.0686,U1 lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=0.001117275
+full7,26.1626,sealed
+full7,29.8536,gate lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=0.0005857511
+full7,29.8616,cold lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=1
+full7,30.0516,"01b 0.1902963 portrait=0 center=(944.12, 532.06, 0.00) size=(33.88, 33.88) ring=(220.19, 220.19) white=0 nav=0"
+full7,30.0536,cold0
+full7,30.6836,"01b 0.8206588 portrait=0 center=(944.12, 532.06, 0.00) size=(33.88, 33.88) ring=(220.19, 220.19) white=0 nav=0"
+full7,30.6866,cold1
+full7,31.1616,"01b 1.300386 portrait=0.06126057 center=(944.12, 532.06, 0.00) size=(33.88, 33.88) ring=(220.19, 220.19) white=0 nav=0"
+full7,31.1636,cold2
+full7,31.7116,"01b 1.850466 portrait=0.5958589 center=(944.12, 532.06, 0.00) size=(33.88, 33.88) ring=(220.19, 220.19) white=0 nav=0"
+full7,31.7136,cold3
+full7,32.3216,"01b 2.460024 portrait=1 center=(944.12, 532.06, 0.00) size=(33.88, 33.88) ring=(220.19, 220.19) white=0 nav=0"
+full7,32.3236,cold4
+full7,32.6926,"01b 2.831704 portrait=1 center=(944.12, 532.06, 0.00) size=(326.01, 326.01) ring=(220.19, 220.19) white=0 nav=0"
+full7,32.6956,cold5
+full7,33.5336,"01b 3.672268 portrait=1 center=(944.12, 532.06, 0.00) size=(1417.62, 1417.62) ring=(701.49, 701.49) white=0 nav=0"
+full7,33.5356,cold6
+full7,34.4216,"01b 4.560269 portrait=1 center=(944.12, 532.06, 0.00) size=(3641.66, 3641.66) ring=(3197.04, 3197.04) white=1 nav=0"
+full7,34.4236,cold7
+full7,34.8916,pulse lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=0
+full7,35.1316,"sweep 0.2407742 center=(288.15, 398.34, 0.00) R=0 corner=1768.502 fires=0 day=0"
+full7,35.1346,beat1
+full7,35.2036,pulse
+full7,35.3526,"sweep 0.4609416 center=(288.15, 398.66, 0.00) R=0 corner=1768.377 fires=0 day=0"
+full7,35.3546,pause
+full7,35.6846,"sweep 0.7935153 center=(288.15, 399.24, 0.00) R=64.2382 corner=1768.153 fires=0 day=0"
+full7,35.6866,rise
+full7,35.8626,"sweep 0.9717414 center=(288.15, 399.42, 0.00) R=231.9004 corner=1768.085 fires=0 day=0"
+full7,35.8656,beat2
+full7,36.3316,"sweep 1.440854 center=(288.15, 399.06, 0.00) R=854.093 corner=1768.224 fires=0 day=0"
+full7,36.3346,wave
+full7,36.8896,"sweep 1.998199 center=(288.15, 398.26, 0.00) R=1803.76 corner=1768.531 fires=0 day=0"
+full7,36.8936,corner
+full7,36.9816,"sweep 2.090481 center=(288.15, 398.24, 0.00) R=1919.739 corner=1768.539 fires=0 day=0"
+full7,36.9846,beyond
+full7,37.4036,"sweep 2.512002 center=(288.15, 398.75, 0.00) R=1919.542 corner=1768.342 fires=0 day=0"
+full7,37.4066,darkHold
+full7,37.5926,gate lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0.44 seep=0 alpha=0
+full7,37.8676,U4 lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0.44 seep=0 alpha=0.01866469
+full7,38.9386,firepage
+full7,42.6286,gate lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0.44 seep=0 alpha=0.0006079345
+full7,42.6366,return lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0.44 seep=0 alpha=0
+full7,42.6396,dark
+full7,43.3196,return lit=1 plumes=1 sparks=1 cues=1 left=False x=2.7 age=0.0831122 chest=0.44 seep=0 alpha=0
+full7,43.3196,ignite 0 x=4.7 age=0.0831122
+full7,43.4236,return lit=1 plumes=1 sparks=1 cues=1 left=True x=2.7 age=0.1898513 chest=0.44 seep=0 alpha=0
+full7,43.6936,return lit=2 plumes=2 sparks=2 cues=2 left=True x=2.7 age=0.3706535 chest=0.44 seep=0 alpha=0
+full7,43.6946,ignite 1 x=12.6 age=0.3706535
+full7,43.6956,steady 0 age=0.3706535
+full7,43.7016,look
+full7,43.8716,return lit=2 plumes=3 sparks=3 cues=3 left=True x=2.7 age=0.6418625 chest=0.44 seep=0 alpha=0
+full7,43.8716,ignite 2 x=19 age=0.6418625
+full7,43.8736,look
+full7,43.8776,return lit=3 plumes=3 sparks=3 cues=3 left=True x=2.7 age=0.6480525 chest=0.44 seep=0 alpha=0
+full7,43.9016,steady 1 age=0.6716019
+full7,44.1526,return lit=3 plumes=3 sparks=3 cues=3 left=False x=2.7 age=0.9206989 chest=0.44 seep=0 alpha=0
+full7,44.1896,return lit=3 plumes=4 sparks=4 cues=4 left=False x=2.7 age=0.960153 chest=0.44 seep=0 alpha=0
+full7,44.1906,ignite 3 x=28.6 age=0.960153
+full7,44.1976,return lit=4 plumes=4 sparks=4 cues=4 left=False x=2.7 age=0.968267 chest=0.44 seep=0 alpha=0
+full7,44.2196,steady 2 age=0.9900633
+full7,44.5136,return lit=4 plumes=5 sparks=5 cues=5 left=False x=2.7 age=1.283947 chest=0.44 seep=0 alpha=0
+full7,44.5136,ignite 4 x=35.5 age=1.283947
+full7,44.5236,return lit=5 plumes=5 sparks=5 cues=5 left=False x=2.7 age=1.294099 chest=0.44 seep=0 alpha=0
+full7,44.5396,steady 3 age=1.310583
+full7,44.8646,steady 4 age=1.632841
+full7,44.8716,ready S3 notes True True cross True pulse True count 5 pin False
+full7,44.8726,"story loaded=False flames=5 lights=5 age=1.640311 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0"
+full7,45.1096,warm first age=1.88043 day=5.550775E-09 complete=1
+full7,45.1746,still
+full7,49.1796,warm
+full7,53.1336,breathe
+full7,53.1346,"first D (2.70, 0.01) age=9.904736 -114890 S3_TombCorridor_BGM_v1_loop 0.3 1717900"
+full7,55.0496,far
+full7,57.2056,home
+full7,58.4506,seven
+full7,60.9336,near
+full7,61.4976,land0
+full7,61.7426,rings0
+full7,64.0756,rest0
+full7,66.1536,left0
+full7,66.6726,right0
+full7,68.2706,off0
+full7,74.5936,prompt
+full7,76.1676,bend
+full7,76.7196,memory 1 Hairpin caption=One petal was always shorter. frame=True
+full7,77.8446,memory1
+full7,80.6166,memory 2 S3_HM_02_Painting_R02 caption= frame=False
+full7,81.7396,memory2
+full7,84.0166,memory 3 S3_HM_03_Wearing_R03 caption=She liked it that way. frame=False
+full7,85.1616,memory3
+full7,89.2726,return
+full7,89.8746,relics
+full7,91.3316,both
+full7,93.1226,pin0
+full7,96.0376,pin1
+full7,100.5596,"after (23.72, -0.40) notes True True cross True pulse True count 5 pin True pause=0 selected=Silver Hairpin (UnityEngine.GameObject)"
+full7,100.5616,pinReturn
+full7,102.4376,iron0
+full7,106.4946,iron1
+full7,110.5036,iron2
+full7,114.7206,iron3
+full7,118.8166,"after (23.72, -0.40) notes True True cross True pulse True count 5 pin True pause=0 selected=Iron Cross (UnityEngine.GameObject)"
+full7,118.8186,ironReturn
+full7,120.0846,notes
+full7,122.7686,wide
+full7,123.4156,land1
+full7,123.6616,rings1
+full7,125.9976,rest1
+full7,128.2836,left1
+full7,129.1796,right1
+full7,131.0656,off1
+full7,137.5796,end
+full7,138.4326,listener switch gap 17442 samples
+full7,139.9856,menu
+full7,140.0986,menu S3 lights 0 state False
+crossEsc7,27.252,"acquired (47.70, 0.02) paused=True HUD=False trigger=False"
+crossEsc7,41.732,Esc first iron
+crossEsc7,53.823,"after (49.00, 0.02) notes False False cross True pulse True count 3 pin False pause=0 selected=Iron Cross (UnityEngine.GameObject)"
+crossEsc7,61.662,first pin escape True
+crossEsc7,66.468,"after (23.70, -0.40) notes False False cross True pulse True count 3 pin True pause=0 selected=Silver Hairpin (UnityEngine.GameObject)"
+crossEsc7,72.054,"after (23.70, -0.40) notes False False cross True pulse True count 3 pin True pause=0 selected=Iron Cross (UnityEngine.GameObject)"
+crossEsc7,74.872,"after (23.70, -0.40) notes False False cross True pulse True count 3 pin True pause=0 selected=Silver Hairpin (UnityEngine.GameObject)"
+crossEsc7,76.519,replay end notes False False cross True pulse True count 3 pin True pause=False
+crossEsc7,79.25,"entries Close button,Relics,Memories,Note,Iron Cross,Silver Hairpin"
+crossEsc7,90.821,FINISHED new Ch1_S1_Village notes False False cross False pulse False count 0 pin False unlock=False
+keys7,0.007,U1 lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=0.7829394
+keys7,1.462,cold lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=1
+keys7,1.463,"01b 0.4723004 portrait=0 center=(629.41, 354.71, 0.00) size=(33.88, 33.88) ring=(220.19, 220.19) white=0 nav=0"
+keys7,1.812,"01b 0.8215932 portrait=0 center=(629.41, 354.71, 0.00) size=(33.88, 33.88) ring=(220.19, 220.19) white=0 nav=0"
+keys7,2.442,"01b 4.738534 portrait=1 center=(629.41, 354.71, 0.00) size=(3641.66, 3641.66) ring=(3197.04, 3197.04) white=1 nav=0"
+keys7,2.496,"01b 4.792329 portrait=1 center=(629.41, 354.71, 0.00) size=(3641.66, 3641.66) ring=(3197.04, 3197.04) white=1 nav=0"
+keys7,2.57,"01b 4.866366 portrait=1 center=(629.41, 354.71, 0.00) size=(3641.66, 3641.66) ring=(3197.04, 3197.04) white=1 nav=0"
+keys7,2.647,"01b 4.942808 portrait=1 center=(629.41, 354.71, 0.00) size=(3641.66, 3641.66) ring=(3197.04, 3197.04) white=1 nav=0"
+keys7,2.762,pulse lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=0
+keys7,3.002,"sweep 0.2416182 center=(192.10, 265.66, 0.00) R=0 corner=1178.962 fires=0 day=0"
+keys7,3.222,"sweep 0.4608567 center=(192.10, 265.51, 0.00) R=0 corner=1179.021 fires=0 day=0"
+keys7,3.552,"sweep 0.7907075 center=(192.10, 265.61, 0.00) R=41.39818 corner=1178.982 fires=0 day=0"
+keys7,3.731,"sweep 0.9702423 center=(192.10, 265.80, 0.00) R=153.5428 corner=1178.907 fires=0 day=0"
+keys7,4.204,"sweep 1.442909 center=(192.10, 266.27, 0.00) R=571.4478 corner=1178.726 fires=0 day=0"
+keys7,4.753,"sweep 1.991828 center=(192.10, 265.96, 0.00) R=1194.448 corner=1178.848 fires=0 day=0"
+keys7,4.886,"sweep 2.12526 center=(192.10, 265.95, 0.00) R=1279.649 corner=1178.849 fires=0 day=0"
+keys7,5.272,"sweep 2.511039 center=(192.10, 265.50, 0.00) R=1279.825 corner=1179.025 fires=0 day=0"
+keys7,5.463,gate lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0.44 seep=0 alpha=0
+keys7,5.712,U4 lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0.44 seep=0 alpha=0.001497783
+keys7,7.325,gate lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0.44 seep=0 alpha=0.0006166631
+keys7,7.332,return lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0.44 seep=0 alpha=0
+keys7,7.975,ignite 0 x=4.7 age=0.002539505
+keys7,7.979,return lit=0 plumes=1 sparks=1 cues=1 left=False x=2.7 age=0.002539505 chest=0.44 seep=0 alpha=0
+keys7,7.983,return lit=1 plumes=1 sparks=1 cues=1 left=False x=2.7 age=0.0069901 chest=0.44 seep=0 alpha=0
+keys7,8.137,return lit=1 plumes=1 sparks=1 cues=1 left=True x=2.7 age=0.1618961 chest=0.44 seep=0 alpha=0
+keys7,8.293,ignite 1 x=12.6 age=0.3202694
+keys7,8.296,return lit=1 plumes=2 sparks=2 cues=2 left=True x=2.7 age=0.3202694 chest=0.44 seep=0 alpha=0
+keys7,8.305,return lit=2 plumes=2 sparks=2 cues=2 left=True x=2.7 age=0.3295982 chest=0.44 seep=0 alpha=0
+keys7,8.409,steady 0 age=0.4357954
+keys7,8.615,ignite 2 x=19 age=0.6421615
+keys7,8.618,return lit=2 plumes=3 sparks=3 cues=3 left=True x=2.7 age=0.6421615 chest=0.44 seep=0 alpha=0
+keys7,8.723,steady 1 age=0.7497474
+keys7,8.729,return lit=3 plumes=3 sparks=3 cues=3 left=True x=2.7 age=0.7497474 chest=0.44 seep=0 alpha=0
+keys7,8.896,return lit=3 plumes=3 sparks=3 cues=3 left=False x=2.7 age=0.9208037 chest=0.44 seep=0 alpha=0
+keys7,8.935,ignite 3 x=28.6 age=0.9620154
+keys7,8.939,return lit=3 plumes=4 sparks=4 cues=4 left=False x=2.7 age=0.9620154 chest=0.44 seep=0 alpha=0
+keys7,8.946,return lit=4 plumes=4 sparks=4 cues=4 left=False x=2.7 age=0.9704736 chest=0.44 seep=0 alpha=0
+keys7,8.963,steady 2 age=0.9902092
+keys7,9.253,ignite 4 x=35.5 age=1.280312
+keys7,9.257,return lit=4 plumes=5 sparks=5 cues=5 left=False x=2.7 age=1.280312 chest=0.44 seep=0 alpha=0
+keys7,9.263,return lit=5 plumes=5 sparks=5 cues=5 left=False x=2.7 age=1.287979 chest=0.44 seep=0 alpha=0
+keys7,9.285,steady 3 age=1.312326
+keys7,9.603,steady 4 age=1.630338
+keys7,9.857,warm first age=1.882938 day=2.587982E-07 complete=1
+keys7,9.926,held lock 1.950054 x=2.7
+keys7,9.931,ready S3 notes False False cross True pulse True count 0 pin False
+keys7,9.932,"story loaded=False flames=5 lights=5 age=1.953053 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0"
+keys7,18.524,"first D (2.70, 0.01) age=10.4543 -107474 S3_TombCorridor_BGM_v1_loop 0.3 923865"
+keys7,56.29,memory 1 Hairpin caption=One petal was always shorter. frame=True
+keys7,57.454,Esc on pin
+keys7,63.99,"after (23.95, -0.40) notes False False cross True pulse True count 0 pin True pause=0 selected=Silver Hairpin (UnityEngine.GameObject)"
+keys7,69.586,"after (23.95, -0.40) notes False False cross True pulse True count 0 pin True pause=0 selected=Iron Cross (UnityEngine.GameObject)"
+skip7Pulse,0.003,U1 lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=1
+skip7Pulse,3.793,gate lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=0.000508554
+skip7Pulse,3.799,cold lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=1
+skip7Pulse,8.829,pulse lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=0
+skip7Pulse,9.071,"sweep 0.242148 center=(192.10, 265.53, 0.00) R=0 corner=1179.012 fires=0 day=0"
+skip7Pulse,9.29,"sweep 0.4611847 center=(192.10, 265.72, 0.00) R=0 corner=1178.94 fires=0 day=0"
+skip7Pulse,9.619,"sweep 0.7904965 center=(192.10, 266.11, 0.00) R=41.28462 corner=1178.788 fires=0 day=0"
+skip7Pulse,9.8,"sweep 0.9709514 center=(192.10, 266.26, 0.00) R=154.0321 corner=1178.732 fires=0 day=0"
+skip7Pulse,10.24,Esc pulse closeup=5.027647 remaining sunlight=False alpha=0 age=0
+skip7Pulse,10.244,ignite 0 x=4.7 age=1.633754
+skip7Pulse,10.245,ignite 1 x=12.6 age=1.633754
+skip7Pulse,10.245,ignite 2 x=19 age=1.633754
+skip7Pulse,10.246,ignite 3 x=28.6 age=1.633754
+skip7Pulse,10.246,ignite 4 x=35.5 age=1.633754
+skip7Pulse,10.246,steady 0 age=1.633754
+skip7Pulse,10.247,steady 1 age=1.633754
+skip7Pulse,10.247,steady 2 age=1.633754
+skip7Pulse,10.248,steady 3 age=1.633754
+skip7Pulse,10.248,steady 4 age=1.633754
+skip7Pulse,10.493,ready S3 notes False False cross True pulse True count 0 pin False
+skip7Pulse,10.494,"story loaded=False flames=5 lights=5 age=1.879875 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0"
+skip7Pulse,10.495,warm first age=1.882148 day=1.383619E-07 complete=1

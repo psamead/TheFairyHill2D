@@ -1,0 +1,67 @@
+run,second,observation
+baseEdge7,0.000,start 1280x720
+baseEdge7,1.053,pass 0 walk=True
+baseEdge7,1.054,"landing (34.36, 0.21)"
+baseEdge7,3.442,"pass done 0 pos (38.34, 0.21) ground True max 38.34204 peak 0.205 low 0 landings 1 ends 0"
+baseEdge7,3.443,pass 1 walk=False
+baseEdge7,5.353,"landing (38.36, 0.20)"
+baseEdge7,6.132,"pass done 1 pos (38.36, 0.20) ground True max 38.36138 peak 2.485001 low 0 landings 2 ends 0"
+baseEdge7,6.133,pass 2 walk=False
+baseEdge7,8.632,"landing (38.31, 0.21)"
+baseEdge7,9.416,"pass done 2 pos (38.31, 0.21) ground True max 38.36138 peak 2.487155 low 0 landings 3 ends 0"
+baseEdge7,9.416,pass 3 walk=False
+baseEdge7,10.193,"landing (38.31, 0.21)"
+baseEdge7,10.964,"pass done 3 pos (38.31, 0.21) ground True max 38.36138 peak 2.487155 low 0 landings 4 ends 0"
+baseEdge7,10.964,pass 4 walk=False
+baseEdge7,13.412,"landing (38.40, 0.18)"
+baseEdge7,14.190,"pass done 4 pos (38.40, 0.18) ground True max 38.39532 peak 2.487155 low 0 landings 5 ends 0"
+baseEdge7,14.191,pass 5 walk=False
+baseEdge7,16.813,"landing (38.34, 0.20)"
+baseEdge7,17.592,"pass done 5 pos (38.34, 0.20) ground True max 38.39532 peak 2.489305 low 0 landings 6 ends 0"
+baseEdge7,18.095,FINISHED Ch2_S3_TombCorridor ends 0
+edgeFree7,0.000,start 1280x720
+edgeFree7,1.056,pass 0 walk=True
+edgeFree7,1.057,"landing (34.36, 0.21)"
+edgeFree7,3.447,"pass done 0 pos (38.12, 0.21) ground True max 38.12004 peak 0.205 low 0 landings 1 ends 0"
+edgeFree7,3.448,pass 1 walk=False
+edgeFree7,5.328,"landing (38.12, 0.21)"
+edgeFree7,6.110,"pass done 1 pos (38.12, 0.21) ground True max 38.12004 peak 2.485001 low 0 landings 2 ends 0"
+edgeFree7,6.111,pass 2 walk=False
+edgeFree7,8.529,"landing (38.12, 0.21)"
+edgeFree7,9.308,"pass done 2 pos (38.12, 0.21) ground True max 38.12004 peak 2.485001 low 0 landings 3 ends 0"
+edgeFree7,9.309,pass 3 walk=False
+edgeFree7,10.089,"landing (38.12, 0.21)"
+edgeFree7,10.859,"pass done 3 pos (38.12, 0.21) ground True max 38.12004 peak 2.485001 low 0 landings 4 ends 0"
+edgeFree7,10.860,pass 4 walk=False
+edgeFree7,13.268,"landing (38.12, 0.21)"
+edgeFree7,14.050,"pass done 4 pos (38.12, 0.21) ground True max 38.12004 peak 2.485001 low 0 landings 5 ends 0"
+edgeFree7,14.050,pass 5 walk=False
+edgeFree7,16.469,"landing (38.12, 0.21)"
+edgeFree7,17.245,"pass done 5 pos (38.12, 0.21) ground True max 38.12004 peak 2.485001 low 0 landings 6 ends 0"
+edgeFree7,17.748,FINISHED Ch2_S3_TombCorridor ends 0
+edgePinWalk7,0.000,start 1280x720
+edgePinWalk7,1.054,pass 0 walk=True
+edgePinWalk7,1.055,"landing (34.36, 0.21)"
+edgePinWalk7,2.190,"end (37.67, 0.21) grounded=True"
+edgePinWalk7,3.451,"pass done 0 pos (37.67, 0.21) ground True max 37.67004 peak 0.205 low 0 landings 1 ends 1"
+edgePinWalk7,5.590,FINISHED MainMenu ends 1
+edgePinJump7,0.000,start 1280x720
+edgePinJump7,1.053,pass 0 walk=False
+edgePinJump7,1.054,"landing (34.36, 0.21)"
+edgePinJump7,2.295,"landing (38.12, 0.21)"
+edgePinJump7,2.296,"end (38.12, 0.21) grounded=True"
+edgePinJump7,3.075,"pass done 0 pos (38.12, 0.21) ground True max 38.12004 peak 2.485001 low 0 landings 2 ends 1"
+edgePinJump7,5.211,FINISHED MainMenu ends 1
+edgePinJump7b,0.000,start 1280x720
+edgePinJump7b,1.055,"landing (34.36, 0.21)"
+edgePinJump7b,1.918,"turn in air 0 (38.12, 2.25) ground=False ends=0"
+edgePinJump7b,2.146,"landing (37.35, 0.21)"
+edgePinJump7b,2.847,"return 0 (34.59, 0.21) grounded=True ends=0"
+edgePinJump7b,3.709,"turn in air 1 (38.12, 2.25) ground=False ends=0"
+edgePinJump7b,3.945,"landing (37.24, 0.21)"
+edgePinJump7b,4.626,"return 1 (34.59, 0.21) grounded=True ends=0"
+edgePinJump7b,4.627,pass 0 walk=False
+edgePinJump7b,5.866,"landing (38.12, 0.21)"
+edgePinJump7b,5.867,"end (38.12, 0.21) grounded=True"
+edgePinJump7b,6.650,"pass done 0 pos (38.12, 0.21) ground True max 38.12004 peak 2.485001 low 0 landings 4 ends 1"
+edgePinJump7b,8.786,FINISHED MainMenu ends 1

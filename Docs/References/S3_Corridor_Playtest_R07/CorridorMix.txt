@@ -1,0 +1,6 @@
+Decoded seconds 140.0107 mean dBFS -22.4 peak 1.0163
+Top four template matches separated by >= 0.5 seconds, high-pass 450 Hz. Time, relative projection, normalized correlation
+75.4133 0.668 0.9532
+11.9474 0.0067 0.0241
+24.6797 0.0064 0.0272
+7.7558 0.006 0.0283

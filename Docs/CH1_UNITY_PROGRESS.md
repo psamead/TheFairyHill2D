@@ -276,3 +276,7 @@ The workstation accepted the first corridor section brief. The Git-only baseline
 ## 2026-12-16 · Forest and corridor R06
 
 [R06 review and evidence](S3_Corridor_Playtest_R06.md) covers the existing forest pit supports at x 30 and 42, the two corridor stones and the chest wave before U4. Memories replays the four Iron Cross pages and two Silver Hairpin pages while the satchel stays paused. In the original Editor, skipping both first viewings kept the unlocks across scene changes. Returning to the forest showed one entry per item. A new adventure cleared both. The [forest](References/S3_Corridor_Playtest_R06/Forest_R06.mp4) and [corridor](References/S3_Corridor_Playtest_R06/Corridor_R06.mp4) films are local. Owner review remains open.
+
+## 2026-12-17 · Forest and corridor R07
+
+[Implementation and Play Mode report](S3_Corridor_Playtest_R07.md) · [Forest film](References/S3_Corridor_Playtest_R07/Forest_R07.mp4) · [Corridor film](References/S3_Corridor_Playtest_R07/Corridor_R07.mp4). The first pickup in each level uses the same short cue. The broken cord has an open loop in the card and bag. Four stone hints now use the viewport center. The corridor reveals the point before the portrait, reuses the forest flare timing in blue, and delays entrance warmth until all five fires are bright. The right wall kept the player on the last support in walking, jumping and airborne return checks. Both resolutions were reviewed in the original Editor. Owner acceptance remains open.

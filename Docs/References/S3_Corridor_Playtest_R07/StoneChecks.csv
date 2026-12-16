@@ -1,0 +1,89 @@
+run,second,observation
+forestFilm7,1.3606,"land stone 0 (30.78, -1.60) other=0 support=PitFloor_SmallGap_1.4u_WalkJump"
+forestFilm7,4.6446,"hint 0 center=(960.00, 540.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+forestFilm7,4.6456,"rest stone 0 (30.78, -1.60) 0.24 foot=(30.78, -1.60, 0.00) other=0 grounded=True"
+forestFilm7,4.6456,pause True 0.24 clock=7.988469
+forestFilm7,5.3186,paused hint hidden
+forestFilm7,5.3186,"pause hold (30.78, -1.60) clock=7.988469"
+forestFilm7,5.5216,"resume False center=(960.00, 540.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+forestFilm7,7.8826,"backtrack 0 True center=(960.00, 540.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+forestFilm7,9.2536,moving ripple 1560 other=0
+forestFilm7,10.3766,off hidden
+forestFilm7,10.3776,"off stone 0 visibility=0 other=0 (34.40, 0.00)"
+forestFilm7,12.8386,"land stone 1 (43.36, -1.80) other=0 support=PitFloor_LargeGap_2.6u_RunJump"
+forestFilm7,16.1266,"hint 1 center=(960.00, 540.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+forestFilm7,16.1276,"rest stone 1 (43.36, -1.80) 0.24 foot=(43.36, -1.80, 0.00) other=0 grounded=True"
+forestFilm7,16.1276,pause True 0.24 clock=18.79478
+forestFilm7,16.7986,paused hint hidden
+forestFilm7,16.7986,"pause hold (43.36, -1.80) clock=18.79478"
+forestFilm7,17.0016,"resume False center=(960.00, 540.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+forestFilm7,19.6796,"backtrack 1 True center=(960.00, 540.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+forestFilm7,22.2296,moving ripple 1755 other=0
+forestFilm7,23.1916,off hidden
+forestFilm7,23.1926,"off stone 1 visibility=0 other=0 (47.70, 0.02)"
+full7,61.3106,"land stone 0 (16.11, -1.32) other=0 support=Stone 15.4"
+full7,64.5996,"hint 0 center=(960.00, 540.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+full7,64.6006,"rest stone 0 (16.11, -1.32) 0.24 foot=(16.11, -1.32, 0.00) other=0 grounded=True"
+full7,64.8576,pause True 0.24 clock=68.77795
+full7,65.5396,paused hint hidden
+full7,65.5396,"pause hold (16.11, -1.32) clock=68.77795"
+full7,65.7886,resume False
+full7,67.1106,moving ripple 1365 other=0
+full7,68.2646,off hidden
+full7,68.2656,"off stone 0 visibility=0 other=0 (19.80, 0.29)"
+full7,69.7296,"backtrack (16.00, -1.32) 0.9899811"
+full7,123.2286,"land stone 1 (32.34, -1.60) other=0 support=Stone 31"
+full7,126.5396,"hint 1 center=(960.00, 540.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+full7,126.5396,"rest stone 1 (32.34, -1.60) 0.24 foot=(32.34, -1.60, 0.00) other=0 grounded=True"
+full7,126.7866,pause True 0.24 clock=98.48197
+full7,127.4706,paused hint hidden
+full7,127.4716,"pause hold (32.34, -1.60) clock=98.48197"
+full7,127.7186,resume False
+full7,129.9086,moving ripple 1560 other=0
+full7,131.0626,off hidden
+full7,131.0636,"off stone 1 visibility=0 other=0 (36.66, 0.21)"
+full7,132.6366,"backtrack (32.18, -1.60) 0.9731764"
+crossEsc7,4.264,"land stone 0 (30.75, -1.60) other=0 support=PitFloor_SmallGap_1.4u_WalkJump"
+crossEsc7,7.806,"hint 0 center=(640.00, 360.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+crossEsc7,7.807,"rest stone 0 (30.75, -1.60) 0.24 foot=(30.75, -1.60, 0.00) other=0 grounded=True"
+crossEsc7,7.809,pause True 0.24 clock=9.564983
+crossEsc7,8.48,paused hint hidden
+crossEsc7,8.481,"pause hold (30.75, -1.60) clock=9.564983"
+crossEsc7,8.683,"resume False center=(640.00, 360.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+crossEsc7,11.071,"backtrack 0 True center=(640.00, 360.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+crossEsc7,12.599,moving ripple 1365 other=0
+crossEsc7,13.724,off hidden
+crossEsc7,13.725,"off stone 0 visibility=0 other=0 (34.52, 0.00)"
+crossEsc7,16.319,"land stone 1 (43.36, -1.80) other=0 support=PitFloor_LargeGap_2.6u_RunJump"
+crossEsc7,19.862,"hint 1 center=(640.00, 360.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+crossEsc7,19.863,"rest stone 1 (43.36, -1.80) 0.24 foot=(43.36, -1.80, 0.00) other=0 grounded=True"
+crossEsc7,19.863,pause True 0.24 clock=20.94727
+crossEsc7,20.535,paused hint hidden
+crossEsc7,20.535,"pause hold (43.36, -1.80) clock=20.94727"
+crossEsc7,20.736,"resume False center=(640.00, 360.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+crossEsc7,23.421,"backtrack 1 True center=(640.00, 360.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+crossEsc7,26.112,moving ripple 1560 other=0
+crossEsc7,27.075,off hidden
+crossEsc7,27.075,"off stone 1 visibility=0 other=0 (47.70, 0.02)"
+keys7,40.375,"land stone 0 (16.12, -1.32) other=0 support=Stone 15.4"
+keys7,43.824,"hint 0 center=(640.00, 360.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+keys7,43.824,"rest stone 0 (16.12, -1.32) 0.24 foot=(16.12, -1.32, 0.00) other=0 grounded=True"
+keys7,44.071,pause True 0.24 clock=46.17804
+keys7,44.743,paused hint hidden
+keys7,44.744,"pause hold (16.12, -1.32) clock=46.17804"
+keys7,44.991,resume False
+keys7,46.531,moving ripple 1365 other=0
+keys7,47.655,off hidden
+keys7,47.656,"off stone 0 visibility=0 other=0 (19.80, 0.29)"
+keys7,49.212,"backtrack (16.00, -1.32) 0.9901196"
+keys7,74.19,"land stone 1 (32.34, -1.60) other=0 support=Stone 31"
+keys7,77.637,"hint 1 center=(640.00, 360.00) anchor=(0.50, 0.50) pivot=(0.50, 0.50) offset=(0.00, 0.00)"
+keys7,77.637,"rest stone 1 (32.34, -1.60) 0.24 foot=(32.34, -1.60, 0.00) other=0 grounded=True"
+keys7,77.886,pause True 0.24 clock=65.77402
+keys7,78.557,paused hint hidden
+keys7,78.557,"pause hold (32.34, -1.60) clock=65.77402"
+keys7,78.806,resume False
+keys7,81.069,moving ripple 1560 other=0
+keys7,82.192,off hidden
+keys7,82.193,"off stone 1 visibility=0 other=0 (36.48, 0.21)"
+keys7,83.809,"backtrack (32.23, -1.60) 0.9772767"
