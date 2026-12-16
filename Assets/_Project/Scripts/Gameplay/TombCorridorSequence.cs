@@ -22,7 +22,8 @@ namespace TheFairyHills.Gameplay
         private OpeningSequencePlayer story;
         public GameObject sunlight;
         public AudioSource effects;
-        public AudioClip slam, ring, answer, ignition, score;
+        public AudioClip slam, ring, answer, ignition, score, pickup;
+        private S3PulseShadow sweep;
         internal AudioSource Music { get; set; }
         public CanvasGroup curtain;
         public Image picture, outgoing;
@@ -93,16 +94,22 @@ namespace TheFairyHills.Gameplay
             }
             pulse.gameObject.SetActive(false);
             lights.ChestGlow = .44f;
-            lights.SetSeep(1);
             curtain.alpha = 0;
             if (!skipOpening)
             {
-                yield return story.PresentPage(2);
-                skipOpening = story.PageSkipped;
+                // Black under the painted page prevents the live figure bleeding through it.
+                yield return FadeRoom(1);
+                if (!skipOpening)
+                {
+                    yield return story.PresentPage(2);
+                    skipOpening = story.PageSkipped;
+                }
+                if (!skipOpening) yield return FadeRoom(0);
             }
             if (!skipOpening) yield return Startled();
             if (skipOpening)
             {
+                curtain.alpha = 0;
                 effects.Stop();
                 nextCue = lights.fires.Length;
                 lights.FinishIgnition();
@@ -114,67 +121,66 @@ namespace TheFairyHills.Gameplay
 
         private static bool SkipPressed => Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 
+        private IEnumerator FadeRoom(float target)
+        {
+            float from = curtain.alpha;
+            for (float t = 0; t < .24f; t += Time.deltaTime)
+            {
+                if (SkipPressed) { skipOpening = true; yield break; }
+                curtain.alpha = Mathf.SmoothStep(from, target, t / .24f);
+                yield return null;
+            }
+            curtain.alpha = target;
+        }
+
         private IEnumerator CloseUp()
         {
             var frame = story.data.frames[1];
             var insert = story.GetComponentInChildren<S3ColdPulse>(true);
             story.picture.sprite = frame.image;
             story.captionGroup.alpha = 0;
-            insert.Begin(frame.pulse);
+            insert.Begin(frame.pulse, pulseCore);
+            story.interleavedPages.alpha = 1;
             bool armed = !OpeningSequencePlayer.NavigationHeld();
             bool sounded = false;
-            for (float t = 0; t < frame.duration; t += Time.deltaTime)
+            for (float t = 0; t < 2.33f + frame.duration; t += Time.deltaTime)
             {
                 if (SkipPressed) { skipOpening = true; break; }
                 if (!OpeningSequencePlayer.NavigationHeld()) armed = true;
                 // Advance to the white tail without sending the same key to U4.
                 if (armed && Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
                 {
-                    t = Mathf.Max(t, 2.16f);
+                    t = Mathf.Max(t, 4.49f);
                     armed = false;
                 }
-                if (!sounded && t >= .98f)
+                if (!sounded && t >= 3.31f)
                 {
                     effects.PlayOneShot(answer);
                     sounded = true;
                 }
+                story.picture.color = new Color(1, 1, 1, Mathf.SmoothStep(0, 1, (t - 1.10f) / 1.33f));
                 insert.Draw(t, story.picture.rectTransform.rect.width * frame.pulse.brushWidth / 1456f);
-                story.interleavedPages.alpha = 1 - Mathf.SmoothStep(0, 1, (t - 2.38f) / .32f);
+                story.interleavedPages.alpha = 1 - Mathf.SmoothStep(0, 1, (t - 4.71f) / .32f);
                 yield return null;
             }
             story.interleavedPages.alpha = 0;
             insert.gameObject.SetActive(false);
+            story.picture.color = Color.white;
             story.captionGroup.alpha = 1;
         }
 
         private IEnumerator ChestPulse()
         {
-            var shadow = pulse.GetComponentInChildren<S3PulseShadow>(true);
-            var anchor = (RectTransform)pulse.transform;
-            pulseRing.enabled = false; // The moving aperture draws its own luminous edge.
-            pulse.alpha = 1;
+            sweep = pulse.GetComponentInChildren<S3PulseShadow>(true);
+            pulseCore.enabled = pulseRing.enabled = pulseStar.enabled = false;
             pulse.gameObject.SetActive(true);
-            for (float t = 0; t < 4.12f; t += Time.deltaTime)
+            curtain.alpha = 0;
+            for (float t = 0; t < 2.70f; t += Time.deltaTime)
             {
                 if (SkipPressed) { skipOpening = true; break; }
-                float point = Mathf.SmoothStep(0, 1, (t - .4f) / .11f);
-                float turn = Mathf.SmoothStep(0, 1, (t - .8f) / 1.18f);
-                float star = Mathf.SmoothStep(0, 1, (t - .8f) / .32f)
-                    * (1 - Mathf.SmoothStep(0, 1, (t - 1.46f) / .78f));
-                float halo = Mathf.SmoothStep(0, 1, (t - 1.04f) / .94f);
-                float wave = Mathf.Clamp01((t - 1.4f) / 2.42f);
-                float reveal = Mathf.SmoothStep(0, 1, (t - 3.82f) / .3f);
-                lights.ChestGlow = point * (.44f + star * .96f);
-                pulseStar.color = new Color(1, 1, 1, star);
-                pulseStar.rectTransform.localRotation = Quaternion.Euler(0, 0, 115 * turn - 62);
-                pulseStar.rectTransform.localScale = Vector3.one * (.12f + star * .88f);
-                pulseCore.rectTransform.localScale = Vector3.one * (.075f + halo * .96f);
-                pulseCore.color = new Color(.62f, .94f, 1, point * (1 - halo * .58f));
-                curtain.alpha = wave > 0 ? 0 : 1;
-                shadow.enabled = wave > 0;
-                if (wave > 0) shadow.Sweep(anchor, wave * (.28f + .72f * wave));
-                lights.SetSeep(reveal);
-                pulse.alpha = 1 - reveal;
+                lights.ChestGlow = Mathf.SmoothStep(0, 1, t / .96f)
+                    * Mathf.SmoothStep(1.15f, .44f, (t - 2.06f) / .36f);
+                sweep.Sweep(t);
                 yield return null;
             }
         }
@@ -241,6 +247,7 @@ namespace TheFairyHills.Gameplay
             nearPin = false;
             ChapterHUD.SetLevelPrompt(prompt, "");
             GameState.Instance.CollectHairpin();
+            effects.PlayOneShot(pickup, .7f);
             hud.gameObject.SetActive(false);
             if (rig) rig.BeginTrackInspection(1.2f);
             yield return new WaitForSeconds(.64f);
@@ -339,6 +346,7 @@ namespace TheFairyHills.Gameplay
                 var anchor = (RectTransform)pulse.transform;
                 // The crossbar sits 56% down the centered 0.21-unit broken-cord sprite.
                 anchor.anchorMin = anchor.anchorMax = view.WorldToViewportPoint(iron.TransformPoint(0, -.0126f, 0));
+                sweep.SetCenter(anchor);
             }
             float cycle = t / 1.2f;
             float glintPhase = Mathf.Repeat(cycle, 1);

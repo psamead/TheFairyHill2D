@@ -9,8 +9,13 @@ namespace TheFairyHills.Gameplay
         public Image arc, ring, star, white;
         public float Elapsed { get; private set; }
 
-        public void Begin(OpeningSequenceData.Pulse fx)
+        private Image point;
+        public void Begin(OpeningSequenceData.Pulse fx, Image glow)
         {
+            point = Instantiate(glow, transform, false);
+            point.rectTransform.anchorMin = point.rectTransform.anchorMax = fx.center;
+            point.rectTransform.sizeDelta = Vector2.one * 116;
+            point.rectTransform.SetAsFirstSibling();
             arc.sprite = fx.arc;
             ring.sprite = fx.ring;
             star.sprite = fx.star;
@@ -31,6 +36,9 @@ namespace TheFairyHills.Gameplay
         public void Draw(float t, float brush)
         {
             Elapsed = t;
+            // Hold the same point through the portrait fade, then blend it into the rays.
+            point.color = new Color(.24f, .84f, 1, Ease(t, .32f, .52f) * (1 - Ease(t, 2.62f, 2.98f)));
+            t = Mathf.Max(0, t - 2.33f);
             float first = Ease(t, .24f, .50f) - Ease(t, .50f, .72f);
             float second = Ease(t, .72f, .98f);
             float expand = Ease(t, .98f, 1.96f);

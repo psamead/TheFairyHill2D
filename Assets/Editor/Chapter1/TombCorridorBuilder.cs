@@ -250,6 +250,14 @@ namespace TheFairyHills.Editor
                 stones.Add(AddStone(slab, (p.x + p.y) * .5f, p.z, p.y - p.x, false));
             }
             s.stones = stones.ToArray();
+            AddEndWall(road, layout.course.Last().y);
+        }
+
+        public static void AddEndWall(Transform road, float edge)
+        {
+            // Inner face overlaps the last slab by 0.08. Keep the grounded exit reachable.
+            var wall = Node(road, "Corridor end boundary", edge + .17f, 3);
+            wall.gameObject.AddComponent<BoxCollider2D>().size = new Vector2(.5f, 14);
         }
 
         public static S3RippleStone AddStone(GameObject slab, float center, float top, float width, bool forest)
@@ -340,6 +348,7 @@ namespace TheFairyHills.Editor
             const string audio = "Assets/_Project/Audio/";
             s.ignition = Asset<AudioClip>(audio + "SFX/S3_Ignition.wav");
             s.slam = Asset<AudioClip>(audio + "SFX/S3_Door.wav");
+            s.pickup = Asset<AudioClip>(Chapter1SceneBuilder.CrossPickupPath);
             s.answer = Asset<AudioClip>(audio + "SFX/S3_Answer.wav");
             s.ring = Asset<AudioClip>(audio + "SFX/S3_Stone.wav");
             s.score = Asset<AudioClip>(audio + "Music/Chapter_II/S3_TombCorridor_BGM_v1_loop.ogg");
@@ -385,7 +394,9 @@ namespace TheFairyHills.Editor
             var shadow = Rect(pulse, "Dark room");
             shadow.sizeDelta = Vector2.one * 8000;
             shadow.gameObject.AddComponent<CanvasRenderer>();
-            shadow.gameObject.AddComponent<S3PulseShadow>().raycastTarget = false;
+            var sweep = shadow.gameObject.AddComponent<S3PulseShadow>();
+            sweep.raycastTarget = false;
+            sweep.material = Asset<Material>("Assets/_Project/Shaders/S3ChestSweep.mat");
             s.pulseCore = Centered(pulse, "Glow", 325, 325);
             s.pulseCore.color = new Color(.55f,.9f,1);
             s.pulseRing = Centered(pulse, StoryArt + "01b_Ring_cyan_v1.png", 465, 465);

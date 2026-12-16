@@ -1051,6 +1051,7 @@ MonoBehaviour:
   rim: {fileID: 2025831145}
   reflection: {fileID: 275155634}
   foot: {fileID: 2026942616}
+  forest: 0
 --- !u!4 &182041273
 Transform:
   m_ObjectHideFlags: 0
@@ -2665,6 +2666,7 @@ Transform:
   - {fileID: 937092767}
   - {fileID: 1995748619}
   - {fileID: 1220928345}
+  - {fileID: 1772681388}
   m_Father: {fileID: 1951896978}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &440683315
@@ -6654,6 +6656,7 @@ MonoBehaviour:
   rim: {fileID: 2028908876}
   reflection: {fileID: 1327650076}
   foot: {fileID: 723490094}
+  forest: 0
 --- !u!1 &1216117396
 GameObject:
   m_ObjectHideFlags: 0
@@ -9329,7 +9332,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c2578edd0835174bb5cc0afdb80c7ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TheFairyHills.Gameplay.S3PulseShadow
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: f1bebe25bb17cbc44a1266409f22a8cf, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -10031,6 +10034,84 @@ Transform:
   - {fileID: 566259342}
   m_Father: {fileID: 1151243946}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1772681387
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1772681388}
+  - component: {fileID: 1772681389}
+  m_Layer: 0
+  m_Name: Corridor end boundary
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1772681388
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1772681387}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 38.57, y: 3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406166122}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &1772681389
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1772681387}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 0.5, y: 14}
+  m_EdgeRadius: 0
 --- !u!1 &1834676860
 GameObject:
   m_ObjectHideFlags: 0
@@ -10859,6 +10940,7 @@ MonoBehaviour:
   answer: {fileID: 8300000, guid: 260a6832a47691c4cb92e903568784ff, type: 3}
   ignition: {fileID: 8300000, guid: 80be0b3286e09164c87fc421efb572b5, type: 3}
   score: {fileID: 8300000, guid: 7e6b0498af64da1469f50332ddb12981, type: 3}
+  pickup: {fileID: 8300000, guid: 6e5878a08c80f3443857f1abf6cb4c3e, type: 3}
   curtain: {fileID: 1108312094}
   picture: {fileID: 1716752435}
   outgoing: {fileID: 1894259119}

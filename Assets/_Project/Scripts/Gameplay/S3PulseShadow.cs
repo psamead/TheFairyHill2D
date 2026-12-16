@@ -3,49 +3,36 @@ using UnityEngine.UI;
 
 namespace TheFairyHills.Gameplay
 {
-    // All radii are in the same canvas units as the pendant projection.
+    // A full-viewport aperture. Its parent follows the live pendant in LateUpdate.
     public sealed class S3PulseShadow : RawImage
     {
-        public const float Fringe = 64;
-        public float Radius { get; private set; }
-        public float Farthest { get; private set; }
+        private Material instance;
+        public float Elapsed { get; private set; }
 
-        public void Sweep(RectTransform center, float progress)
+        internal void Sweep(float elapsed)
         {
-            var size = ((RectTransform)center.parent).rect.size;
-            Vector2 far = Vector2.Max(center.anchorMin, Vector2.one - center.anchorMin);
-            Farthest = Vector2.Scale(size, far).magnitude;
-            Radius = progress * (Farthest + Fringe + 10);
-            SetVerticesDirty();
+            if (!instance)
+            {
+                instance = new Material(material);
+                material = instance;
+            }
+            Elapsed = elapsed;
+            instance.SetFloat("_Age", elapsed);
         }
 
-        protected override void OnPopulateMesh(VertexHelper mesh)
+        internal void SetCenter(RectTransform anchor)
         {
-            mesh.Clear();
-            const int sides = 128;
-            void Band(float radius, Color32 shade)
-            {
-                int start = mesh.currentVertCount;
-                for (int i = 0; i <= sides; i++)
-                {
-                    float a = i * (2 * Mathf.PI / sides);
-                    mesh.AddVert(new Vector3(Mathf.Cos(a) * radius, Mathf.Sin(a) * radius), shade, Vector2.zero);
-                    if (start == 0 || i == 0) continue;
-                    int n = start + i, m = n - sides - 1;
-                    mesh.AddTriangle(m - 1, m, n);
-                    mesh.AddTriangle(n, n - 1, m - 1);
-                }
-            }
-            Color dim = new Color(0, 0, 0, .46f);
-            Band(0, dim);
-            Band(Mathf.Max(0, Radius - Fringe), dim);
-            Band(Mathf.Max(0, Radius - 19), new Color(.09f, .39f, .63f, .42f));
-            Band(Mathf.Max(0, Radius - 4), new Color(.28f, .8f, 1, .72f));
-            Band(Radius, new Color(.86f, 1, 1, 1));
-            Band(Radius + 4, new Color(.21f, .74f, 1));
-            Band(Radius + 18, new Color(.04f, .19f, .32f));
-            Band(Radius + Fringe, Color.black);
-            Band(Farthest + 2 * Fringe + 20, Color.black);
+            if (!instance) return;
+            var viewport = (RectTransform)anchor.parent;
+            rectTransform.sizeDelta = viewport.rect.size;
+            rectTransform.position = viewport.TransformPoint(viewport.rect.center);
+            instance.SetVector("_Center", (Vector4)anchor.anchorMin);
+        }
+
+        protected override void OnDestroy()
+        {
+            if (instance) Destroy(instance);
+            base.OnDestroy();
         }
     }
 }

@@ -18,14 +18,14 @@ namespace TheFairyHills.Gameplay
 
         public Light2D entrance;
         public float Daylight { get; private set; }
-        public const float Interval = .28f;
-        private const float Rise = .34f;
+        public const float Interval = .32f;
+        private const float Rise = .35f;
         public float Duration => (fires.Length - 1) * Interval + Rise;
         public float Age => age;
         public float Progress(int i) => Ease((age - i * Interval) / Rise);
         public float ChestGlow { get; set; }
         private Color[] original;
-        private float seep, age;
+        private float age;
         private bool lit;
 
         private void Awake()
@@ -54,13 +54,8 @@ namespace TheFairyHills.Gameplay
         public void ResetOpening()
         {
             lit = false;
-            age = seep = 0f;
+            age = 0f;
             Apply(0f);
-        }
-
-        public void SetSeep(float amount)
-        {
-            if (!lit) seep = Mathf.Clamp01(amount);
         }
 
         public void BeginIgnition()
@@ -90,8 +85,11 @@ namespace TheFairyHills.Gameplay
         {
             if (lit) age += Time.deltaTime;
             float distance = player && entryMark ? Mathf.Abs(player.position.x - entryMark.position.x) : 0f;
-            Apply(seep * (1f - 0.76f * Ease((age - 0.08f) / 0.9f))
-                * (1f - Ease(distance / Mathf.Max(0.1f, fadeDistance))));
+            // 0.24 was the settled R06 envelope. Modulate only after all fires are steady.
+            float warmTime = Mathf.Max(0, age - Duration - .25f);
+            float breath = .5f - .5f * Mathf.Cos(warmTime * (2 * Mathf.PI / 3.75f));
+            float strength = Mathf.Lerp(.052f, .086f, breath) * Ease(warmTime / 2.28f);
+            Apply(strength * (1 - Ease(distance / Mathf.Max(.1f, fadeDistance))));
         }
 
         private void Apply(float daylight)
