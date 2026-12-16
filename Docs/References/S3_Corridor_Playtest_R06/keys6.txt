@@ -1,0 +1,138 @@
+0.000 start 1280x720 True
+0.005 source -91520 S3_TombCorridor_BGM_v1_loop 0.3 90316
+0.007 gate lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 90316
+0.023 U1 lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=0.01407695 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 91257
+1.093 stable U1 The stone sealed the way back. size=42 lines=1 center=(906.67, 316.67, 0.00) nav=20 0.8745098 alpha=1
+1.183 D down
+2.057 D up (2.70, 0.01)
+2.060 cold lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=1 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 179692
+2.061 01b 0.471718 center=(629.41, 354.71, 0.00) size=(316.44, 316.44) ring=(220.19, 220.19) white=0 nav=0
+2.126 01b 0.5372094 center=(629.41, 354.71, 0.00) size=(307.03, 307.03) ring=(220.19, 220.19) white=0 nav=0
+2.790 Enter on 01b
+3.042 01b 2.408251 center=(629.41, 354.71, 0.00) size=(3641.66, 3641.66) ring=(3197.04, 3197.04) white=1 nav=0
+3.082 01b 2.448121 center=(629.41, 354.71, 0.00) size=(3641.66, 3641.66) ring=(3197.04, 3197.04) white=1 nav=0
+3.125 01b 2.491394 center=(629.41, 354.71, 0.00) size=(3641.66, 3641.66) ring=(3197.04, 3197.04) white=1 nav=0
+3.336 pulse lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0 seep=0 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 236140
+3.537 sweep 0.2017431 chest=(2.88, 1.30, 0.00) screen=(192.10, 266.58, 0.00) angle=298 R=0 corner=0 fires=0 HUD=False
+3.985 sweep 0.6509748 chest=(2.88, 1.30, 0.00) screen=(192.10, 265.50, 0.00) angle=298 R=0 corner=0 fires=0 HUD=False
+4.386 sweep 1.051435 chest=(2.88, 1.30, 0.00) screen=(192.10, 265.86, 0.00) angle=311.439 R=0 corner=0 fires=0 HUD=False
+4.676 sweep 1.341026 chest=(2.88, 1.31, 0.00) screen=(192.10, 266.19, 0.00) angle=348.3571 R=0 corner=0 fires=0 HUD=False
+4.985 sweep 1.650542 chest=(2.88, 1.31, 0.00) screen=(192.10, 266.28, 0.00) angle=31.11192 R=67.61474 corner=1768.083 fires=0 HUD=False
+6.267 sweep 2.932375 chest=(2.88, 1.30, 0.00) screen=(192.10, 265.72, 0.00) angle=53 R=858.5461 corner=1768.41 fires=0 HUD=False
+7.115 sweep 3.781014 chest=(2.88, 1.31, 0.00) screen=(192.10, 266.22, 0.00) angle=53 R=1791.426 corner=1768.122 fires=0 HUD=False
+7.199 sweep 3.864526 chest=(2.88, 1.31, 0.00) screen=(192.10, 266.21, 0.00) angle=53 R=1842.123 corner=1768.123 fires=0 HUD=False
+7.456 gate lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0.44 seep=0.9999746 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 418655
+7.465 U4 lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0.44 seep=1 alpha=0.001310345 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 418655
+8.559 stable U4 Then the stones lit up. size=42 lines=1 center=(873.33, 581.33, 0.00) nav=20 0.8745098 alpha=1
+8.653 E down hold into release
+9.048 gate lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0.44 seep=1 alpha=0.0006814072 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 489215
+9.058 return lit=0 plumes=0 sparks=0 cues=0 left=False x=2.7 age=0 chest=0.44 seep=1 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 489215
+9.463 return lit=0 plumes=1 sparks=1 cues=1 left=False x=2.7 age=0.002270401 chest=0.44 seep=1 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 507091
+9.468 return lit=1 plumes=1 sparks=1 cues=1 left=False x=2.7 age=0.008894806 chest=0.44 seep=1 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 507091
+9.621 return lit=1 plumes=1 sparks=1 cues=1 left=True x=2.7 age=0.1614506 chest=0.44 seep=0.9824526 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 514617
+9.741 return lit=1 plumes=2 sparks=2 cues=2 left=True x=2.7 age=0.2820596 chest=0.44 seep=0.9022775 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 519321
+9.747 return lit=2 plumes=2 sparks=2 cues=2 left=True x=2.7 age=0.2876186 chest=0.44 seep=0.8973262 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 519321
+10.020 return lit=2 plumes=3 sparks=3 cues=3 left=True x=2.7 age=0.5608083 chest=0.44 seep=0.581037 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 531551
+10.116 return lit=3 plumes=3 sparks=3 cues=3 left=True x=2.7 age=0.655584 chest=0.44 seep=0.4650567 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 536255
+10.301 return lit=3 plumes=4 sparks=4 cues=4 left=True x=2.7 age=0.842053 chest=0.44 seep=0.2880908 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 543782
+10.306 return lit=4 plumes=4 sparks=4 cues=4 left=True x=2.7 age=0.8473089 chest=0.44 seep=0.2846889 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 543782
+10.380 return lit=4 plumes=4 sparks=4 cues=4 left=False x=2.7 age=0.920694 chest=0.44 seep=0.2494653 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 547545
+10.580 return lit=4 plumes=5 sparks=5 cues=5 left=False x=2.7 age=1.121325 chest=0.44 seep=0.24 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 556012
+10.586 return lit=5 plumes=5 sparks=5 cues=5 left=False x=2.7 age=1.126743 chest=0.44 seep=0.24 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 556012
+10.927 unload lit=5 plumes=5 sparks=5 cues=5 left=False x=2.7 age=1.464392 chest=0.44 seep=0.24 alpha=0 HUD=False -91520 S3_TombCorridor_BGM_v1_loop 0.3 572006
+11.409 held lock 1.950101 x=2.7
+11.415 ready S3 173094 notes False False cross True pulse True count 0 ID  pin False music -91520 S3_TombCorridor_BGM_v1_loop 0.3 592703 (2.70, 0.01) listeners 1 camera 1 players 1 global 1
+11.416 story loaded=False flames=5 lights=5 age=1.95237 left=False chest=0.44 sunlight=False door=(0.72, 3.17, 0.00) curtain=0 HUD=True leaks=0
+14.313 first D (2.70, 0.01) age=4.854274 -91520 S3_TombCorridor_BGM_v1_loop 0.3 720652
+15.359 move (7.18, 0.22)
+15.360 daylight 0.05513199 at (7.18, 0.22) light 0.8476333 wall (0.00, 0.00, 0.00)
+16.620 move (9.08, -0.45)
+16.622 run (9.08, -0.45)
+16.707 jump (9.53, -0.45) speed 5.6
+17.290 air (12.78, 1.07)
+17.742 land (14.97, 0.29) True
+18.165 land stone 0 (16.12, -1.32) other=0 support=Stone 15.4
+18.347 fade 1 mesh=195
+21.622 rest stone 0 (16.12, -1.32) 0.24 foot=(16.12, -1.32, 0.00) other=0 grounded=True
+21.871 pause True 0.24 clock=23.58744
+22.542 pause hold (16.12, -1.32) clock=23.58744
+22.791 resume False
+23.141 walk (15.61, -1.32) ground=True
+23.741 walk (16.48, -1.32) ground=True
+24.262 walk (15.79, -1.32) ground=True
+24.263 moving ripple 1170 other=0
+24.263 run (15.79, -1.32)
+24.351 jump (16.24, -1.32) speed 5.6
+24.933 air (18.85, 0.35)
+25.384 land (19.80, 0.29) True
+25.385 off stone 0 visibility=0 other=0 (19.80, 0.29)
+26.919 move (16.00, -1.32)
+26.919 backtrack (16.00, -1.32) 0.9901509
+26.920 run (16.00, -1.32)
+27.004 jump (15.55, -1.32) speed -5.6
+27.585 air (13.19, 0.35)
+28.040 land (12.24, 0.29) True
+29.519 move (16.04, -1.32)
+29.520 run (16.04, -1.32)
+29.606 jump (16.49, -1.32) speed 5.6
+30.187 air (18.85, 0.35)
+30.642 land (19.80, 0.29) True
+31.798 move (23.95, -0.40)
+32.786 before pin (23.95, -0.40) 173094 notes False False cross True pulse True count 0 ID  pin False
+33.994 memory 1 Hairpin caption=One petal was always shorter. frame=True
+35.115 stable 1 size=44 center=(640.00, 108.00, 0.00) lines=1 alpha=1 nav=True
+35.158 Esc on pin
+35.563 released pin (23.95, -0.40) 0
+35.812 pin True at (23.95, -0.40) modal False age 25.43264 173094 notes False False cross True pulse True count 0 ID  pin True
+36.578 Relics <size=115%><color=#F3D791>Iron Cross</color></size> I left it with her. The cord has snapped, but the iron is whole. | <size=115%><color=#F3D791>Silver Hairpin</color></size> One petal was always shorter.
+37.531 click Memories (504.00, 492.00, 0.00)
+37.541 ray (564.00, 473.33) hit=Memories (UnityEngine.GameObject)
+38.805 before (23.95, -0.40) 173094 notes False False cross True pulse True count 0 ID  pin True
+38.806 click Silver Hairpin (215.33, 306.67, 0.00)
+38.807 ray (635.33, 260.67) hit=Silver Hairpin (UnityEngine.GameObject)
+39.895 replay 0 S3_HM_02_Painting_R02  pause=0
+40.837 replay 1 S3_HM_03_Wearing_R03 <align=center>She liked it that way. pause=0
+41.707 after (23.95, -0.40) 173094 notes False False cross True pulse True count 0 ID  pin True pause=0 selected=Silver Hairpin (UnityEngine.GameObject)
+42.566 before (23.95, -0.40) 173094 notes False False cross True pulse True count 0 ID  pin True
+42.567 click Iron Cross (215.33, 415.33, 0.00)
+42.568 ray (635.33, 369.33) hit=Iron Cross (UnityEngine.GameObject)
+43.657 replay 0 FP01_U3_cross_entrusted_composite_v4 <align=center><color=#5A392B>The iron cross was
+a family heirloom. Niamh
+had asked Oisín to keep it safe. pause=0
+44.603 replay 1 FP02_U3_fallen_cross_composite_v2 The cord Oisín had woven was torn.
+She had come this way. pause=0
+45.537 replay 2 FP03_U1_chest_glow_composite_v1 <align=center><color=#655642>The iron cross began to glow. pause=0
+46.462 replay 3 FP04_U3_U1_forest_release_trial_v1 In its light,<pos=46%>the thorn fell away. pause=0
+47.303 after (23.95, -0.40) 173094 notes False False cross True pulse True count 0 ID  pin True pause=0 selected=Iron Cross (UnityEngine.GameObject)
+48.162 click Note (675.33, 492.00, 0.00)
+48.163 ray (718.67, 473.33) hit=Note (UnityEngine.GameObject)
+48.729 click Memories (504.00, 492.00, 0.00)
+48.730 ray (564.00, 473.33) hit=Memories (UnityEngine.GameObject)
+51.373 move (30.21, 0.21)
+51.914 land stone 1 (32.34, -1.60) other=0 support=Stone 31
+52.097 fade 1 mesh=195
+55.370 rest stone 1 (32.34, -1.60) 0.24 foot=(32.34, -1.60, 0.00) other=0 grounded=True
+55.617 pause True 0.24 clock=43.10295
+56.287 pause hold (32.34, -1.60) clock=43.10295
+56.535 resume False
+57.092 walk (31.38, -1.60) ground=True
+58.071 walk (33.12, -1.60) ground=True
+58.792 walk (31.97, -1.60) ground=True
+58.792 moving ripple 1560 other=0
+58.793 run (31.97, -1.60)
+58.879 jump (32.42, -1.60) speed 5.6
+59.460 air (35.53, 0.21)
+59.912 land (36.48, 0.21) True
+59.913 off stone 1 visibility=0 other=0 (36.48, 0.21)
+61.531 move (32.23, -1.60)
+61.531 backtrack (32.23, -1.60) 0.976919
+61.532 run (32.23, -1.60)
+61.619 jump (31.78, -1.60) speed -5.6
+62.200 air (28.92, 0.12)
+62.652 land (27.95, -0.05) True
+64.230 move (32.31, -1.60)
+64.231 run (32.31, -1.60)
+64.317 jump (32.76, -1.60) speed 5.6
+64.899 air (35.53, 0.21)
+65.351 land (36.48, 0.21) True
+65.351 FINISHED both

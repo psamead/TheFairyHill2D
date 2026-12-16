@@ -1,0 +1,81 @@
+0.000 start 1920x1080 True
+0.803 staged (28.20, 0.00) 170004 notes False False cross False pulse False count 0 ID  pin False
+0.807 mixBytes 48000 Stereo
+1.571 snap empty0 0.763574299984612
+2.168 land stone 0 (30.78, -1.60) other=0 support=PitFloor_SmallGap_1.4u_WalkJump
+2.352 fade 1 mesh=195
+2.355 snap land0 1.54694499998004
+2.598 snap rings0 1.79029449998052
+4.932 snap rest0 4.1245316999848
+5.454 rest stone 0 (30.78, -1.60) 0.24 foot=(30.78, -1.60, 0.00) other=0 grounded=True
+5.808 walk (30.27, -1.60) ground=True
+5.810 snap left0 5.00260089998483
+6.330 walk (31.14, -1.60) ground=True
+6.334 snap right0 5.5264368999924
+6.768 walk (30.45, -1.60) ground=True
+6.769 moving ripple 1365 other=0
+6.770 run (30.45, -1.60)
+6.881 jump (31.01, -1.60) speed 5.6
+7.490 air (33.56, 0.00)
+7.943 land (34.52, 0.00) True
+7.944 off stone 0 visibility=0 other=0 (34.52, 0.00)
+7.946 snap off0 7.13853219998418
+9.745 move (40.12, 0.00)
+9.748 snap empty1 8.93984419998014
+10.390 land stone 1 (43.36, -1.80) other=0 support=PitFloor_LargeGap_2.6u_RunJump
+10.570 fade 1 mesh=195
+10.573 snap land1 9.76530329999514
+10.817 snap rings1 10.0088582999888
+13.151 snap rest1 12.3428164999932
+13.673 rest stone 1 (43.36, -1.80) 0.24 foot=(43.36, -1.80, 0.00) other=0 grounded=True
+14.208 walk (42.44, -1.80) ground=True
+14.211 snap left1 13.4028642999765
+15.085 walk (44.15, -1.80) ground=True
+15.088 snap right1 14.2801503999799
+15.704 walk (43.04, -1.80) ground=True
+15.705 moving ripple 1560 other=0
+15.705 run (43.04, -1.80)
+15.792 jump (43.49, -1.80) speed 5.6
+16.403 air (46.64, 0.02)
+16.692 land (47.71, 0.02) True
+16.693 off stone 1 visibility=0 other=0 (47.71, 0.02)
+16.695 snap off1 15.8873997999763
+16.698 snap discovery 15.8902599999856
+16.699 acquired (47.71, 0.02) paused=True HUD=False trigger=False
+17.000 full 0.9996052
+17.703 snap card 16.8946556999872
+21.008 release (47.71, 0.02) HUD=True state=170004 notes False False cross True pulse False count 2 ID (Assets/Scenes/Ch1_S1b_ForestPath.unity, ShamrockLight_06),(Assets/Scenes/Ch1_S1b_ForestPath.unity, ShamrockLight_07),(Assets/Scenes/Ch1_S1b_ForestPath.unity, ShamrockLight_09) pin False
+22.113 snap lesson 21.3051966999774
+22.114 lesson Iron Cross found. Press <link="key">G</link> to open your satchel.
+24.772 satchel=True cross=True
+24.775 snap satchel 23.9668373999884
+24.777 click Memories (756.00, 738.00, 0.00)
+25.261 snap locked 24.4534701999801
+26.062 click Relics (332.00, 738.00, 0.00)
+29.555 Q lesson True at (49.00, 0.02)
+29.558 snap Q 28.7498111999885
+29.807 gold page 0
+37.624 gold page 1
+41.640 gold page 2
+45.839 gold page 3
+56.599 wall cleared=True 170004 notes False False cross True pulse True count 3 ID (Assets/Scenes/Ch1_S1b_ForestPath.unity, ShamrockLight_06),(Assets/Scenes/Ch1_S1b_ForestPath.unity, ShamrockLight_07),(Assets/Scenes/Ch1_S1b_ForestPath.unity, ShamrockLight_09) pin False
+58.402 snap wall 57.5942979999818
+58.653 click Memories (756.00, 738.00, 0.00)
+59.140 snap unlocked 58.332288399979
+59.944 before (49.00, 0.02) 170004 notes False False cross True pulse True count 3 ID (Assets/Scenes/Ch1_S1b_ForestPath.unity, ShamrockLight_06),(Assets/Scenes/Ch1_S1b_ForestPath.unity, ShamrockLight_07),(Assets/Scenes/Ch1_S1b_ForestPath.unity, ShamrockLight_09) pin False
+59.945 click Iron Cross (323.00, 623.00, 0.00)
+61.029 replay 0 FP01_U3_cross_entrusted_composite_v4 <align=center><color=#5A392B>The iron cross was
+a family heirloom. Niamh
+had asked Oisín to keep it safe. pause=0
+61.031 snap iron0 60.223545899993
+65.047 replay 1 FP02_U3_fallen_cross_composite_v2 The cord Oisín had woven was torn.
+She had come this way. pause=0
+65.050 snap iron1 64.2417327000003
+69.050 replay 2 FP03_U1_chest_glow_composite_v1 <align=center><color=#655642>The iron cross began to glow. pause=0
+69.053 snap iron2 68.2449118999939
+73.249 replay 3 FP04_U3_U1_forest_release_trial_v1 In its light,<pos=46%>the thorn fell away. pause=0
+73.252 snap iron3 72.4442299999937
+77.374 after (49.00, 0.02) 170004 notes False False cross True pulse True count 3 ID (Assets/Scenes/Ch1_S1b_ForestPath.unity, ShamrockLight_06),(Assets/Scenes/Ch1_S1b_ForestPath.unity, ShamrockLight_07),(Assets/Scenes/Ch1_S1b_ForestPath.unity, ShamrockLight_09) pin False pause=0 selected=Iron Cross (UnityEngine.GameObject)
+77.377 snap ironReturn 76.5686402999854
+79.260 saved 2241 failures 0 time 78.3845730999892 mixBytes 30081024
+79.262 FINISHED forest

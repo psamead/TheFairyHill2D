@@ -1,0 +1,81 @@
+Editor.log bytes [783970, 840295)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+Loaded scene 'Assets/Scenes/Ch1_S1b_ForestPath.unity'
+Account API did not become accessible within 30 seconds. This may be due to network issues or editor focus.
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+Loaded scene 'Library/Unused/784a56adeb6d8bd40b7219a7ad99a033'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Assets/Scenes/Core_Persistent.unity'
+Iron Cross revealed at (48.50, 0.53) (distance 3.98).
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Assets/Scenes/Core_Persistent.unity'
+Iron Cross revealed at (48.50, 0.53) (distance 4.00).
+Loaded scene 'Assets/Scenes/Ch1_S1b_IronPulseMemory.unity'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Assets/Scenes/Ch2_S2_TombEntrance.unity'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Assets/Scenes/Core_Persistent.unity'
+Loaded scene 'Assets/Scenes/Ch2_S3_ThresholdStory.unity'
+Loaded scene 'Assets/Scenes/Ch2_S3_TombCorridor.unity'
+Loaded scene 'Assets/Scenes/Ch2_S3_CorridorStory.unity'
+Loaded scene 'Assets/Scenes/MainMenu.unity'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+Loaded scene 'Assets/Scenes/Ch2_S3_TombCorridor.unity'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Assets/Scenes/Core_Persistent.unity'
+Loaded scene 'Assets/Scenes/Ch2_S3_CorridorStory.unity'
+Account API did not become accessible within 30 seconds. This may be due to network issues or editor focus.
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Assets/Scenes/Core_Persistent.unity'
+Loaded scene 'Assets/Scenes/Ch2_S3_CorridorStory.unity'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Assets/Scenes/Ch1_S1b_ForestPath.unity'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Assets/Scenes/Core_Persistent.unity'
+Iron Cross revealed at (48.50, 0.53) (distance 3.98).
+Loaded scene 'Assets/Scenes/Ch1_S1b_IronPulseMemory.unity'
+Loaded scene 'Assets/Scenes/Ch2_S3_TombCorridor.unity'
+Loaded scene 'Assets/Scenes/Ch2_S3_CorridorStory.unity'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+Loaded scene 'Assets/Scenes/MainMenu.unity'
+Loaded scene 'Assets/Scenes/ch1_S0_prologue.unity'
+Loaded scene 'Assets/Scenes/Ch1_S1_Village.unity'
+Loaded scene 'Assets/Scenes/Core_Persistent.unity'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Assets/Scenes/Ch2_S2_TombEntrance.unity'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Assets/Scenes/Core_Persistent.unity'
+Loaded scene 'Assets/Scenes/Ch2_S3_ThresholdStory.unity'
+Loaded scene 'Assets/Scenes/Ch2_S3_TombCorridor.unity'
+Loaded scene 'Assets/Scenes/Ch2_S3_CorridorStory.unity'
+Loaded scene 'Assets/Scenes/MainMenu.unity'
+Loaded scene 'Temp/__Backupscenes/0.backup'
+Loaded scene 'Assets/Scenes/MainMenu.unity'

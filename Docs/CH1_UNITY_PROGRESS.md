@@ -272,3 +272,7 @@ The workstation accepted the first corridor section brief. The Git-only baseline
 ## 2026-12-16 · First forest pickup and Chapter II corridor R05
 
 [Playtest R05](S3_Corridor_Playtest_R05.md) adds a forest pickup card before the G lesson while preserving the later gold memory and red wall. The corridor uses a cold close-up, a live response and two responsive stone surfaces. [Forest recording](References/S3_Corridor_Playtest_R05/Forest_R05.mp4) · [Corridor recording](References/S3_Corridor_Playtest_R05/Corridor_R05.mp4). The original Editor ran both with queued keyboard input. Owner review pending.
+
+## 2026-12-16 · Forest and corridor R06
+
+[R06 review and evidence](S3_Corridor_Playtest_R06.md) covers the existing forest pit supports at x 30 and 42, the two corridor stones and the chest wave before U4. Memories replays the four Iron Cross pages and two Silver Hairpin pages while the satchel stays paused. In the original Editor, skipping both first viewings kept the unlocks across scene changes. Returning to the forest showed one entry per item. A new adventure cleared both. The [forest](References/S3_Corridor_Playtest_R06/Forest_R06.mp4) and [corridor](References/S3_Corridor_Playtest_R06/Corridor_R06.mp4) films are local. Owner review remains open.

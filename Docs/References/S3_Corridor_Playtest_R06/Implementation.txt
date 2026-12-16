@@ -1,0 +1,16 @@
+ Assets/Editor/Chapter1/Chapter1SceneBuilder.cs     |   2 +
+ Assets/Editor/Chapter1/TombCorridorBuilder.cs      |  38 +-
+ Assets/Scenes/Ch1_S1b_ForestPath.unity             | 894 ++++++++++++++++++++-
+ .../Data/Storyboards/S3_HairpinReplay.asset        |  62 ++
+ .../Data/Storyboards/S3_HairpinReplay.asset.meta   |   8 +
+ Assets/_Project/Resources/RelicSatchel.prefab      | 652 ++++++++++++++-
+ Assets/_Project/Scripts/Gameplay/GameState.cs      |   2 +
+ .../Scripts/Gameplay/OpeningSequencePlayer.cs      |  50 +-
+ Assets/_Project/Scripts/Gameplay/RelicSatchel.cs   |  12 +-
+ Assets/_Project/Scripts/Gameplay/S3PulseShadow.cs  |  36 +-
+ Assets/_Project/Scripts/Gameplay/S3RippleStone.cs  |  94 ++-
+ Assets/_Project/Scripts/Gameplay/SatchelPages.cs   |  86 +-
+ Assets/_Project/Scripts/Gameplay/ShamrockLight.cs  |   2 +-
+ Assets/_Project/Scripts/Gameplay/ThornWall.cs      |   1 +
+ .../Scripts/Gameplay/TombCorridorSequence.cs       |  35 +-
+ 15 files changed, 1889 insertions(+), 85 deletions(-)

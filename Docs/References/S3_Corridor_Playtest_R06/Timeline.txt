@@ -1,0 +1,26 @@
+ 35.60 sweep 2.932564 chest=(2.88, 1.30, 0.00) screen=(288.15, 399.02, 0.00) angle=53 R=858.6363 corner=1768.24 fires=0 HUD=False
+ 36.45 sweep 3.781689 chest=(2.88, 1.30, 0.00) screen=(288.15, 398.94, 0.00) angle=53 R=1792.437 corner=1768.268 fires=0 HUD=False
+ 36.53 sweep 3.857414 chest=(2.88, 1.30, 0.00) screen=(288.15, 398.80, 0.00) angle=53 R=1842.322 corner=1768.322 fires=0 HUD=False
+ 43.47 ready S3 177586 notes True True cross True pulse True count 5 ... pin False music -96288 S3_TombCorridor_BGM_v1_loop 0.3 1288895 (2.70, 0.01) listeners 1 camera 1 players 1 global 1
+ 46.28 first D (2.70, 0.01) age=4.276746 -96288 S3_TombCorridor_BGM_v1_loop 0.3 1413081
+ 53.29 rest stone 0 (16.13, -1.32) 0.24 foot=(16.13, -1.32, 0.00) other=0 grounded=True
+ 57.82 before pin (23.72, -0.40) 177586 notes True True cross True pulse True count 5 ... pin False
+ 59.03 memory 1 Hairpin caption=One petal was always shorter. frame=True
+ 62.96 memory 2 S3_HM_02_Painting_R02 caption= frame=False
+ 66.36 memory 3 S3_HM_03_Wearing_R03 caption=She liked it that way. frame=False
+ 71.37 released pin (23.72, -0.40) 0
+ 73.18 click Memories (756.00, 738.00, 0.00)
+ 74.36 before (23.72, -0.40) 177586 notes True True cross True pulse True count 5 ... pin True
+ 74.36 click Silver Hairpin (323.00, 460.00, 0.00)
+ 82.95 after (23.72, -0.40) 177586 notes True True cross True pulse True count 5 ... pin True pause=0 selected=Silver Hairpin (UnityEngine.GameObject)
+ 83.73 before (23.72, -0.40) 177586 notes True True cross True pulse True count 5 ... pin True
+ 83.73 click Iron Cross (323.00, 623.00, 0.00)
+ 88.33 after (23.72, -0.40) 177586 notes True True cross True pulse True count 5 ... pin True pause=0 selected=Iron Cross (UnityEngine.GameObject)
+ 89.11 click Note (1013.00, 738.00, 0.00)
+ 89.60 click Memories (756.00, 738.00, 0.00)
+ 96.01 rest stone 1 (32.57, -1.60) 0.24 foot=(32.57, -1.60, 0.00) other=0 grounded=True
+101.47 listener switch gap 16614 samples
+epoch 1.4505
+U1 25.18 | cold 29.97 | pulse 32.67 | U4 36.81 | return 41.60 | unload 43.46
+1 42.01 | 2 42.34 | 3 42.63 | 4 42.85 | 5 43.13
+outside 15.44 | inside 19.94 | gate 24.26 | sealed 26.30 | cold0 30.09 | cold1 30.47 | cold2 31.21 | cold3 31.56 | cold4 32.16 | black 32.88 | pulse 32.98 | point 33.32 | star 33.72 | turn 34.04 | halo 34.32 | wave 35.60 | edge 36.45 | beyond 36.53 | firepage 37.90 | dark 41.60 | look 42.35 | still 43.78 | seven 47.34 | near 49.61 | land0 50.19 | rings0 50.44 | rest0 52.77 | left0 53.67 | right0 54.21 | off0 55.80 | prompt 56.92 | bend 58.50 | memory1 60.16 | memory2 64.08 | memory3 67.48 | return 71.62 | relics 72.22 | both 73.66 | pin0 75.45 | pin1 78.37 | pinReturn 82.95 | iron0 84.82 | iron1 85.71 | iron2 86.57 | iron3 87.55 | ironReturn 88.33 | notes 89.60 | wide 92.27 | land1 92.91 | rings1 93.16 | rest1 95.49 | left1 96.67 | right1 97.65 | off1 99.46 | end 100.60 | menu 103.02
