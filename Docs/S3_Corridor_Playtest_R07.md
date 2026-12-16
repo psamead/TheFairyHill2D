@@ -1,0 +1,5 @@
+# Forest and corridor R07 · 17 December 2026
+
+Received 03:33 CST (UTC+8) on main bd7b798 including a4a683e and 55a90d3. Nine ahead of tracking. Original Editor, one clean MainMenu, Edit Mode. Console cursor 60, 0 errors, 5 warnings, 24 logs. Protect existing AGENTS, menu and builder, Core, opening data, font, VillageGate, context and unrelated untracked work.
+
+Plan from the 17 December R07 brief. Correct the hanging loop, use one 0.49 s cue per first pickup, center four hints after 0.12 s, fade U1 to black before the point and portrait (3.26 / 4.04–5.37 / 5.51 preview), match the forest flare in cold blue (0.96 s beats and 0.68–2.06 s expanding ring), stagger five fires 0.32 s apart with 0.35 s rise before 2.28 s sunlight fade and 3.75 s breathing, and protect the right edge without changing jumps. Original Editor review at 1080p and 720p. First return covers report, films, frames and hashes before publication. Second covers ordinary Git and required hook transfers. Third covers the separate R05–R07 LFS media archive and final main verification. Publication limited to TheFairyHill2D.
