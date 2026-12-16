@@ -58624,7 +58624,7 @@ MonoBehaviour:
   revealRadius: 4
   hintTriggerX: 44.6
   pickupAudioSource: {fileID: 1541841862}
-  pickupClip: {fileID: 8300000, guid: 5aa73d10d6c04654ea135a6947ea22da, type: 3}
+  pickupClip: {fileID: 8300000, guid: 6e5878a08c80f3443857f1abf6cb4c3e, type: 3}
   levelMusicSource: {fileID: 1229439127}
   pickupCard: {fileID: 630809839}
 --- !u!61 &1541841864

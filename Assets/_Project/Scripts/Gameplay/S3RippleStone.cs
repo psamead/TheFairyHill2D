@@ -50,7 +50,7 @@ namespace TheFairyHills.Gameplay
             {
                 var hud = FindFirstObjectByType<ChapterHUD>();
                 if (!hud) return;
-                hint = hud.CreateLevelPrompt(hud.transform, "Otherworld stone", new Vector2(.5f, forest ? .335f : .372f));
+                hint = hud.CreateLevelPrompt(hud.transform, "Otherworld stone", new Vector2(.5f, .5f));
             }
             if (hint && hint.transform.parent.gameObject.activeSelf != show)
                 ChapterHUD.SetLevelPrompt(hint, show ? "You are standing on a stone from the Otherworld." : "");

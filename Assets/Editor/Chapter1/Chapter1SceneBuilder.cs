@@ -164,7 +164,7 @@ namespace TheFairyHills.Editor
         private const string GateCreak2Path = "Assets/_Project/Audio/SFX/SFX_Gate_Creak_02_v3.ogg";
         private const string GateCreak3Path = "Assets/_Project/Audio/SFX/SFX_Gate_Creak_03_v3.ogg";
         private const string GateLatchPath = "Assets/_Project/Audio/SFX/SFX_Gate_Latch_v3.ogg";
-        private const string CrossPickupPath = "Assets/_Project/Audio/SFX/SFX_cross_pickup.ogg";
+        internal const string CrossPickupPath = "Assets/_Project/Audio/SFX/SFX_pickup_front_R07.ogg";
         private const string ThornBanishPath = "Assets/_Project/Audio/SFX/SFX_thornwall_banish.ogg";
 
         [MenuItem("Tools/The Fairy Hills/Build Chapter 1 Scenes")]

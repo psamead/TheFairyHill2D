@@ -34,6 +34,8 @@ namespace TheFairyHills.Gameplay
             tracksCaption.text = GameState.TracksObservation;
             relicUnderline = underline.anchoredPosition;
             relicMarker = triskele.anchoredPosition;
+            var panel = stoneCaption.transform.parent.parent;
+            BrokenCordImage.MaskIcon(panel.Find("Celtic pocket/Broken cord icon").GetComponent<Image>());
             emptyNote = entries.text;
             relicTab.onClick.AddListener(() => SelectPage(Page.Relics));
             noteTab.onClick.AddListener(() => SelectPage(Page.Note));
@@ -54,6 +56,7 @@ namespace TheFairyHills.Gameplay
             var image = row.transform.Find("Illustration").GetComponent<Image>();
             image.sprite = icon;
             image.preserveAspect = true;
+            if (icon != hairpin) BrokenCordImage.MaskIcon(image);
             row.GetComponentInChildren<TMP_Text>(true).text =
                 "<size=115%><color=#F3D791>" + title + "</color></size>\n" + detail;
             return row;

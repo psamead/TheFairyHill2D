@@ -19,3 +19,6 @@
 /Docs/References/S3_Corridor_Playtest_R04/*.png filter=lfs diff=lfs merge=lfs -text
 /Docs/References/S3_Corridor_Playtest_R04/*.jpg filter=lfs diff=lfs merge=lfs -text
 /Docs/References/S3_Corridor_Playtest_R04/*.mp4 filter=lfs diff=lfs merge=lfs -text
+
+# Shared first-pickup cue for the forest and corridor.
+/Assets/_Project/Audio/SFX/SFX_pickup_front_R07.ogg filter=lfs diff=lfs merge=lfs -text
