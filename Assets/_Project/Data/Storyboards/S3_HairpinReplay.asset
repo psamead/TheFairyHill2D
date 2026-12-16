@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bda1408d00b54142933d19d2e6d9c91, type: 3}
+  m_Name: S3_HairpinReplay
+  m_EditorClassIdentifier: Assembly-CSharp::TheFairyHills.Gameplay.OpeningSequenceData
+  levelEntry: 0
+  beforeLevelChange: 0
+  frames:
+  - id: HM02
+    image: {fileID: 21300000, guid: e2df2af8bad31784e927d9c85ec81b99, type: 3}
+    caption: 
+    duration: 3.4
+    darkInk: 0
+    goldEdge: 0
+    alignRight: 0
+    captionAnchorMin: {x: 0.12, y: 0.12}
+    captionAnchorMax: {x: 0.88, y: 0.28}
+    captionFontSize: 0
+    navigationTint: {r: 0, g: 0, b: 0, a: 0}
+    pulse:
+      star: {fileID: 0}
+      arc: {fileID: 0}
+      ring: {fileID: 0}
+      center: {x: 0, y: 0}
+      brushWidth: 0
+      startDelay: 0
+  - id: HM03
+    image: {fileID: 21300000, guid: e0eb13b780d06e4418e5e0a08b9b890c, type: 3}
+    caption: <align=center>She liked it that way.
+    duration: 4.6
+    darkInk: 0
+    goldEdge: 0
+    alignRight: 0
+    captionAnchorMin: {x: 0.609375, y: 0.2611111}
+    captionAnchorMax: {x: 0.94166666, y: 0.32037038}
+    captionFontSize: 45
+    navigationTint: {r: 0, g: 0, b: 0, a: 0}
+    pulse:
+      star: {fileID: 0}
+      arc: {fileID: 0}
+      ring: {fileID: 0}
+      center: {x: 0, y: 0}
+      brushWidth: 0
+      startDelay: 0
+  captionFont: {fileID: 11400000, guid: 2ecbd0cbc05e9234690750cfda8e6038, type: 2}
+  chapterImage: {fileID: 0}
+  chapterNumber: CHAPTER I
+  chapterTitle: ASTRAY
+  chapterDuration: 3.5
+  fadeDuration: 0.4
+  nextScene: Ch1_S1_Village
+  music: {fileID: 0}
+  musicVolume: 0.85

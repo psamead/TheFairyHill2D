@@ -247,25 +247,29 @@ namespace TheFairyHills.Editor
                 slab.AddComponent<GroundSurface2D>().surface = GroundMaterial.Stone;
                 if (p.z <= -.45f) Fissure(s, road, p, layout.course.First(a => a.y == p.x).w);
                 if (p.z >= -1) continue;
-                float width = p.y - p.x;
-                var water = slab.AddComponent<S3RippleStone>();
-                float center = (p.x + p.y) * .5f;
-                water.stone = Paint(slab.transform, "HiddenStone", center, p.z - width * .082f, width, width * .172f, -7);
-                water.rim = Paint(slab.transform, "StoneRim", center, p.z - width * .082f, width, width * .172f, -5);
-                water.reflection = Paint(slab.transform, "Glow", center, p.z - .03f, width * 1.15f, .27f, -6);
-                water.foot = Paint(slab.transform, "Glow", center, p.z, .94f, .21f, -3);
-                water.stone.enabled = water.rim.enabled = water.reflection.enabled = water.foot.enabled = false;
-                var waves = water.GetComponent<MeshRenderer>();
-                const string rippleMaterial = "Assets/_Project/Shaders/S3Ripple.mat";
-                if (!AssetDatabase.LoadAssetAtPath<Material>(rippleMaterial))
-                    AssetDatabase.CreateAsset(new Material(Asset<Shader>("Assets/_Project/Shaders/S3Ripple.shader")), rippleMaterial);
-                waves.sharedMaterial = Asset<Material>(rippleMaterial);
-                waves.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                waves.receiveShadows = false;
-                waves.sortingOrder = -2;
-                stones.Add(water);
+                stones.Add(AddStone(slab, (p.x + p.y) * .5f, p.z, p.y - p.x, false));
             }
             s.stones = stones.ToArray();
+        }
+
+        public static S3RippleStone AddStone(GameObject slab, float center, float top, float width, bool forest)
+        {
+            var water = slab.AddComponent<S3RippleStone>();
+            water.forest = forest;
+            water.stone = Paint(slab.transform, "HiddenStone", center, top - width * .082f, width, width * .172f, -7);
+            water.rim = Paint(slab.transform, "StoneRim", center, top - width * .082f, width, width * .172f, -5);
+            water.reflection = Paint(slab.transform, "Glow", center, top - .03f, width * 1.15f, .27f, -6);
+            water.foot = Paint(slab.transform, "Glow", center, top, .94f, .21f, -3);
+            water.stone.enabled = water.rim.enabled = water.reflection.enabled = water.foot.enabled = false;
+            var waves = water.GetComponent<MeshRenderer>();
+            const string rippleMaterial = "Assets/_Project/Shaders/S3Ripple.mat";
+            if (!AssetDatabase.LoadAssetAtPath<Material>(rippleMaterial))
+                AssetDatabase.CreateAsset(new Material(Asset<Shader>("Assets/_Project/Shaders/S3Ripple.shader")), rippleMaterial);
+            waves.sharedMaterial = Asset<Material>(rippleMaterial);
+            waves.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            waves.receiveShadows = false;
+            waves.sortingOrder = -2;
+            return water;
         }
 
         private static void Opening(TombCorridorSequence s)

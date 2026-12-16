@@ -149,23 +149,31 @@ namespace TheFairyHills.Gameplay
 
         private IEnumerator ChestPulse()
         {
+            var shadow = pulse.GetComponentInChildren<S3PulseShadow>(true);
+            var anchor = (RectTransform)pulse.transform;
+            pulseRing.enabled = false; // The moving aperture draws its own luminous edge.
+            pulse.alpha = 1;
             pulse.gameObject.SetActive(true);
-            for (float t = 0; t < 1.75f; t += Time.deltaTime)
+            for (float t = 0; t < 4.12f; t += Time.deltaTime)
             {
                 if (SkipPressed) { skipOpening = true; break; }
-                float star = Mathf.SmoothStep(0, 1, t / .14f) * (1 - Mathf.SmoothStep(0, 1, (t - .20f) / .46f));
-                float wave = Mathf.SmoothStep(0, 1, (t - .12f) / .74f);
-                float glow = Mathf.SmoothStep(0, 1, t / .34f) * (1 - Mathf.SmoothStep(0, 1, (t - .54f) / .94f));
-                lights.ChestGlow = .44f + glow * .96f;
+                float point = Mathf.SmoothStep(0, 1, (t - .4f) / .11f);
+                float turn = Mathf.SmoothStep(0, 1, (t - .8f) / 1.18f);
+                float star = Mathf.SmoothStep(0, 1, (t - .8f) / .32f)
+                    * (1 - Mathf.SmoothStep(0, 1, (t - 1.46f) / .78f));
+                float halo = Mathf.SmoothStep(0, 1, (t - 1.04f) / .94f);
+                float wave = Mathf.Clamp01((t - 1.4f) / 2.42f);
+                float reveal = Mathf.SmoothStep(0, 1, (t - 3.82f) / .3f);
+                lights.ChestGlow = point * (.44f + star * .96f);
                 pulseStar.color = new Color(1, 1, 1, star);
-                pulseStar.rectTransform.localScale = Vector3.one * (.24f + star * .76f);
-                pulseCore.rectTransform.localScale = Vector3.one * (.18f + glow * .81f);
-                pulseCore.color = new Color(.48f, .89f, 1, glow * .78f);
-                pulseRing.rectTransform.localScale = Vector3.one * (.08f + wave);
-                pulseRing.color = new Color(.56f, .9f, 1, .57f * glow * wave);
-                float reveal = Mathf.SmoothStep(0, 1, (t - .84f) / .9f);
+                pulseStar.rectTransform.localRotation = Quaternion.Euler(0, 0, 115 * turn - 62);
+                pulseStar.rectTransform.localScale = Vector3.one * (.12f + star * .88f);
+                pulseCore.rectTransform.localScale = Vector3.one * (.075f + halo * .96f);
+                pulseCore.color = new Color(.62f, .94f, 1, point * (1 - halo * .58f));
+                curtain.alpha = wave > 0 ? 0 : 1;
+                shadow.enabled = wave > 0;
+                if (wave > 0) shadow.Sweep(anchor, wave * (.28f + .72f * wave));
                 lights.SetSeep(reveal);
-                curtain.alpha = 1 - Mathf.SmoothStep(0, 1, t / .28f);
                 pulse.alpha = 1 - reveal;
                 yield return null;
             }
@@ -329,7 +337,8 @@ namespace TheFairyHills.Gameplay
             if (pulse.gameObject.activeSelf)
             {
                 var anchor = (RectTransform)pulse.transform;
-                anchor.anchorMin = anchor.anchorMax = view.WorldToViewportPoint(iron.position);
+                // The crossbar sits 56% down the centered 0.21-unit broken-cord sprite.
+                anchor.anchorMin = anchor.anchorMax = view.WorldToViewportPoint(iron.TransformPoint(0, -.0126f, 0));
             }
             float cycle = t / 1.2f;
             float glintPhase = Mathf.Repeat(cycle, 1);

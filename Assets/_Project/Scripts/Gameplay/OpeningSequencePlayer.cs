@@ -131,6 +131,11 @@ namespace TheFairyHills.Gameplay
             }
             if (nextButton != null) nextButton.gameObject.SetActive(false);
             if (skipButton != null) skipButton.gameObject.SetActive(false);
+            PrepareOutgoingPicture();
+        }
+
+        private void PrepareOutgoingPicture()
+        {
             previousPicture = Instantiate(picture, picture.transform.parent);
             previousPicture.name = "Outgoing Story Picture";
             previousPicture.transform.SetSiblingIndex(picture.transform.GetSiblingIndex() + 1);
@@ -139,6 +144,49 @@ namespace TheFairyHills.Gameplay
         }
 
         // The threshold can hand the running DSP voice to the next scene, independently of its Canvas.
+        private bool replayMode;
+
+        // The satchel owns the pause and selection. Only borrow the page renderer.
+        internal IEnumerator Replay(OpeningSequenceData pages)
+        {
+            replayMode = true;
+            data = pages;
+            gameObject.SetActive(true);
+            if (!previousPicture) PrepareOutgoingPicture();
+            interleavedPages.alpha = 1;
+            bool skip = false;
+            for (int i = 0; i < data.frames.Length && !skip; i++)
+            {
+                SetPage(i, Time.unscaledTimeAsDouble, i == 0);
+                bool armed = !NavigationHeld();
+                bool advance = false;
+                while (PageElapsed < Duration)
+                {
+                    yield return null;
+                    PageElapsed = (float)(Time.unscaledTimeAsDouble - pageStart);
+                    DrawTransition();
+                    if (!NavigationHeld()) armed = true;
+                    if (!armed) continue;
+                    if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                    {
+                        skip = true;
+                        break;
+                    }
+                    if ((Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
+                        || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame))
+                        advance = true;
+                    if (advance && PageElapsed >= data.fadeDuration) break;
+                }
+            }
+            while (NavigationHeld()) yield return null;
+            outgoingPulse?.Dispose();
+            pulse?.Dispose();
+            outgoingPulse = pulse = null;
+            previousPicture.enabled = false;
+            picture.sprite = null;
+            gameObject.SetActive(false);
+        }
+
         private bool carryMusic;
         internal void HandOffToCorridor(TombCorridorSequence destination)
         {
@@ -155,7 +203,7 @@ namespace TheFairyHills.Gameplay
         {
             if (interleavedPages)
             {
-                if (SceneManager.sceneCount == 1)
+                if (!replayMode && SceneManager.sceneCount == 1)
                 {
                     for (int i = 0; i < data.frames.Length; i++)
                     {

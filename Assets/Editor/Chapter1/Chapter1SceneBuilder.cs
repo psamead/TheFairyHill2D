@@ -913,6 +913,8 @@ namespace TheFairyHills.Editor
                 collider.size = new Vector2(pit.w, 0.5f);
                 collider.offset = new Vector2(pit.w * 0.5f, -0.25f);
                 bottom.transform.position = new Vector3(pit.x, pit.floor, 0f);
+                if (layout.id == "S1b_ForestPath" && (pit.x == 30f || pit.x == 42f))
+                    TombCorridorBuilder.AddStone(bottom, collider.offset.x, 0, pit.w, true);
             }
         }
 

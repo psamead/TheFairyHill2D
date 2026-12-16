@@ -4,10 +4,14 @@ using UnityEngine;
 namespace TheFairyHills.Gameplay
 {
     // One mesh per slab, with a bounded history of contacts in slab coordinates.
-    [RequireComponent(typeof(PolygonCollider2D), typeof(MeshFilter), typeof(MeshRenderer))]
+    [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public sealed class S3RippleStone : MonoBehaviour
     {
         public SpriteRenderer stone, rim, reflection, foot;
+        public bool forest;
+        private PlayerController2D walker;
+        private TMPro.TMP_Text hint;
+        private float movedAt;
         public bool Occupied { get; private set; }
         public float Visibility { get; private set; }
         private struct Contact { public float x, time, strength; }
@@ -17,12 +21,12 @@ namespace TheFairyHills.Gameplay
         private readonly List<int> indices = new(16384);
         private Mesh waves;
         private Collider2D support;
-        private float left, right, top, lastX, walked, activated, idleX, previousPhase = 1;
+        private float left, right, top, lastX, walked, activated;
         private int cursor;
 
         private void Awake()
         {
-            support = GetComponent<PolygonCollider2D>();
+            support = GetComponent<Collider2D>();
             var bounds = support.bounds;
             left = bounds.min.x;
             right = bounds.max.x;
@@ -30,33 +34,73 @@ namespace TheFairyHills.Gameplay
             waves = new Mesh { name = "Stone surface ripples" };
             waves.MarkDynamic();
             GetComponent<MeshFilter>().sharedMesh = waves;
+            ClearSurface();
+        }
+
+        private void LateUpdate()
+        {
+            if (!forest) return;
+            if (!walker) walker = FindFirstObjectByType<PlayerController2D>();
+            if (walker) UpdateSurface(walker);
+        }
+
+        private void Hint(bool show)
+        {
+            if (show && !hint)
+            {
+                var hud = FindFirstObjectByType<ChapterHUD>();
+                if (!hud) return;
+                hint = hud.CreateLevelPrompt(hud.transform, "Otherworld stone", new Vector2(.5f, forest ? .335f : .372f));
+            }
+            if (hint && hint.transform.parent.gameObject.activeSelf != show)
+                ChapterHUD.SetLevelPrompt(hint, show ? "You are standing on a stone from the Otherworld." : "");
+        }
+
+        private Color Tint(Color blue, float alpha)
+        {
+            var color = forest ? ShamrockLight.GlowColor : blue;
+            color.a = alpha;
+            return color;
         }
 
         public bool UpdateSurface(PlayerController2D player)
         {
-            if (ChapterPause.Active) return false;
+            if (ChapterPause.Active || OpeningSequencePlayer.BlocksGameplay)
+            {
+                Hint(false);
+                return false;
+            }
             bool standing = player.IsGrounded && player.GroundCollider == support;
-            bool landed = standing && !Occupied;
+            if (!standing)
+            {
+                if (Occupied) ClearSurface();
+                return false;
+            }
+            bool landed = !Occupied;
             float now = Time.time;
             float x = Mathf.Clamp(player.Body.position.x, left, right);
             if (landed)
             {
-                activated = now;
+                activated = movedAt = now;
                 walked = 0;
                 AddContact(x, now, 1);
             }
-            else if (standing)
+            else
             {
-                walked += Mathf.Abs(x - lastX);
+                float distance = Mathf.Abs(x - lastX);
+                if (distance > .002f) movedAt = now;
+                walked += distance;
                 if (walked >= .42f)
                 {
                     walked %= .42f;
                     AddContact(x, now, .78f);
                 }
             }
-            if (standing) lastX = x;
-            Occupied = standing;
-            Visibility = Mathf.MoveTowards(Visibility, standing ? 1 : 0, Time.deltaTime / (standing ? .15f : .7f));
+            lastX = x;
+            Occupied = true;
+            Hint(now - activated >= .12f);
+            float target = Mathf.SmoothStep(1, .24f, (now - movedAt - .45f) / 2.2f);
+            Visibility = Mathf.MoveTowards(Visibility, target, Time.deltaTime / .12f);
             Draw(now);
             return landed;
         }
@@ -69,23 +113,18 @@ namespace TheFairyHills.Gameplay
 
         private void Draw(float now)
         {
-            float visible = Mathf.SmoothStep(0, 1, Visibility);
+            float visible = Visibility;
             float hit = visible * Mathf.Clamp01(1 - (now - activated) / .6f);
             stone.enabled = rim.enabled = foot.enabled = visible > 0;
-            stone.color = new Color(.55f, .83f, 1, .61f * visible + .15f * hit);
-            rim.color = new Color(.27f, .84f, 1, .64f * visible + .32f * hit);
-            reflection.color = new Color(.22f, .74f, 1, .12f * visible + .08f * hit);
-            reflection.enabled = visible > 0;
+            stone.color = Tint(new Color(.55f, .83f, 1), .61f * visible + .15f * hit);
+            rim.color = Tint(new Color(.27f, .84f, 1), .64f * visible + .32f * hit);
+            reflection.color = Tint(new Color(.22f, .74f, 1), .055f + .09f * visible + .08f * hit);
             foot.transform.position = new Vector3(Mathf.Clamp(lastX, left + .09f, right - .09f), top);
-            foot.color = new Color(.55f, .96f, 1, visible * (.67f + .05f * Mathf.Sin(now * 4)) + .24f * hit);
+            foot.color = Tint(new Color(.55f, .96f, 1), .67f * visible + .24f * hit);
 
             vertices.Clear();
             colors.Clear();
             indices.Clear();
-            float phase = Mathf.Repeat(now * .54f + left, 1);
-            if (phase < previousPhase) idleX = Occupied ? lastX : (left + right) * .5f;
-            previousPhase = phase;
-            Ellipse(idleX, phase, Occupied ? .085f : .16f, .53f);
             foreach (var contact in contacts)
             {
                 float age = now - contact.time;
@@ -121,7 +160,7 @@ namespace TheFairyHills.Gameplay
                 {
                     int n = vertices.Count;
                     vertices.Add(transform.InverseTransformPoint(new Vector3(x + j * .024f * normal.x, y + j * .024f * normal.y)));
-                    colors.Add(new Color(.48f, .94f, 1, j == 0 ? light : 0));
+                    colors.Add(Tint(new Color(.48f, .94f, 1), j == 0 ? light : 0));
                     if (i == 0 || j == -1) continue;
                     indices.Add(n - 4); indices.Add(n - 1); indices.Add(n);
                     indices.Add(n); indices.Add(n - 3); indices.Add(n - 4);
@@ -131,15 +170,24 @@ namespace TheFairyHills.Gameplay
 
         private void OnDisable()
         {
+            if (waves) ClearSurface();
+        }
+
+        private void ClearSurface()
+        {
+            Hint(false);
+            stone.enabled = rim.enabled = foot.enabled = false;
+            reflection.enabled = true;
+            reflection.color = Tint(new Color(.22f, .74f, 1), .055f);
             Occupied = false;
             Visibility = 0;
-            previousPhase = 1;
             System.Array.Clear(contacts, 0, contacts.Length);
             if (waves) waves.Clear();
         }
 
         private void OnDestroy()
         {
+            if (hint) Destroy(hint.transform.parent.gameObject);
             if (waves) Destroy(waves);
         }
     }

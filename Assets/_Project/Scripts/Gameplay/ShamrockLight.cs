@@ -8,7 +8,7 @@ namespace TheFairyHills.Gameplay
     public sealed class ShamrockLight : MonoBehaviour
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        private static readonly Color GlowColor = new Color32(207, 240, 160, 255);
+        internal static readonly Color GlowColor = new Color32(207, 240, 160, 255);
 
         [SerializeField] private SpriteRenderer icon;
         [SerializeField] private SpriteRenderer glow;

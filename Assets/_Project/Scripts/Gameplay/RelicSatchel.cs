@@ -40,7 +40,7 @@ namespace TheFairyHills.Gameplay
 
         private void LateUpdate()
         {
-            if (!IsOpen) return;
+            if (!IsOpen || pages.Replaying) return;
             var focus = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
             if (OpeningSequencePlayer.BlocksGameplay || loader == null || !loader.FreeExploration ||
                 (focus != null && focus.activeInHierarchy && !focus.transform.IsChildOf(page.transform)))
@@ -50,7 +50,7 @@ namespace TheFairyHills.Gameplay
         private void OnDisable()
         {
             ChapterPause.Acquired -= OnPauseAcquired;
-            Close();
+            ClosePage();
             ChapterPause.Release(this);
             toggle.Disable();
         }
@@ -98,6 +98,12 @@ namespace TheFairyHills.Gameplay
         }
 
         public void Close()
+        {
+            if (pages && pages.Replaying) return;
+            ClosePage();
+        }
+
+        private void ClosePage()
         {
             if (!IsOpen) return;
             GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;

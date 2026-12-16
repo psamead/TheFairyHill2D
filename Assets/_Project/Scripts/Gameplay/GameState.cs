@@ -16,6 +16,8 @@ namespace TheFairyHills.Gameplay
         public const string TracksObservation = "Small shoeprints lead inside.";
 
         public bool StoneRead { get; private set; }
+        public bool IronMemoryUnlocked { get; private set; }
+        public void UnlockIronMemory() => IronMemoryUnlocked = true;
         public bool HasHairpin { get; private set; }
         public void CollectHairpin() => HasHairpin = true;
         public bool TracksExamined { get; private set; }

@@ -117,6 +117,7 @@ namespace TheFairyHills.Gameplay
         {
             if (firstForestEncounter && Application.CanStreamedLevelBeLoaded(MemoryScene))
             {
+                GameState.Instance.UnlockIronMemory();
                 var load = SceneManager.LoadSceneAsync(MemoryScene, LoadSceneMode.Additive);
                 load.completed += _ =>
                 {
