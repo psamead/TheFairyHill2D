@@ -1,0 +1,20 @@
+origin/main 7b383551438f4f0e2a27aacccdf4baea04126a6b local 55a90d36b44ab601adb7f7ae6323cdac80c57e0b
+ac64131 Register R05 and verify four cold layers and the upright forest prop
+b435754 Show the broken cord on first forest pickup and defer the four-second satchel lesson
+1587c5e Integrate 01b, the live chest response and per-contact stone surfaces for visual review
+a70757b Render the collar shadow explicitly and shade ripple meshes with their own vertex colors
+21b3502 Document R05 Play Mode review, two local recordings and evidence checks
+d62854f Record R06 receipt and protected Unity baseline
+a4a683e Connect session memory replays, sweep the corridor from the pendant and share grounded stone feedback
+55a90d3 Document R06 original Editor review, video timing and scoped handoff
+
+ac64131 Assets/_Project/Art/Storyboards/S3_Corridor/01b_Arc_cyan_v1.png 16ae41ce9060e5bfe1f39f016b6f560fb834bfd9d9ea162d619c3ea8e7acace3 64807 working True cache True
+ac64131 Assets/_Project/Art/Storyboards/S3_Corridor/01b_Ring_cyan_v1.png aec4d96ed79eebbf1089a7f1de4092b4875e65da8b2f50a77d2a283965792428 220971 working True cache True
+ac64131 Assets/_Project/Art/Storyboards/S3_Corridor/01b_Star_cyan_v1.png f7a6270a220eab5ba30d59feff6046fc7046d249db8b53bff886a336408ff7a0 80613 working True cache True
+ac64131 Assets/_Project/Art/Storyboards/S3_Corridor/S3_corridor_01b_U3_cold_v1.png cf92efff826620bd7901637be08f878c148024cc0f0a916e4a467e7a968a5850 7217990 working True cache True
+blobs 98 unique LFS 4 bytes 7584381
+LFS download batch 200
+16ae41ce9060e5bfe1f39f016b6f560fb834bfd9d9ea162d619c3ea8e7acace3 code 404 available False
+aec4d96ed79eebbf1089a7f1de4092b4875e65da8b2f50a77d2a283965792428 code 404 available False
+f7a6270a220eab5ba30d59feff6046fc7046d249db8b53bff886a336408ff7a0 code 404 available False
+cf92efff826620bd7901637be08f878c148024cc0f0a916e4a467e7a968a5850 code 404 available False

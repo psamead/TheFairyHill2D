@@ -54,3 +54,16 @@ Direct S2 entry at (4.80, −0.26) with prior cross, Q, cleared wall and iron me
 - Receipt d62854f, [15 implementation files](References/S3_Corridor_Playtest_R06/Implementation.txt) in a4a683e, then this report, progress and session records. Only the new R06 paragraph belongs to this delivery in UnityProjectContext. All eight prior tracked edits and unrelated untracked work remain outside the commits. Films, extracted JPGs, 720p PNGs and raw session logs remain local under `Docs/References/S3_Corridor_Playtest_R06/`. Text session copies, media probes and [SHA-256 inventory](References/S3_Corridor_Playtest_R06/Evidence.sha256) accompany the report. Temporary capture tools and draft takes are outside Assets in Temp.
 - Original Editor compiled. MainMenu restored, saved and stopped at 1080p. [Console](References/S3_Corridor_Playtest_R06/Console-events.json) cursor 49 → 57. Errors 0 → 0, warnings 3 → 5 (two Account API timeouts), logs 15 → 21 (three pickup logs, three no-listener notices around the direct return to menu). [Editor log](References/S3_Corridor_Playtest_R06/Editor.txt) also shows 25 licensing 404 entries. The two unused-local warnings in temporary review code were outside game compilation. The first forest capture advanced the pickup early and was repeated. The first S3 capture showed a tight head clearance, prompting the final vertical and pendant adjustments and a fresh recording.
 - Both films fully decoded with FFmpeg. Measured mean levels −19.4 / −24.8 dB for forest / corridor. No physical mouse, hardware keyboard, gamepad, standalone, full village-to-ending uninterrupted route or non-16:9 verification. Above-gap bypass measured on the small forest pit only. Owner approval of timing, legibility, English, color, sound and control feel remains pending. No visual acceptance implied.
+
+## Git closeout · 16 December 2026
+
+Local delivery through 55a90d3 was eight commits ahead of live origin/main 7b383551438f4f0e2a27aacccdf4baea04126a6b. The [full history and object check](References/S3_Corridor_Playtest_R06/Publication.txt) found four LFS pointers, all introduced in the first pending commit ac64131. The working images and local LFS cache match all four SHA-256 values, 7,584,381 bytes total. One read-only LFS download batch returned HTTP 200 with **404 for each object**.
+
+| Required image in Assets/_Project/Art/Storyboards/S3_Corridor | Bytes | SHA-256 prefix |
+|---|---:|---|
+| 01b_Arc_cyan_v1.png | 64,807 | 16ae41ce9060 |
+| 01b_Ring_cyan_v1.png | 220,971 | aec4d96ed79e |
+| 01b_Star_cyan_v1.png | 80,613 | f7a6270a220e |
+| S3_corridor_01b_U3_cold_v1.png | 7,217,990 | cf92efff8266 |
+
+No independent prefix can fast-forward main. No push attempted, no hook bypass, no LFS upload, pre-upload or retry. All commits from ac64131 through this text-only closeout remain local. The remote lacks the R05 and R06 changes. Keep the four originals and local objects in place.
