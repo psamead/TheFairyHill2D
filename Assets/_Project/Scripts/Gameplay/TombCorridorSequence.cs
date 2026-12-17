@@ -27,7 +27,7 @@ namespace TheFairyHills.Gameplay
         internal AudioSource Music { get; set; }
         public CanvasGroup curtain;
         public Image picture, outgoing;
-        public Sprite painting, wearing;
+        public Sprite relic, painting, wearing;
         public TMP_Text caption, navigation;
         public float exit;
         private PlayerController2D player;
@@ -56,6 +56,8 @@ namespace TheFairyHills.Gameplay
             prompt = hud.CreateLevelPrompt(curtain.transform.parent, "Hairpin prompt", new Vector2(.5f, .18f));
             view = Camera.main;
             lights.player = player.transform;
+            lights.RestorePickups(GameState.Instance);
+            hud.SetWisp(lights.fires[0].GetComponentInChildren<S3FloatingFire>().shapes[0]);
             hairpin.gameObject.SetActive(!GameState.Instance.HasHairpin);
             // Direct Editor entry has no threshold to donate a voice.
             if (!Music)
@@ -266,7 +268,7 @@ namespace TheFairyHills.Gameplay
                 outgoing.sprite = picture.sprite;
                 outgoing.rectTransform.localScale = picture.rectTransform.localScale;
                 outgoing.enabled = page > 0;
-                picture.sprite = page == 0 ? hairpin.GetComponent<SpriteRenderer>().sprite :
+                picture.sprite = page == 0 ? relic :
                     page == 1 ? painting : wearing;
                 memoryFrame.enabled = page == 0;
                 picture.rectTransform.localScale = Vector3.one * (page == 0 ? .48f : 1f);
@@ -369,7 +371,7 @@ namespace TheFairyHills.Gameplay
             {
                 var fire = lights.fires[i].transform;
                 float age = lights.Age - i * S3CorridorLights.Interval;
-                float size = lights.Progress(i);
+                float size = lights.FlameSize(i);
                 float phase = age * 5 + 1.34f * i;
                 var plume = fire.GetChild(0);
                 plume.localScale = Vector3.one * size;

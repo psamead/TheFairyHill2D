@@ -38,9 +38,12 @@ namespace TheFairyHills.Editor
                          .Concat(Directory.GetFiles(MemoryArt, "*.png")))
             {
                 var importer = (TextureImporter)AssetImporter.GetAtPath(file);
+                bool r08 = file.EndsWith("_R08.png");
+                int maxSize = r08 ? 8192 : 4096;
+                var compression = r08 ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
                 bool wisp = Path.GetFileName(file).StartsWith("Wisp");
-                if (!wisp && importer.spriteImportMode == SpriteImportMode.Single && importer.maxTextureSize == 4096 &&
-                    importer.textureCompression == TextureImporterCompression.CompressedHQ) continue;
+                if (!wisp && importer.spriteImportMode == SpriteImportMode.Single && importer.maxTextureSize == maxSize &&
+                    importer.textureCompression == compression && !importer.mipmapEnabled) continue;
                 importer.textureType = TextureImporterType.Sprite;
                 importer.spriteImportMode = SpriteImportMode.Single;
                 var settings = new TextureImporterSettings();
@@ -49,10 +52,10 @@ namespace TheFairyHills.Editor
                 settings.spriteMeshType = SpriteMeshType.FullRect;
                 settings.spriteGenerateFallbackPhysicsShape = false;
                 importer.SetTextureSettings(settings);
-                importer.maxTextureSize = 4096;
+                importer.maxTextureSize = maxSize;
                 importer.mipmapEnabled = false;
                 importer.alphaIsTransparency = true;
-                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                importer.textureCompression = compression;
                 importer.SaveAndReimport();
             }
             BuildStory();
@@ -289,7 +292,7 @@ namespace TheFairyHills.Editor
             Paint(direct, "Glow", .22f, 3.24f, 5, 19, -81, false, new Color(1, .85f, .52f));
             Light(direct, "Open light", 1.35f, 2.55f, 8).intensity = 1.6f;
             Paint(direct, "Beam", 2.85f, 2.82f, 6.8f, 6, -29);
-            s.door = Paint(gate, "Slab", .72f, 3.17f, 1.86f, 6.48f, -75, true).transform;
+            s.door = Paint(gate, "GateStone_R08", .72f, 3.17f, 1.86f, 6.48f, -75, true).transform;
             var slot = Node(gate, "Door travel", .72f, 3.17f);
             var mask = slot.gameObject.AddComponent<SpriteMask>();
             mask.sprite = Asset<Sprite>(Art + "Slab.png");
@@ -382,8 +385,9 @@ namespace TheFairyHills.Editor
             s.picture = Rect(black, "Memory").gameObject.AddComponent<Image>();
             s.picture.preserveAspect = true;
             s.picture.enabled = false;
-            s.painting = Asset<Sprite>(MemoryArt + "S3_HM_02_Painting_R02.png");
-            s.wearing = Asset<Sprite>(MemoryArt + "S3_HM_03_Wearing_R03.png");
+            s.relic = Asset<Sprite>(MemoryArt + "S3_HM_01_Relic_R08.png");
+            s.painting = Asset<Sprite>(MemoryArt + "S3_HM_02_Painting_R08.png");
+            s.wearing = Asset<Sprite>(MemoryArt + "S3_HM_03_Wearing_R08.png");
             s.memoryFrame = Centered(black, "Assets/_Project/Art/UI/HUD/UI_frame_thin.png", 990, 538);
             s.memoryFrame.type = Image.Type.Sliced;
             s.memoryFrame.enabled = false;

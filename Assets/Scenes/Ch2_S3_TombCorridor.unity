@@ -6400,7 +6400,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.72, y: 3.17, z: 0}
-  m_LocalScale: {x: 0.6118421, y: 0.6044776, z: 1}
+  m_LocalScale: {x: 0.13043478, y: 0.13043478, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 619392675}
@@ -6454,7 +6454,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -75
   m_MaskInteraction: 1
-  m_Sprite: {fileID: 21300000, guid: 297bfa1683294114a8cd10434125a176, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1a64a0f95bea9d24aa8a57de70d784c5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -10944,8 +10944,9 @@ MonoBehaviour:
   curtain: {fileID: 1108312094}
   picture: {fileID: 1716752435}
   outgoing: {fileID: 1894259119}
-  painting: {fileID: 21300000, guid: e2df2af8bad31784e927d9c85ec81b99, type: 3}
-  wearing: {fileID: 21300000, guid: e0eb13b780d06e4418e5e0a08b9b890c, type: 3}
+  relic: {fileID: 21300000, guid: 1e8a24d4e7acbf042a58534a46d56601, type: 3}
+  painting: {fileID: 21300000, guid: 034ced6ddfd464e4c9f545f861dd6db6, type: 3}
+  wearing: {fileID: 21300000, guid: 7dfe3b5ba718cb74496f962690369c65, type: 3}
   caption: {fileID: 578947820}
   navigation: {fileID: 762944278}
   exit: 37.6

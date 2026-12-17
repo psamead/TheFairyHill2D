@@ -16,7 +16,7 @@ MonoBehaviour:
   beforeLevelChange: 0
   frames:
   - id: HM02
-    image: {fileID: 21300000, guid: e2df2af8bad31784e927d9c85ec81b99, type: 3}
+    image: {fileID: 21300000, guid: 034ced6ddfd464e4c9f545f861dd6db6, type: 3}
     caption: 
     duration: 3.4
     darkInk: 0
@@ -34,7 +34,7 @@ MonoBehaviour:
       brushWidth: 0
       startDelay: 0
   - id: HM03
-    image: {fileID: 21300000, guid: e0eb13b780d06e4418e5e0a08b9b890c, type: 3}
+    image: {fileID: 21300000, guid: 7dfe3b5ba718cb74496f962690369c65, type: 3}
     caption: <align=center>She liked it that way.
     duration: 4.6
     darkInk: 0

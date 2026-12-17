@@ -24,6 +24,14 @@ namespace TheFairyHills.Gameplay
         public float Age => age;
         public float Progress(int i) => Ease((age - i * Interval) / Rise);
         public float ChestGlow { get; set; }
+        private S3FirePickup[] pickups;
+        internal float FlameSize(int i) => Progress(i) * pickups[i].FlameScale;
+
+        internal void RestorePickups(GameState state)
+        {
+            foreach (var pickup in pickups) pickup.Restore(state);
+        }
+
         private Color[] original;
         private float age;
         private bool lit;
@@ -35,7 +43,13 @@ namespace TheFairyHills.Gameplay
                 if (warmRays[i]) original[i] = warmRays[i].color;
 
             Configure(cross, 0.35f, 3.2f);
-            foreach (var fire in fires) Configure(fire, 0.55f, 4.6f);
+            pickups = new S3FirePickup[fires.Length];
+            for (int i = 0; i < fires.Length; i++)
+            {
+                Configure(fires[i], 0.55f, 4.6f);
+                pickups[i] = fires[i].gameObject.AddComponent<S3FirePickup>();
+                pickups[i].Bind(this, i);
+            }
             ResetOpening();
         }
 
@@ -109,7 +123,9 @@ namespace TheFairyHills.Gameplay
             {
                 float pulse = 0.92f + 0.05f * Mathf.Sin(age * 5.3f + i * 2f)
                     + 0.03f * Mathf.Cos(age * 8f + i);
-                SetLight(fires[i], flamePeak * Progress(i) * pulse);
+                // Keep reflected blue light after taking the visible flame.
+                float energy = .32f + .68f * pickups[i].FlameScale;
+                SetLight(fires[i], flamePeak * Progress(i) * pulse * energy);
             }
         }
 

@@ -24,9 +24,12 @@ namespace TheFairyHills.Gameplay
         public void RecordStone() => StoneRead = true;
         public void RecordTracks() => TracksExamined = StoneRead;
 
-        // A claimed point is unavailable immediately. Credit it when its fly-in finishes.
-        private readonly Dictionary<(string scene, string point), bool> creditedShamrocks = new();
-        public int ShamrockCount { get; private set; }
+        // Claim and credit together. Fly-ins can finish out of order or be interrupted by unload.
+        private readonly HashSet<(string scene, string point)> shamrocks = new();
+        private readonly HashSet<(string scene, string point)> fires = new();
+        public int ShamrockCount => shamrocks.Count;
+        public int FireCount => fires.Count;
+        public bool FireInFront { get; private set; }
 
         private void Awake()
         {
@@ -45,15 +48,21 @@ namespace TheFairyHills.Gameplay
 
         public void CollectIronCross() => HasIronCross = true;
 
-        internal bool HasClaimedShamrock((string scene, string point) key) => creditedShamrocks.ContainsKey(key);
+        internal bool HasClaimedShamrock((string scene, string point) key) => shamrocks.Contains(key);
+        internal bool HasClaimedFire((string scene, string point) key) => fires.Contains(key);
 
-        internal bool TryClaimShamrock((string scene, string point) key) => creditedShamrocks.TryAdd(key, false);
-
-        internal void FinishShamrockPickup((string scene, string point) key)
+        internal bool TryClaimShamrock((string scene, string point) key)
         {
-            if (!creditedShamrocks.TryGetValue(key, out bool credited) || credited) return;
-            creditedShamrocks[key] = true;
-            ShamrockCount++;
+            if (!shamrocks.Add(key)) return false;
+            FireInFront = false;
+            return true;
+        }
+
+        internal bool TryClaimFire((string scene, string point) key)
+        {
+            if (!fires.Add(key)) return false;
+            FireInFront = true;
+            return true;
         }
     }
 }

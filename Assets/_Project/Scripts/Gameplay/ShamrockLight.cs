@@ -21,7 +21,6 @@ namespace TheFairyHills.Gameplay
         private float phase;
         [SerializeField] private string pickupId;
         private (string scene, string point) key;
-        private GameState pickupOwner;
         private bool collecting;
 
         public void Configure(SpriteRenderer iconRenderer, SpriteRenderer glowRenderer, ParticleSystem burst)
@@ -81,7 +80,6 @@ namespace TheFairyHills.Gameplay
                 gameObject.SetActive(false);
                 return;
             }
-            pickupOwner = GameState.Instance;
             collecting = true;
             if (trigger != null) trigger.enabled = false;
             StartCoroutine(FlyToPlayer(player));
@@ -106,7 +104,6 @@ namespace TheFairyHills.Gameplay
             Vector3 burstPosition = player != null
                 ? player.transform.TransformPoint(new Vector3(0f, 1.2f, 0f))
                 : transform.position;
-            FinishPickup();
 
             if (collectBurst != null)
             {
@@ -118,16 +115,6 @@ namespace TheFairyHills.Gameplay
             }
 
             Destroy(gameObject);
-        }
-
-        // An unload during the short fly-in must still deliver the claimed point to its adventure.
-        private void OnDestroy() => FinishPickup();
-
-        private void FinishPickup()
-        {
-            if (pickupOwner == null) return;
-            pickupOwner.FinishShamrockPickup(key);
-            pickupOwner = null;
         }
 
         internal static float GlowAlpha(float cycle) => 0.725f + Mathf.Sin(cycle) * 0.125f;

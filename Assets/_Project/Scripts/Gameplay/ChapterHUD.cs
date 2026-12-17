@@ -23,7 +23,10 @@ namespace TheFairyHills.Gameplay
         private Image counterGlow;
         private TMP_Text shamrockLabel;
         private ChapterSceneLoader loader;
-        private int displayedShamrocks = -1;
+        private Image clover, wisp;
+        private float fireDepth;
+        private int displayedCount = -1;
+        private float countPulse;
         private Coroutine messageRoutine;
         private string lastRawPrompt;
         private bool promptFormatted;
@@ -60,7 +63,9 @@ namespace TheFairyHills.Gameplay
             root.sizeDelta = new Vector2(64f, 64f);
 
             counterGlow = AddCounterImage(root, "Glow", shamrockHalo, 150f);
-            AddCounterImage(root, "Clover", shamrockIcon, 64f);
+            clover = AddCounterImage(root, "Clover", shamrockIcon, 64f);
+            wisp = AddCounterImage(root, "Wisp", null, 100f);
+            wisp.enabled = false;
 
             var label = new GameObject("Collected", typeof(RectTransform), typeof(TextMeshProUGUI));
             shamrockLabel = label.GetComponent<TextMeshProUGUI>();
@@ -101,12 +106,47 @@ namespace TheFairyHills.Gameplay
                 !OpeningSequencePlayer.BlocksGameplay && !ChapterPause.Active;
             if (shamrockCounter.activeSelf != visible) shamrockCounter.SetActive(visible);
             if (!visible) return;
+            UpdateResources(state);
+        }
+
+        // S3 supplies its authored sprite once. Earlier chapters retain the original clover.
+        internal void SetWisp(Sprite sprite)
+        {
+            wisp.sprite = sprite;
+            wisp.enabled = sprite != null;
+        }
+
+        private void UpdateResources(GameState state)
+        {
+            // Retrace the same arc on a rapid reversal. Both icons stay upright.
+            fireDepth = Mathf.MoveTowards(fireDepth, state.FireInFront ? 1f : 0f, Time.deltaTime / .35f);
+            float depth = Mathf.SmoothStep(0f, 1f, fireDepth);
+            Vector2 arc = new Vector2(-37f, 30f) * Mathf.Sin(Mathf.PI * fireDepth);
+            PositionIcon(wisp, depth, arc, new Color(.25f, .83f, 1f));
+            PositionIcon(clover, 1f - depth, -arc, Color.white);
+
+            bool showFire = depth >= .5f;
+            var front = showFire ? wisp : clover;
+            if (front.transform.GetSiblingIndex() != 2) front.transform.SetSiblingIndex(2);
+            counterGlow.color = Color.Lerp(Color.white, new Color(.15f, .8f, 1f), depth);
             counterGlow.canvasRenderer.SetAlpha(ShamrockLight.GlowAlpha(Time.time * Mathf.PI));
-            if (displayedShamrocks != state.ShamrockCount)
+            int count = showFire ? state.FireCount : state.ShamrockCount;
+            if (displayedCount != count)
             {
-                displayedShamrocks = state.ShamrockCount;
-                shamrockLabel.text = displayedShamrocks.ToString();
+                if (displayedCount >= 0) countPulse = 1f;
+                displayedCount = count;
+                shamrockLabel.text = count.ToString();
             }
+            countPulse = Mathf.Max(0f, countPulse - Time.deltaTime / .23f);
+            shamrockLabel.rectTransform.localScale = Vector3.one * (1f + .14f * Mathf.Sin(countPulse * Mathf.PI));
+        }
+
+        private static void PositionIcon(Image icon, float depth, Vector2 arc, Color tint)
+        {
+            icon.rectTransform.anchoredPosition = new Vector2(-30f, -27f) * (1f - depth) + arc;
+            icon.rectTransform.localScale = Vector3.one * Mathf.Lerp(.65f, 1f, depth);
+            tint.a = Mathf.Lerp(.45f, 1f, depth);
+            icon.color = tint;
         }
 
         public void Configure(TMP_Text prompt, TMP_Text message, GameObject promptFrame = null, GameObject messageFrame = null, Sprite counterIcon = null, Sprite counterHalo = null)
