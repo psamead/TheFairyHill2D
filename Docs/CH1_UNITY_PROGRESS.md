@@ -280,3 +280,7 @@ The workstation accepted the first corridor section brief. The Git-only baseline
 ## 2026-12-17 · Forest and corridor R07
 
 [Implementation and Play Mode report](S3_Corridor_Playtest_R07.md) · [Forest film](References/S3_Corridor_Playtest_R07/Forest_R07.mp4) · [Corridor film](References/S3_Corridor_Playtest_R07/Corridor_R07.mp4). The first pickup in each level uses the same short cue. The broken cord has an open loop in the card and bag. Four stone hints now use the viewport center. The corridor reveals the point before the portrait, reuses the forest flare timing in blue, and delays entrance warmth until all five fires are bright. The right wall kept the player on the last support in walking, jumping and airborne return checks. Both resolutions were reviewed in the original Editor. Owner acceptance remains open.
+
+## 2026-12-18 · Corridor R08
+
+[R08 report](S3_Corridor_Playtest_R08.md) · [Normal route](References/S3_Corridor_Playtest_R08/Corridor_R08.mp4) · [Alternating pickups](References/S3_Corridor_Playtest_R08/ResourceFlip_R08.mp4). The original Editor route ended at five shamrocks and five fires. Both directions of the shared readout were exercised with temporary shamrocks, including a mid-flip pause. The second resolution covered scene changes during both pickup animations and replay in S2. The door retains its mask and uses a cropped U3 face. The acquired card and two replay pages use separate R08 sprites. Owner review remains open. Local only, with no Git or LFS push.
