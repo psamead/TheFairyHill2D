@@ -284,3 +284,7 @@ The workstation accepted the first corridor section brief. The Git-only baseline
 ## 2026-12-18 · Corridor R08
 
 [R08 report](S3_Corridor_Playtest_R08.md) · [Normal route](References/S3_Corridor_Playtest_R08/Corridor_R08.mp4) · [Alternating pickups](References/S3_Corridor_Playtest_R08/ResourceFlip_R08.mp4). The original Editor route ended at five shamrocks and five fires. Both directions of the shared readout were exercised with temporary shamrocks, including a mid-flip pause. The second resolution covered scene changes during both pickup animations and replay in S2. The door retains its mask and uses a cropped U3 face. The acquired card and two replay pages use separate R08 sprites. Owner review remains open. Local only, with no Git or LFS push.
+
+## 2026-12-19 · Forest and corridor R09
+
+[Report and timing](S3_Corridor_Playtest_R09.md) · [Forest](References/S3_Corridor_Playtest_R09/Forest_R09.mp4) · [Corridor](References/S3_Corridor_Playtest_R09/Corridor_R09.mp4). FP02 v3 retained its two-line caption, four-second hold and replay. The shared counter uses the corridor flame, white core, Glow and four rising sparks only in front. All five claims produced one chest burst apiece. The 720p pass covered scene unload during collection, re-entry, equal totals and two digits. Directed input and temporary shamrocks were used. Owner review remains open.
