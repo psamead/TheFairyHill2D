@@ -33,3 +33,7 @@
 
 # R09 approved wordless FP02 replacement.
 /Assets/_Project/Art/Storyboards/Iron_Pulse_Memory/FP02_U3_fallen_cross_composite_v3.png filter=lfs diff=lfs merge=lfs -text
+
+# R09 original-speed Play Mode recordings.
+/Docs/References/S3_Corridor_Playtest_R09/Corridor_R09.mp4 filter=lfs diff=lfs merge=lfs -text
+/Docs/References/S3_Corridor_Playtest_R09/Forest_R09.mp4 filter=lfs diff=lfs merge=lfs -text
