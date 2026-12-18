@@ -16,6 +16,7 @@ namespace TheFairyHills.Gameplay
         [SerializeField, Min(0f)] private float crossPeak = 0.9f;
         [SerializeField, Min(0f)] private float flamePeak = 0.96f;
 
+        public Material pickupDot;
         public Light2D entrance;
         public float Daylight { get; private set; }
         public const float Interval = .32f;
@@ -25,6 +26,8 @@ namespace TheFairyHills.Gameplay
         public float Progress(int i) => Ease((age - i * Interval) / Rise);
         public float ChestGlow { get; set; }
         private S3FirePickup[] pickups;
+        internal float SparkSpread(int i) => pickups[i].FlameScale;
+        internal Vector3 FlightOffset(int i) => pickups[i].FlightOffset;
         internal float FlameSize(int i) => Progress(i) * pickups[i].FlameScale;
 
         internal void RestorePickups(GameState state)
@@ -121,8 +124,7 @@ namespace TheFairyHills.Gameplay
             SetLight(cross, crossPeak * ChestGlow * breathe);
             for (int i = 0; i < fires.Length; i++)
             {
-                float pulse = 0.92f + 0.05f * Mathf.Sin(age * 5.3f + i * 2f)
-                    + 0.03f * Mathf.Cos(age * 8f + i);
+                float pulse = S3FloatingFire.Pulse(age, i);
                 // Keep reflected blue light after taking the visible flame.
                 float energy = .32f + .68f * pickups[i].FlameScale;
                 SetLight(fires[i], flamePeak * Progress(i) * pulse * energy);

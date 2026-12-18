@@ -30,3 +30,6 @@
 /Docs/References/S3_Corridor_Playtest_R06/Corridor_R06.mp4 filter=lfs diff=lfs merge=lfs -text
 /Docs/References/S3_Corridor_Playtest_R07/Forest_R07.mp4 filter=lfs diff=lfs merge=lfs -text
 /Docs/References/S3_Corridor_Playtest_R07/Corridor_R07.mp4 filter=lfs diff=lfs merge=lfs -text
+
+# R09 approved wordless FP02 replacement.
+/Assets/_Project/Art/Storyboards/Iron_Pulse_Memory/FP02_U3_fallen_cross_composite_v3.png filter=lfs diff=lfs merge=lfs -text

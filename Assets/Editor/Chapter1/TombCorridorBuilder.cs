@@ -70,6 +70,7 @@ namespace TheFairyHills.Editor
                     new Color(.76f, .85f, 1), .32f, false);
                 var seq = root.AddComponent<TombCorridorSequence>();
                 seq.lights = root.AddComponent<S3CorridorLights>();
+                seq.lights.pickupDot = Asset<Material>("Assets/_Project/Art/FX/M_FX_SoftDotAdditive.mat");
                 seq.exit = layout.exit;
                 Terrain(seq, layout);
                 Opening(seq);

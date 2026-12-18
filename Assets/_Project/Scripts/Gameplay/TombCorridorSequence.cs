@@ -57,7 +57,7 @@ namespace TheFairyHills.Gameplay
             view = Camera.main;
             lights.player = player.transform;
             lights.RestorePickups(GameState.Instance);
-            hud.SetWisp(lights.fires[0].GetComponentInChildren<S3FloatingFire>().shapes[0]);
+            hud.SetWisp(lights.fires[0].GetComponentInChildren<S3FloatingFire>());
             hairpin.gameObject.SetActive(!GameState.Instance.HasHairpin);
             // Direct Editor entry has no threshold to donate a voice.
             if (!Music)
@@ -374,14 +374,16 @@ namespace TheFairyHills.Gameplay
                 float size = lights.FlameSize(i);
                 float phase = age * 5 + 1.34f * i;
                 var plume = fire.GetChild(0);
+                Vector3 offset = lights.FlightOffset(i);
+                plume.localPosition = offset;
                 plume.localScale = Vector3.one * size;
-                plume.localRotation = Quaternion.Euler(0, 0, 9 * Mathf.Sin(phase * 1.27f));
+                plume.localRotation = Quaternion.Euler(0, 0, S3FloatingFire.Sway(phase));
                 for (int j = 1; j < fire.childCount; j++)
                 {
                     var spark = fire.GetChild(j);
-                    float u = Mathf.Repeat(age * .81f + j * .23f, 1);
-                    spark.localPosition = new Vector3(.19f * Mathf.Sin(phase + 5 * j), u * 1.05f);
-                    spark.localScale = Vector3.one * (size * Mathf.Sin(u * Mathf.PI));
+                    Vector3 drift = S3FloatingFire.Spark(age, phase, j, out float radius);
+                    spark.localPosition = offset + drift * lights.SparkSpread(i);
+                    spark.localScale = Vector3.one * (size * radius);
                 }
             }
         }

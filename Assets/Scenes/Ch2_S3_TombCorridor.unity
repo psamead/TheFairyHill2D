@@ -10906,6 +10906,7 @@ MonoBehaviour:
   fadeDistance: 6.5
   crossPeak: 0.9
   flamePeak: 0.96
+  pickupDot: {fileID: 2100000, guid: ece7b9a23b01f6e43a9d1fb85f0357d4, type: 2}
   entrance: {fileID: 268328793}
 --- !u!114 &1951896975
 MonoBehaviour:
